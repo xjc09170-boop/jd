@@ -1,0 +1,154 @@
+@layer jd-interface-refresh {
+/* Robo-IFM compact interface. Loaded after legacy page styles; no map scaling. */
+:root {
+ --ui-font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important;
+ --ui-primary:#E1251B!important;--ui-primary-hover:#C8161D!important;--ui-primary-soft:#FFF1F0!important;
+ --ui-text:#252b35!important;--ui-secondary:#5c6573!important;--ui-muted:#687382!important;
+ --ui-canvas:#f5f6f8!important;--ui-surface:#fff!important;--ui-line:#e6e8ed!important;--ui-control-line:#c6ccd5!important;
+ --ui-radius:6px!important;--ui-nav-width:240px!important;--ui-focus:#E1251B!important;
+ --jd-red:var(--ui-primary)!important;--jd-red-hover:var(--ui-primary-hover)!important;--jd-red-soft:var(--ui-primary-soft)!important;
+ --jd-ink:var(--ui-text)!important;--jd-text:var(--ui-secondary)!important;--jd-muted:var(--ui-muted)!important;
+}
+html body {font-family:var(--ui-font)!important;font-size:14px!important;line-height:1.5;color:var(--ui-text)}
+html body :is(button,input,select,textarea) {font-family:var(--ui-font)!important;font-size:14px!important;font-weight:400;letter-spacing:0}
+html body :is(.text-sm,.text-base) {font-size:14px!important;line-height:1.5!important}
+html body :is(.text-xs,small,.text-\[10px\],.text-\[11px\],.text-\[12px\]) {font-size:12px!important;line-height:1.5!important}
+html body :is(h1,h1.text-2xl,.tt-title,.page-title,.res-title) {font-size:22px!important;line-height:30px!important;font-weight:600!important;letter-spacing:-.025em!important}
+html body :is(h2,.panel-title,.card-title,.section-title,.rp-panel-head b,.template-panel-head b) {font-size:16px!important;font-weight:600!important;letter-spacing:0!important}
+html body :is(.leaf-name,.device-name,.cap-model b,.plan-info b,.compact-device-row b,.compact-action b,.sequence-name b,.rp-point-card b,.cap-doc b) {font-size:14px!important;font-weight:500!important;line-height:1.5!important}
+html body :is(.leaf-code,.exec-rid,.row-id,.template-code,.task-id-column,.dialog-label,.dialog-subtitle,.cap-doc span,.sequence-params,.rp-point-card p,.rp-point-source) {font-family:var(--ui-font)!important;font-size:13px!important;font-weight:400!important;letter-spacing:0!important;color:var(--ui-secondary)!important}
+html body :is(.tag,.pill,.algo-badge,.cap-tag,.cap-chip,.data-chip,.readonly-note,.schedule-rule,.status-text,.plan-state) {font-size:12px!important;line-height:18px!important;font-weight:500!important}
+/* A quieter, narrower navigation; same links and collapse behaviour. */
+html body.jd-unified-shell {padding-left:var(--ui-nav-width)!important;background:var(--ui-canvas)!important}
+html body.jd-unified-shell .jd-sidenav {width:var(--ui-nav-width)!important;background:var(--ui-surface)!important;color:var(--ui-secondary)!important;border-right:1px solid var(--ui-line)!important;box-shadow:none!important}
+html body.jd-unified-shell #refinedPrototype {left:var(--jd-client-nav-width,240px)!important}
+html body .jd-sidenav {transform:none!important;padding:0!important;box-sizing:border-box!important;min-width:0!important}
+html body .jd-sidenav-brand {height:72px!important;padding:0 18px!important;gap:10px!important;border:0!important;color:var(--ui-text)!important}
+html body .jd-sidenav-brand-mark {width:32px!important;height:32px!important;border-radius:6px!important;font-size:16px!important;box-shadow:none!important;background:var(--ui-primary)!important}
+html body .jd-sidenav-brand-text {font-size:16px!important;font-weight:600!important;color:var(--ui-text)!important;letter-spacing:-.02em!important}
+html body .jd-sidenav-collapse-handle {font-size:12px!important;color:var(--ui-muted)!important}
+html body .jd-sidenav-menu {padding:0 12px 16px!important}
+html body .jd-sidenav-title {padding:19px 12px 7px!important;color:var(--ui-muted)!important;font-size:12px!important;font-weight:400!important;letter-spacing:0!important}
+html body :is(.jd-sidenav-item,.jd-sidenav-sub-item) {min-height:38px!important;padding:9px 12px!important;margin:2px 0!important;border-radius:6px!important;color:var(--ui-secondary)!important;font-size:14px!important;font-weight:400!important;line-height:20px!important;gap:10px!important;box-shadow:none!important;background:transparent!important}
+html body :is(.jd-sidenav-item,.jd-sidenav-sub-item)>i {font-size:15px!important;color:inherit!important}
+html body :is(.jd-sidenav-item,.jd-sidenav-sub-item):hover {background:#f3f4f6!important;color:var(--ui-text)!important}
+html body :is(.jd-sidenav-item,.jd-sidenav-sub-item).active {background:var(--ui-primary-soft)!important;color:var(--ui-primary)!important;font-weight:500!important;box-shadow:none!important}
+html body .jd-sidenav-user {padding:16px 20px!important;border-top:1px solid var(--ui-line)!important;color:var(--ui-text)!important}
+html body .jd-sidenav-avatar {width:32px!important;height:32px!important;border-radius:50%!important;background:#f0f1f4!important;color:var(--ui-secondary)!important;font-size:13px!important}
+html body .jd-sidenav-user-name {font-size:13px!important;color:var(--ui-text)!important;font-weight:500!important}
+html body .jd-sidenav-user-role {font-size:12px!important;color:var(--ui-muted)!important}
+html body.jd-unified-shell.jd-nav-collapsed {padding-left:72px!important}
+html body .jd-sidenav.collapsed {width:72px!important}
+html body.jd-unified-shell.jd-nav-collapsed #refinedPrototype {left:72px!important}
+/* Shared filters and actions. */
+html body main :is(.tree-filter,.filter,.task-filter-unified,.device-filter-panel,.toolbar,.cap-filter,.event-filter,.map-filter-card) {background:var(--ui-surface)!important;border:1px solid var(--ui-line)!important;border-radius:var(--ui-radius)!important;padding:16px!important;gap:12px!important;box-shadow:none!important}
+html body main :is(.tree-filter,.filter,.task-filter-unified,.device-filter-panel,.toolbar,.cap-filter,.event-filter,.map-filter-card) :is(label,.form-label,.event-filter-field>span) {font-size:13px!important;line-height:20px!important;font-weight:400!important;color:var(--ui-secondary)!important}
+html body main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,.form-input,.form-select,.filter-input,.control) {font-size:14px!important;line-height:20px!important;min-height:34px!important;height:34px!important;border-radius:5px!important;border-color:var(--ui-control-line)!important;color:var(--ui-text)!important;box-shadow:none!important}
+html body textarea {font-size:14px!important;line-height:1.6!important;border-radius:5px!important}
+html body input::placeholder,html body textarea::placeholder {color:var(--ui-muted)!important;font-weight:400!important}
+html body main :is(.jd-action-btn,.btn-primary,.btn-secondary,.op-btn-primary,#createTemplateBtn,#treeSearchBtn,#treeResetBtn) {height:34px!important;min-height:34px!important;font-size:14px!important;line-height:20px!important;font-weight:500!important;border-radius:5px!important;padding:0 14px!important;box-shadow:none!important;gap:6px!important;cursor:pointer}
+html body main :is(.jd-action-btn,.btn-primary,.btn-secondary)>i {font-size:13px!important}
+html body :is(.jd-action-primary,.btn-primary,.op-btn-primary,.bg-primary) {background:var(--ui-primary)!important;border-color:var(--ui-primary)!important;color:#fff!important}
+html body :is(.jd-action-primary,.btn-primary,.op-btn-primary):hover {background:var(--ui-primary-hover)!important;border-color:var(--ui-primary-hover)!important}
+html body main :is(.jd-action-secondary,.btn-secondary) {background:var(--ui-surface)!important;color:var(--ui-secondary)!important;border-color:var(--ui-control-line)!important}
+/* Tables preserve semantics and usable overflow; no page-wide zoom. */
+html body main :is(.jd-unified-list,.plan-list-panel,.res-panel,.table-card) {border-radius:var(--ui-radius)!important;border-color:var(--ui-line)!important;box-shadow:none!important;background:var(--ui-surface)!important}
+html body main table :is(th,td) {font-size:14px!important;line-height:21px!important;font-weight:400!important;letter-spacing:0!important}
+html body main table th {font-size:13px!important;font-weight:500!important;color:var(--ui-secondary)!important;background:#f8f9fb!important;height:42px!important;padding:10px 16px!important;border-color:var(--ui-line)!important}
+html body main table td {height:54px!important;padding:12px 16px!important;color:var(--ui-text)!important;border-color:#eef0f3!important;background:var(--ui-surface)!important}
+html body main table tbody tr:hover td {background:#fafbfc!important}
+html body main table :is(.leaf-name,.device-name,.cap-model b,.plan-info b) {font-size:14px!important;font-weight:500!important}
+html body main :is(.jd-list-pagination,.template-pagination,.pager,.res-pagination,.pagination-area,.device-pagination) {font-size:13px!important;min-height:48px!important;height:auto!important;border-radius:var(--ui-radius)!important;border-color:var(--ui-line)!important;box-shadow:none!important;padding:10px 16px!important}
+html body main :is(.page-btn,.pager .page,.core-pagination button) {width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;font-size:13px!important;border-radius:5px!important;box-shadow:none!important}
+html body main :is(.task-op-icon,.tree-icon-btn) {width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;font-size:14px!important;border:0!important;border-radius:5px!important;background:transparent!important;color:var(--ui-secondary)!important;box-shadow:none!important}
+html body main :is(.task-op-icon,.tree-icon-btn):hover {background:var(--ui-primary-soft)!important;color:var(--ui-primary)!important}
+/* The first reference page. */
+html body.jd-unified-shell #templatePage {height:100dvh!important;padding:28px 28px 20px!important;gap:0!important}
+html body #templatePage>div:first-child {margin-bottom:24px!important;min-height:42px}
+html body #templatePage h1>i {display:none!important}
+html body #templatePage .page-description {margin:5px 0 0;color:var(--ui-secondary);font-size:13px;font-weight:400}
+html body #templatePage .tree-filter {display:flex!important;flex-wrap:wrap!important;align-items:end!important;margin-bottom:20px!important}
+html body #templatePage .tree-filter label {flex:1 1 150px!important;width:auto!important;gap:6px!important}
+html body #templatePage .tree-filter .search-field {flex:1.35 1 200px!important}
+html body #templatePage .tree-filter .status-field {flex:.75 1 120px!important}
+html body #templatePage #mapTaskTree {overflow:auto!important;padding:0!important;border:1px solid var(--ui-line)!important;box-shadow:none!important;border-radius:6px!important}
+html body #templatePage .template-table {min-width:850px!important;table-layout:fixed!important}
+html body #templatePage .template-table :is(th,td) {text-align:left!important}
+html body #templatePage .template-table th:first-child {width:140px!important}
+html body #templatePage .template-table th:nth-child(2) {width:22%!important}
+html body #templatePage .template-table th:nth-last-child(2) {width:142px!important}
+html body #templatePage .template-table :is(th,td):last-child {text-align:right!important;width:90px!important}
+html body.jd-core-pages #templatePage #mapTaskTree .status-switch-wrap {justify-content:flex-start!important;gap:8px!important}
+html body #templatePage .template-table .leaf-actions {justify-content:flex-end!important;gap:6px!important}
+html body #templatePage .template-table .leaf-name {text-align:left!important}
+html body #templatePage .template-table .task-id-column {font-size:13px!important;color:var(--ui-secondary)!important}
+html body #templatePage #templatePagination {margin-top:0!important;border:1px solid var(--ui-line)!important;border-top:0!important;border-radius:0 0 6px 6px!important;min-height:52px!important}
+html body #templatePage #mapTaskTree {border-radius:6px 6px 0 0!important}
+html body #templatePage .status-text {font-size:12px!important;font-weight:400!important}
+html body #templatePage .status-text.on {color:#24734e!important}
+html body.jd-core-pages #templatePage #mapTaskTree .task-enable-switch.active {background:#36825a!important}
+html body #templatePage .template-table :is(th,td):first-child {border-left:0!important}
+html body #templatePage .template-table :is(th,td):last-child {border-right:0!important}
+html body .template-view-dialog {border-radius:8px!important}
+html body .dialog-head {background:var(--ui-surface)!important}
+html body .dialog-head h3 {font-size:18px!important;font-weight:600!important}
+html body #listNotice {font-size:14px!important;border-radius:6px!important}
+html body :is(button,a,input,select,textarea):focus-visible {outline:2px solid var(--ui-focus)!important;outline-offset:3px!important}
+html body :is(input,select,textarea):focus {border-color:var(--ui-focus)!important;box-shadow:0 0 0 2px var(--ui-primary-soft)!important}
+html body button:active {transform:none!important;filter:brightness(.95)}
+@media(max-width:1100px) {html body.jd-unified-shell #templatePage {padding:20px!important}}
+@media(max-width:900px) {html body.jd-unified-shell {padding-left:72px!important}html body.jd-unified-shell .jd-sidenav {width:72px!important}html body.jd-unified-shell #refinedPrototype {left:72px!important}}
+@media(max-width:600px) {
+ html body.jd-unified-shell #templatePage {padding:16px 12px!important}
+ html body #templatePage>div:first-child {gap:12px!important;margin-bottom:16px!important}
+ html body #templatePage .tree-filter {padding:12px!important;gap:10px!important;margin-bottom:12px!important;max-height:42dvh;overflow:auto!important}
+ html body #templatePage .tree-filter label,html body #templatePage .tree-filter .search-field,html body #templatePage .tree-filter .status-field {flex:1 1 100%!important}
+ html body #templatePage #createTemplateBtn {height:40px!important}
+ html body #templatePage .pagination-count {font-size:12px!important}
+}
+@media(pointer:coarse) {html body main :is(.jd-action-btn,.task-op-icon,.tree-icon-btn,.page-btn) {min-width:44px!important;min-height:44px!important}html body #templatePage .task-enable-switch::before {content:"";position:absolute;inset:-12px -4px}}
+@media(prefers-reduced-motion:reduce) {html body *,html body *::before,html body *::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Wide operational tables reserve space for every real column. */
+html body[data-list-kind="plan"] #templatePage .template-table {min-width:1320px!important}
+html body[data-list-kind="plan"] #templatePage .template-table th:nth-child(1) {width:9%!important}
+html body[data-list-kind="plan"] #templatePage .template-table th:nth-child(2) {width:13%!important}
+html body[data-list-kind="plan"] #templatePage .template-table th:nth-child(3) {width:13%!important}
+html body[data-list-kind="plan"] #templatePage .template-table th:nth-child(4) {width:13%!important}
+html body[data-list-kind="plan"] #templatePage .template-table th:nth-child(5) {width:14%!important}
+html body[data-list-kind="plan"] #templatePage .template-table th:nth-child(6) {width:7%!important}
+html body[data-list-kind="plan"] #templatePage .template-table th:nth-child(7) {width:10%!important}
+html body[data-list-kind="plan"] #templatePage .template-table th:nth-child(8) {width:5%!important}
+html body[data-list-kind="plan"] #templatePage .template-table th:nth-child(9) {width:9%!important}
+html body[data-list-kind="plan"] #templatePage .template-table th:nth-child(10) {width:7%!important}
+html body #taskResultPage .result-table {min-width:1320px!important;table-layout:fixed!important}
+html body #taskResultPage .result-table :is(th,td) {text-align:left!important;padding-left:12px!important;padding-right:12px!important}
+html body #taskResultPage .result-table th:nth-child(1) {width:11%!important}
+html body #taskResultPage .result-table th:nth-child(2) {width:14%!important}
+html body #taskResultPage .result-table th:nth-child(3) {width:7%!important}
+html body #taskResultPage .result-table th:nth-child(4) {width:12%!important}
+html body #taskResultPage .result-table th:nth-child(5) {width:12%!important}
+html body #taskResultPage .result-table th:nth-child(6),html body #taskResultPage .result-table th:nth-child(7) {width:10%!important}
+html body #taskResultPage .result-table th:nth-child(8) {width:8%!important}
+html body #taskResultPage .result-table th:nth-child(9),html body #taskResultPage .result-table th:nth-child(10) {width:8%!important}
+html body #taskResultPage .result-time-cell {align-items:flex-start!important}
+html body :is(.result-tag,.result-time-cell span) {font-size:12px!important;line-height:18px!important}
+html body main :is(.result-filters,.result-pagination) {padding:16px!important;border-radius:var(--ui-radius)!important;box-shadow:none!important}
+html body main .result-btn {height:34px!important;min-height:34px!important;font-size:14px!important;box-shadow:none!important}
+html body main :is(.rp-panel,.template-panel,.map-card,.device-card,.recog-card,.filter-card) {border-radius:6px!important;box-shadow:none!important}
+html body main :is(.template-panel-head,.rp-panel-head,.sequence-table-head) {min-height:44px!important;font-size:13px!important}
+html body main :is(.tt-name,.template-name,.task-name,.plan-name,.map-name) {font-size:14px!important;font-weight:500!important}
+html body main :is(.rp-field>span,.template-field>span,.sequence-params,.template-panel-head span,.template-panel-head>strong) {font-size:13px!important;font-weight:400!important}
+html body main .status-switch-wrap .toggle-switch.active {background:#36825a!important}
+html body main table :is(th,td) {text-align:left!important}
+html body main table :is(th,td):last-child {text-align:center!important}
+html body main table :is(.template-main,.device-cell,.plan-info,.status-switch-wrap) {justify-content:flex-start!important}
+html body main :is(.tt-title,.page-title,.result-header h1,.topbar h1)>i {display:none!important}
+/* The driving console keeps a separate dark theme, with legible controls. */
+html body:has(#viewCountSelect) {--ui-text:#e3eaf3;--ui-secondary:#b3c0d0;--ui-muted:#93a5bb;--ui-canvas:#0b1220;--ui-surface:#111c2c;--ui-line:#293a50;--ui-control-line:#4a617b;--ui-focus:#93b4e6;color:var(--ui-text)!important}
+html body:has(#viewCountSelect) :is(input,select,textarea) {color:var(--ui-text)!important;background:var(--ui-surface)!important;border-color:var(--ui-control-line)!important;font-size:13px!important}
+html body:has(#viewCountSelect) :is(.floating-panel,.control-tile,.video-tile) {box-shadow:none!important;background:#101b2b!important;border-radius:6px!important}
+
+html body #taskResultPage .result-record-id {font-size:13px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+
+}

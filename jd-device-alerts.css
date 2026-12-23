@@ -1,0 +1,38 @@
+@layer jd-list-system {
+html body.jd-core-pages .device-list-image {display:grid!important;place-items:center!important;width:48px!important;height:42px!important;flex:0 0 48px!important;border:1px solid #e9ecf0!important;border-radius:5px!important;background:#f7f8fa!important;overflow:hidden!important}
+html body.jd-core-pages .device-list-image img {display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+html body.jd-core-pages .device-card-photo .device-card-art img.is-model-image {object-fit:contain!important;background:#f4f6f8!important}
+html body.jd-core-pages[data-tab="camera"] #deviceLedgerPage>div:first-child [data-tab-filter="robot"] {display:none!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(5),html body.jd-core-pages .device-alarm-cell {text-align:center!important}
+html body.jd-core-pages .device-alarm-indicator {display:inline-grid!important;place-items:center!important;width:32px!important;height:32px!important;border:0!important;border-radius:5px!important;background:none!important;font-size:18px!important;cursor:pointer!important}
+html body.jd-core-pages .device-alarm-indicator.is-normal {color:#397254!important}
+html body.jd-core-pages .device-alarm-indicator.has-alarm {color:#be7630!important}
+html body.jd-core-pages .device-alarm-indicator:hover {background:#f1f3f6!important}
+html body.jd-core-pages .device-alarm-indicator:focus-visible {outline:2px solid #8d99aa!important;outline-offset:2px!important}
+html body #jd-operation-tooltip[data-variant="device-alarms"] {width:296px!important;max-width:calc(100vw - 24px)!important;padding:12px 14px!important;white-space:normal!important}
+html body .device-alarm-popover-status {font-size:13px!important;line-height:20px!important;font-weight:500!important;color:#fff!important}
+html body .device-alarm-popover-title {font-size:12px!important;line-height:18px!important;color:#c5ceda!important;margin-top:8px!important}
+html body .device-alarm-popover-item {border-top:1px solid #ffffff1f!important;margin-top:7px!important;padding-top:7px!important}
+html body .device-alarm-popover-time {display:block!important;font-size:12px!important;line-height:18px!important;color:#c5ceda!important;font-variant-numeric:tabular-nums!important}
+html body .device-alarm-popover-message {font-size:12px!important;line-height:20px!important;color:#fff!important;margin:3px 0 0!important;overflow-wrap:anywhere!important}
+html body .device-alarm-popover-empty {font-size:12px!important;color:#c5ceda!important;margin:4px 0 0!important;line-height:20px!important}
+}
+@layer jd-list-system {
+html body.jd-core-pages #deviceLedgerPage #listContainer table td.device-alarm-cell {text-align:center!important}
+html body .device-alarm-popover-time {font-family:inherit!important}
+}
+
+#healthPreview{position:fixed;z-index:2147483000;width:min(324px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;border:1px solid #dfe5ec;border-radius:9px;box-shadow:0 8px 30px #10182824,0 2px 5px #10182809;background:white;font:400 13px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#344054;text-align:left}
+#healthPreview header,#healthPreview article div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#healthPreview header{background:#f7f9fb;padding:10px 14px;border-bottom:1px solid #ebeff4}
+#healthPreview strong{font-weight:600;white-space:nowrap;color:#1d2939}
+#healthPreview small,#healthPreview time{font-size:12px;color:#66758b;font-variant-numeric:tabular-nums}
+#healthPreview header small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#healthPreview article,#healthPreview p{margin:0 14px;padding:10px 0;overflow-wrap:anywhere}
+#healthPreview article+article,#healthPreview a{border-top:1px solid #edf0f4}
+#healthPreview article div{margin-top:4px}
+#healthPreview .active{color:#b32a21}
+#healthPreview .resolved{color:#397254}
+#healthPreview a{display:flex;justify-content:center;align-items:center;gap:4px;font-size:13px;color:#b32a21;padding:10px 12px;text-decoration:none}
+#healthPreview a:after{content:'›';font-size:17px;line-height:16px}
+#healthPreview a:is(:hover,:focus-visible){background:#fff5f4}

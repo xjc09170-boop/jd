@@ -1,0 +1,11 @@
+@layer jd-list-system {
+html body :is(#templatePage,#eventTemplatePage) .task-name-with-draft {display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;min-width:0!important}
+html body :is(#templatePage,#eventTemplatePage) .task-draft-badge {display:inline-flex!important;align-items:center!important;flex-shrink:0!important;white-space:nowrap!important;border:1px solid #e5e8ed!important;border-radius:4px!important;background:#f4f5f7!important;color:#697586!important;padding:1px 6px!important;font-size:12px!important;font-weight:400!important;line-height:18px!important}
+html body :is(#templatePage,#eventTemplatePage) .toggle-switch:disabled {background:#e1e4e9!important;opacity:1!important;cursor:not-allowed!important;box-shadow:none!important;pointer-events:auto!important}
+html body :is(#templatePage,#eventTemplatePage) .toggle-switch:disabled .toggle-thumb {background:#f9fafb!important;transform:none!important}
+html body :is(#templatePage,#eventTemplatePage) .toggle-switch:disabled+.status-text {color:#98a2b3!important}
+}
+@layer jd-list-system {
+html body :is(#templatePage,#eventTemplatePage) .task-name-with-draft {flex-wrap:nowrap!important}
+html body :is(#templatePage,#eventTemplatePage) .task-name-with-draft>:is(.leaf-name,.template-name) {flex:0 1 auto!important;min-width:0!important;overflow-wrap:anywhere!important}
+}

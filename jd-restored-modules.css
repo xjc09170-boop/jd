@@ -1,0 +1,77 @@
+/* 事件响应规则与恢复后的AI中心复用平台的留白、字体、配色和分页。 */
+body.jd-event-page .event-filter{display:grid;grid-template-columns:minmax(260px,1.4fr) repeat(2,minmax(180px,1fr)) auto;gap:16px;align-items:end;flex:none;padding:18px 20px;border:1px solid #E5E6EB;border-radius:12px;background:#fff;min-height:96px}
+body.jd-event-page .event-filter-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+body.jd-event-page .event-filter-field>span{font-size:15px;font-weight:600;color:#4E5969;line-height:18px}
+body.jd-event-page .event-filter-field input,body.jd-event-page .event-filter-field select{width:100%;height:40px;border:1px solid #D9DDE5;border-radius:8px;background:#fff;padding:0 12px;font-size:16px;color:#1D2129;outline:none}
+body.jd-event-page .event-filter-field input:focus,body.jd-event-page .event-filter-field select:focus{border-color:#E1251B;box-shadow:0 0 0 3px rgba(225,37,27,.08)}
+body.jd-event-page .event-filter-actions{display:flex;gap:8px;align-items:center;height:40px}
+body.jd-event-page .event-filter-actions .btn{height:40px;white-space:nowrap}
+body.jd-event-page main .event-empty{text-align:center!important;padding:48px 20px!important;color:#86909C}
+body.jd-event-page,body.jd-ai-page{--bg:#F5F6F8;--panel:#fff;--line:#E5E6EB;--text:#1D2129;--muted:#86909C;--primary:#E1251B;--primary2:#E1251B;--shadow:none;margin:0;height:100dvh;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;font-size:16px;color:#1D2129;background:#F5F6F8}
+body.jd-event-page .app,body.jd-ai-page .app{display:block!important;min-height:0!important;height:100dvh;width:100%;padding:0;margin:0}
+body.jd-event-page main.content,body.jd-ai-page main.content{display:flex;flex-direction:column;min-width:0;min-height:0;height:100dvh;width:100%;max-width:none!important;margin:0;padding:24px 28px!important;overflow:hidden;gap:0;box-sizing:border-box}
+body.jd-event-page .topbar,body.jd-ai-page .topbar{flex:none;min-height:40px;margin:0 0 18px;align-items:center}
+body.jd-event-page .title-block h1,body.jd-ai-page .title-block h1{display:flex;align-items:center;gap:9px;font-size:28px;line-height:34px;font-weight:700;margin:0;color:#1D2129}
+body.jd-event-page .title-block h1>.fa,body.jd-ai-page .title-block h1>.fa{font-size:25px;color:#E1251B}
+body.jd-event-page .title-block p{font-size:15px;line-height:20px;margin-top:5px;max-width:900px}
+body.jd-ai-page .title-block p{display:none}
+body.jd-event-page .view,body.jd-ai-page .view{display:none;min-height:0;flex:1}
+body.jd-event-page .view.active,body.jd-ai-page .view.active{display:flex!important;flex-direction:column;gap:12px;overflow:hidden}
+body.jd-event-page .summary{flex:none;gap:12px;margin:0}
+body.jd-event-page .sum-card{min-height:76px;padding:12px 16px;border-radius:12px;box-shadow:none}
+body.jd-event-page .sum-head{font-size:15px;color:#697586}
+body.jd-event-page .sum-main small{font-size:14px;line-height:18px}
+body.jd-event-page .sum-icon{color:#E1251B;background:#FFF1F0}
+body.jd-event-page .mini-bars i{background:#E1251B}
+body.jd-event-page .ring{background:conic-gradient(#E1251B calc(var(--p)*1%),#F0F1F3 0)}
+body.jd-ai-page #view-strategy>.summary{display:none!important}
+body.jd-event-page .panel,body.jd-ai-page .table-card{display:flex;flex-direction:column;flex:1;min-height:0;border:1px solid #E5E6EB;border-radius:12px;background:#fff;box-shadow:none;overflow:hidden;margin:0}
+body.jd-event-page .panel-head,body.jd-ai-page .list-meta-bar{flex:none;padding:14px 20px;background:#fff;border-bottom:1px solid #E5E6EB}
+body.jd-event-page .panel-head h3{font-size:17px;line-height:22px}
+body.jd-event-page .panel-head p{font-size:15px;line-height:20px}
+body.jd-event-page .table-wrap,body.jd-ai-page .table-scroll{flex:1;min-height:0;overflow:auto}
+body.jd-event-page main table,body.jd-ai-page main table{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse}
+body.jd-event-page main th,body.jd-ai-page main th{height:46px;padding:10px 16px!important;font-size:15px!important;font-weight:600;color:#697586;background:#F7F8FA;line-height:20px;position:sticky;top:0;z-index:2;text-align:left}
+body.jd-event-page main td,body.jd-ai-page main td{padding:14px 16px!important;font-size:16px!important;line-height:21px;color:#4E5969;border-bottom:1px solid #F0F1F3;overflow-wrap:anywhere}
+body.jd-event-page main table th:last-child,body.jd-event-page main table td:last-child,body.jd-ai-page main table th:last-child,body.jd-ai-page main table td:last-child{text-align:center!important}
+body.jd-event-page .action,body.jd-ai-page .action{justify-content:center;gap:6px}
+body.jd-event-page .meta,body.jd-ai-page .meta{font-size:15px!important;line-height:20px;color:#86909C}
+body.jd-event-page .pill,body.jd-event-page .tag,body.jd-ai-page .pill,body.jd-ai-page .tag{font-size:14px!important;padding:4px 8px;line-height:18px;border-radius:5px}
+body.jd-event-page .pill.blue,body.jd-event-page .pill.purple,body.jd-event-page .pillClass,body.jd-event-page .algo{background:#FFF1F0;color:#E1251B}
+body.jd-event-page .btn,body.jd-ai-page .btn{min-height:38px;padding:0 14px;border-radius:8px;font-size:16px;box-shadow:none;transform:none}
+body.jd-event-page .btn:hover,body.jd-ai-page .btn:hover{transform:none;box-shadow:none;border-color:#E1251B}
+body.jd-event-page .btn.primary,body.jd-ai-page .btn.primary{background:#E1251B;border-color:#E1251B;color:#fff}
+body.jd-event-page .btn:disabled,body.jd-ai-page .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+body.jd-event-page .icon-btn,body.jd-ai-page .icon-btn{width:34px;height:34px;border-radius:8px;font-size:16px}
+body.jd-event-page main .action .btn.sm,body.jd-ai-page main .action .btn.sm{width:34px;min-height:34px;height:34px;padding:0;background:#fff;color:#E1251B;border:1px solid #E5E6EB}
+body.jd-ai-page .device-name{font-size:16px!important;font-weight:600;color:#1D2129}
+body.jd-ai-page .robot{background:#FFF1F0;color:#E1251B;border:1px solid #FFD1CC}
+body.jd-ai-page .task-table th,body.jd-ai-page .task-table td,body.jd-ai-page .algo{font-size:15px!important}
+body.jd-event-page .footer,body.jd-ai-page .footer{flex:none;padding:10px 20px;font-size:14px;line-height:19px;background:#FAFBFC}
+body.jd-event-page .readonly-note{flex:none;font-size:15px;line-height:20px;background:#FFF8F7;border-color:#FFD1CC;color:#697586}
+body.jd-ai-page .filter-card{flex:none;display:flex;align-items:flex-end;flex-wrap:nowrap;gap:16px;padding:18px 20px;margin:0;background:#fff;border:1px solid #E5E6EB;border-radius:12px;box-shadow:none}
+body.jd-ai-page .filter-field.filter-search{flex:0 1 280px!important;min-width:220px}
+body.jd-ai-page .filter-field:not(.filter-search){flex:1 1 180px!important;min-width:140px}
+body.jd-ai-page .filter-field label{font-size:15px;line-height:18px;margin:0}
+body.jd-ai-page .filter-card input,body.jd-ai-page .filter-card select{height:40px!important;width:100%!important;font-size:16px!important;background:#fff;border:1px solid #D9DDE5;border-radius:8px}
+body.jd-ai-page .filter-actions{height:40px;flex:none}
+body.jd-event-page .overlay,body.jd-ai-page .overlay{z-index:140}
+body.jd-event-page .drawer,body.jd-ai-page .drawer{position:fixed;left:50%;top:50%;right:auto;bottom:auto;width:min(1000px,92vw);height:auto;max-height:88dvh;border-radius:14px;opacity:0;pointer-events:none;transform:translate(-50%,-48%);z-index:150;box-shadow:0 20px 60px rgba(29,33,41,.2)}
+body.jd-event-page .drawer.show,body.jd-ai-page .drawer.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+body.jd-event-page .modal,body.jd-ai-page .modal{z-index:160;max-height:90dvh}
+body.jd-event-page .drawer-head h2,body.jd-ai-page .drawer-head h2{font-size:22px;line-height:28px}
+body.jd-event-page .drawer-head p,body.jd-ai-page .drawer-head p,body.jd-event-page .section-title small,body.jd-ai-page .section-title small{font-size:15px;line-height:20px}
+body.jd-event-page .drawer-body,body.jd-ai-page .drawer-body{min-height:0;overflow:auto}
+body.jd-event-page .section-title b,body.jd-ai-page .section-title b{font-size:17px;line-height:22px}
+body.jd-event-page .field label,body.jd-ai-page .field label{font-size:15px;line-height:20px}
+body.jd-event-page .field input,body.jd-event-page .field select,body.jd-ai-page .field input,body.jd-ai-page .field select{font-size:16px;height:38px}
+body.jd-event-page .level-banner{background:#FFF8F7;border-color:#FFD1CC}
+body.jd-event-page .level-index,body.jd-event-page .queue-rank{color:#E1251B;background:#FFF1F0}
+body.jd-event-page .priority-main-table select{font-size:15px!important;height:36px!important;background:#FAFBFC!important}
+body.jd-event-page .module-pagination,body.jd-ai-page .module-pagination{flex:0 0 60px;display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px;min-height:60px;padding:0 20px;background:#fff;border:1px solid #E5E6EB;border-radius:12px;color:#4E5969;font-size:15px}
+body.jd-event-page .module-pagination b,body.jd-ai-page .module-pagination b{color:#E1251B;font-weight:600;font-variant-numeric:tabular-nums}
+body.jd-event-page .module-pages,body.jd-ai-page .module-pages{display:flex;gap:6px;margin-left:auto}
+body.jd-event-page .module-pages button,body.jd-ai-page .module-pages button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #E5E6EB;border-radius:8px;background:#fff;color:#4E5969;font-size:15px}
+body.jd-event-page .module-pages button.active,body.jd-ai-page .module-pages button.active{background:#E1251B;border-color:#E1251B;color:#fff}
+body.jd-event-page .module-pages button:disabled,body.jd-ai-page .module-pages button:disabled{background:#F7F8FA;color:#C9CDD4}
+body.jd-event-page button:focus-visible,body.jd-ai-page button:focus-visible{outline:2px solid #E1251B;outline-offset:2px}

@@ -1,0 +1,170 @@
+/* Unified Production E-Stop Modal + External Prototype Demo Bar across all 4 cockpits */
+.jd-sim-hard-estop{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  height:34px!important;padding:0 12px!important;border-radius:8px!important;
+  border:1px solid rgba(244,63,94,.46)!important;background:rgba(159,18,57,.22)!important;
+  color:#fecdd3!important;font-size:12.5px!important;font-weight:600!important;white-space:nowrap!important;
+  cursor:pointer!important;box-shadow:none!important;transition:background-color .14s,border-color .14s,color .14s!important;
+}
+.jd-sim-hard-estop:hover{
+  background:rgba(190,18,60,.34)!important;border-color:rgba(251,113,133,.75)!important;color:#fff1f2!important;
+}
+.jd-sim-hard-estop[aria-pressed="true"]{
+  background:rgba(225,29,72,.32)!important;border-color:#fb7185!important;color:#ffffff!important;
+}
+.jd-sim-hard-estop svg{flex:none}
+
+/* While E-stop modal locks the cockpit, keep top-left Exit button usable and lock other header controls */
+body.jd-estop-locked header{position:relative!important;z-index:2147483205!important}
+body.jd-estop-locked header :is(button:not(#exitBtn),select){pointer-events:none!important;opacity:.38!important}
+body.jd-estop-locked #exitBtn{pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:2!important}
+
+@keyframes jdEStopEnter{
+  from{opacity:0;transform:translateY(8px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+#jdCockpitEStopModal{
+  position:fixed;inset:0;z-index:2147483200;display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;background:rgba(3,7,14,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:#e6effa;box-sizing:border-box;
+}
+#jdCockpitEStopModal.is-open{display:flex}
+#jdCockpitEStopModal *{box-sizing:border-box}
+
+/* Real production modal: pure, minimal, zero prototype controls inside */
+#jdCockpitEStopModal .estop-card{
+  width:min(400px,90vw);padding:32px 30px 28px;border-radius:16px;text-align:center;
+  background:linear-gradient(180deg,#172538 0%,#111c2b 100%);
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 28px 72px rgba(0,0,0,.66),inset 0 1px 0 rgba(255,255,255,.07);
+  animation:jdEStopEnter .18s cubic-bezier(.16,1,.3,1);
+}
+
+#jdCockpitEStopModal .estop-emblem{
+  width:52px;height:52px;margin:0 auto 16px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.26);color:#f87171;
+}
+#jdCockpitEStopModal .estop-emblem.is-charge{
+  background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.28);color:#34d399;
+}
+
+#jdCockpitEStopModal .estop-title{
+  margin:0;font-size:17.5px;font-weight:600;color:#f8fafc;line-height:1.35;letter-spacing:-.01em;
+}
+#jdCockpitEStopModal .estop-device{
+  margin-top:6px;font-size:12.5px;color:#8fa4bd;line-height:1.4;
+}
+
+#jdCockpitEStopModal .estop-divider{
+  height:1px;margin:18px 0;background:rgba(255,255,255,.07);
+}
+
+#jdCockpitEStopModal .estop-desc{
+  margin:0;font-size:13.5px;line-height:1.75;color:#cbd5e1;
+}
+#jdCockpitEStopModal .estop-desc strong{
+  color:#f8fafc;font-weight:600;
+}
+
+#jdCockpitEStopModal .estop-modal-actions{
+  margin-top:22px;display:flex;justify-content:center;gap:10px;
+}
+#jdCockpitEStopModal .estop-secondary-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:104px;height:38px;padding:0 18px;border-radius:9px;
+  border:1px solid rgba(148,163,184,.26);background:rgba(30,41,59,.78);color:#cbd5e1;
+  font-size:13.5px;font-weight:500;cursor:pointer;
+  transition:background-color .14s,border-color .14s,color .14s;
+}
+#jdCockpitEStopModal .estop-secondary-btn:hover{
+  background:rgba(51,65,85,.9);border-color:rgba(203,213,225,.42);color:#ffffff;
+}
+#jdCockpitEStopModal .estop-primary-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:148px;height:38px;padding:0 22px;border-radius:9px;
+  border:1px solid rgba(59,130,246,.45);background:#2563eb;color:#ffffff;
+  font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:background-color .14s,border-color .14s,transform .1s;
+}
+#jdCockpitEStopModal .estop-primary-btn:hover{
+  background:#3b82f6;border-color:rgba(147,197,253,.55);
+}
+#jdCockpitEStopModal .estop-primary-btn:active{
+  transform:translateY(1px);
+}
+#jdCockpitEStopModal .estop-primary-btn.is-charge{
+  min-width:118px;border-color:rgba(52,211,153,.45);background:#059669;
+}
+#jdCockpitEStopModal .estop-primary-btn.is-charge:hover{
+  background:#10b981;border-color:rgba(110,231,183,.6);
+}
+
+/* Top-bar true-center Return-to-Charge / Return-to-Standby status pill */
+@keyframes jdChargeTipIn{
+  from{opacity:0;transform:translate(-50%,-50%) scale(.96)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes jdChargePulse{
+  0%,100%{opacity:1}
+  50%{opacity:.4}
+}
+header.jd-has-charge-tip{position:relative!important}
+#jdReturnChargeTip{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;
+  display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 8px 0 11px;border-radius:999px;
+  background:rgba(10,30,36,.92);border:1px solid rgba(52,211,153,.42);
+  box-shadow:0 4px 14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06);
+  color:#e2f8f0;font-size:12px;font-weight:500;white-space:nowrap;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  animation:jdChargeTipIn .18s cubic-bezier(.16,1,.3,1);
+}
+#jdReturnChargeTip .tip-dot{
+  width:6px;height:6px;border-radius:50%;background:#34d399;flex:none;
+  animation:jdChargePulse 1.6s ease-in-out infinite;
+}
+#jdReturnChargeTip .tip-icon{
+  color:#34d399;display:inline-flex;align-items:center;flex:none;
+}
+#jdReturnChargeTip .tip-text strong{
+  color:#ffffff;font-weight:600;margin-right:4px;
+}
+#jdReturnChargeTip .tip-close{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;margin-left:2px;border-radius:50%;border:none;
+  background:transparent;color:#86a89c;cursor:pointer;padding:0;
+  transition:background-color .14s,color .14s;
+}
+#jdReturnChargeTip .tip-close:hover{
+  background:rgba(255,255,255,.1);color:#ffffff;
+}
+
+/* Detached prototype-only bar anchored at bottom of viewport (NOT part of dev UI) */
+#jdCockpitEStopModal .estop-demo-bar{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
+  display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;
+  background:rgba(15,23,42,.82);border:1px dashed rgba(148,163,184,.34);
+  font-size:12px;color:#94a3b8;white-space:nowrap;
+  box-shadow:0 8px 24px rgba(0,0,0,.38);
+}
+#jdCockpitEStopModal .estop-demo-tag{
+  font-size:11px;font-weight:600;color:#94a3b8;letter-spacing:.03em;
+  padding-right:10px;border-right:1px solid rgba(148,163,184,.22);
+}
+#jdCockpitEStopModal .estop-demo-count{
+  font-variant-numeric:tabular-nums;color:#cbd5e1;
+}
+#jdCockpitEStopModal .estop-demo-count b{
+  color:#fca5a5;font-weight:600;
+}
+#jdCockpitEStopModal .estop-demo-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  height:26px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:500;cursor:pointer;
+  border:1px solid rgba(148,163,184,.32);background:rgba(30,41,59,.9);color:#e2e8f0;
+  transition:background-color .14s,border-color .14s,color .14s;
+}
+#jdCockpitEStopModal .estop-demo-btn:hover{
+  background:rgba(51,65,85,.95);border-color:rgba(203,213,225,.5);color:#ffffff;
+}

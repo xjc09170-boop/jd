@@ -1,0 +1,110 @@
+@layer jd-list-system {
+/* Let each filter keep a readable minimum width as the sidebar changes size. */
+html body.jd-core-pages #taskResultPage #result-list-page .result-filters.jd-compact-filters,
+html body.jd-core-pages #templatePage .tree-filter.jd-compact-filters:has(#planMode),
+html body #app .toolbar.list-filter-grid.recognition-single-line.jd-compact-filters{
+ display:flex!important;flex-flow:row wrap!important;gap:10px!important;height:auto!important;max-height:none!important;align-items:center!important
+}
+html body.jd-core-pages #taskResultPage #result-list-page .result-filters.jd-compact-filters>label,
+html body.jd-core-pages #templatePage .tree-filter.jd-compact-filters:has(#planMode)>label,
+html body #app .toolbar.list-filter-grid.recognition-single-line.jd-compact-filters>.filter-item:not(:has(input[type=date])){
+ flex:1 0 140px!important;width:auto!important;min-width:140px!important;max-width:320px!important
+}
+html body.jd-core-pages #taskResultPage #result-list-page .result-filters.jd-compact-filters>.result-date-filter{flex:0 0 268px!important;width:268px!important;min-width:268px!important}
+html body.jd-core-pages #taskResultPage #result-list-page .result-filters.jd-compact-filters>.result-filter-buttons,
+html body.jd-core-pages #templatePage .tree-filter.jd-compact-filters:has(#planMode)>.list-filter-actions{width:auto!important;flex:0 0 auto!important;margin-left:auto!important}
+
+}
+@layer jd-list-system {
+html body[data-ledger-ui] :is(#app,#taskResultPage,#deviceLedgerPage,#templatePage,.tt-page) .jd-compact-filters button.ledger-trigger{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ width:100%!important;min-width:0!important;max-width:none!important;height:40px!important;
+ padding:0 11px!important;gap:8px!important;border:1px solid #d4dce7!important;border-radius:5px!important;
+ background:#fff!important;color:#475569!important;font:400 13px/20px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;
+ box-shadow:none!important;white-space:nowrap!important;text-align:left!important;cursor:pointer!important;
+}
+html body[data-ledger-ui] .jd-compact-filters button.ledger-trigger .ledger-value{color:inherit!important;margin:0!important;min-width:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body[data-ledger-ui] .jd-compact-filters button.ledger-trigger svg{flex:none;color:#75859b}
+html body[data-ledger-ui] .jd-compact-filters button.ledger-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+html body[data-ledger-ui] :is(#app,#taskResultPage,#deviceLedgerPage,#templatePage,.tt-page) .jd-compact-filters button.ledger-trigger:is(:hover,:focus-visible,[aria-expanded=true]){border-color:#aab6c6!important}
+html body[data-ledger-ui] :is(#app,#taskResultPage,#deviceLedgerPage,#templatePage,.tt-page) .jd-compact-filters button.ledger-trigger[aria-expanded=true]{border-color:#E1251B!important;box-shadow:0 0 0 2px rgba(225,37,27,.10)!important}
+html body[data-ledger-ui].jd-core-pages[data-tab=robot] #deviceLedgerPage .device-filter-panel.jd-compact-filters .list-filter-grid{
+ display:grid!important;grid-template-columns:minmax(175px,1.4fr) repeat(6,minmax(126px,1fr)) max-content!important;gap:10px!important;align-items:center!important
+}
+html body[data-ledger-ui].jd-core-pages[data-tab=robot] #deviceLedgerPage .device-filter-panel.jd-compact-filters .list-filter-grid>.list-filter-actions{grid-column:auto!important;margin:0!important;justify-content:end!important}
+@media(max-width:1500px){
+html body[data-ledger-ui].jd-core-pages[data-tab=robot] #deviceLedgerPage .device-filter-panel.jd-compact-filters .list-filter-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:960px){
+html body[data-ledger-ui].jd-core-pages[data-tab=robot] #deviceLedgerPage .device-filter-panel.jd-compact-filters .list-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+html body[data-ledger-ui] #app .toolbar.recognition-single-line .list-filter-actions{margin-left:auto!important;position:static!important}
+html body[data-ledger-ui] .jd-compact-date-row input[type=date]{cursor:pointer!important}
+}
+@layer jd-list-system {
+html body[data-ledger-ui] .client-reviewed-table thead th button.ledger-sort{
+  display:inline-flex!important;align-items:center;gap:6px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
+  color:inherit!important;font:inherit!important;height:28px;cursor:pointer;white-space:nowrap
+}
+.ledger-sort i{color:#8693a7;font-size:11px}
+.ledger-sort:hover i,.ledger-sort .fa-sort-asc,.ledger-sort .fa-sort-desc{color:#E1251B}
+html body[data-ledger-ui] .client-reviewed-table td.ledger-next time{display:block;color:#344054;font-size:13px;line-height:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body[data-ledger-ui] .client-reviewed-table td.ledger-next small{display:block;color:#66758a;font-size:12px;line-height:18px}
+html body[data-ledger-ui] #mapTaskTree .fixed-task-table :is(th,td){padding-inline:10px!important}
+html body[data-ledger-ui] #mapTaskTree .fixed-task-table :is(th,td):first-child{padding-left:16px!important}
+html body[data-ledger-ui] #mapTaskTree .fixed-task-table :is(th,td):nth-child(10){text-align:center!important}
+html body[data-ledger-ui] #mapTaskTree .fixed-task-table .status-switch-wrap{gap:6px!important}
+html body[data-ledger-ui] #mapTaskTree .fixed-task-table :is(.fixed-map-name,.fixed-device-name,.fixed-execution-rule,.fixed-related-name){white-space:normal!important;overflow-wrap:anywhere;line-height:1.55!important}
+}
+@layer jd-list-system {
+html body[data-ledger-ui] #templatePage .planViews button{transition:none!important;display:inline-flex!important;align-items:center!important;gap:6px!important;background:transparent!important;color:#526175!important;font-size:13px!important;height:30px!important;min-width:72px!important;box-shadow:none!important}
+html body[data-ledger-ui] #templatePage .planViews button i{display:inline-block!important;color:inherit!important;font-family:FontAwesome!important}
+html body[data-ledger-ui] #templatePage .planViews button[aria-pressed=true]{color:#E1251B!important;background:white!important;box-shadow:0 1px 3px #10182812!important}
+html body[data-ledger-ui] #templatePage .planViews button:focus-visible{outline:2px solid #E1251B!important}
+html body[data-ledger-ui] #templatePage .fixed-task-table td.ledger-next time{white-space:nowrap!important;display:block!important}
+html body[data-ledger-ui] #templatePage .fixed-task-table td.ledger-next time small{display:block!important}
+html body[data-ledger-ui] #templatePage .fixed-task-table .ledger-sort i{font-family:FontAwesome!important}
+@media(max-width:1780px){
+ html body.jd-core-pages[data-tab=robot] #deviceLedgerPage #listContainer table.client-reviewed-table tr :is(th,td){padding-inline:8px!important}
+ html body.jd-core-pages[data-tab=robot] #deviceLedgerPage #listContainer table.client-reviewed-table .device{gap:8px!important}
+ html body.jd-core-pages[data-tab=robot] #deviceLedgerPage #listContainer table.client-reviewed-table .device-list-image{width:36px!important;height:36px!important;min-width:36px!important}
+ html body.jd-core-pages[data-tab=robot] #deviceLedgerPage #listContainer table.client-reviewed-table tr :is(th,td):first-child{padding-left:14px!important}
+ html body.jd-core-pages[data-tab=robot] #deviceLedgerPage #listContainer table.client-reviewed-table .cap-tags{flex-wrap:nowrap!important;gap:4px!important}
+}
+@media(min-width:1250px) and (max-width:1640px){
+ html body[data-ledger-ui].jd-core-pages #taskResultPage #result-list-page .result-filters.jd-compact-filters>label,
+ html body[data-ledger-ui] #app .toolbar.list-filter-grid.recognition-single-line.jd-compact-filters:has(select[aria-label="任务名称"])>.filter-item:not(:has(input[type=date])){flex:1 1 calc(20% - 10px)!important;max-width:390px!important}
+}
+}
+@layer jd-list-system {
+@media(max-width:1780px){
+html body[data-ledger-ui] #app .data-scroll .client-reviewed-table :is(th,td){padding-inline:9px!important}
+html body[data-ledger-ui] #app .data-scroll .client-reviewed-table :is(th,td):first-child{padding-left:15px!important}
+}
+html body[data-ledger-ui] #app .toolbar.list-filter-grid .list-filter-actions{right:auto!important;margin-right:0!important}
+html body[data-ledger-ui] .ledger-menu .client-select-options button:focus-visible{outline:2px solid #9f392f;outline-offset:-2px}
+}
+/* Unlayered dropdown & multi-select polish (overrides unlayered .client-select-panel) */
+html body[data-ledger-ui] .ledger-menu{border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 12px 28px rgba(15,23,42,.12),0 2px 6px rgba(15,23,42,.05);padding:8px;font-size:13px;max-height:calc(100vh - 24px);overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:contain;background:#fff}
+html body[data-ledger-ui] .ledger-menu>input{height:32px;min-height:32px;font-size:12.5px;padding:0 10px;border:1px solid #dde3ec;border-radius:6px;background:#f8fafc;color:#1d2129;transition:border-color .14s,background-color .14s,box-shadow .14s}
+html body[data-ledger-ui] .ledger-menu>input:focus{background:#fff;border-color:#E1251B;box-shadow:0 0 0 2px rgba(225,37,27,.08)}
+html body[data-ledger-ui] .ledger-menu .client-select-options{margin:0;max-height:224px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;display:flex;flex-direction:column;gap:2px;padding-right:2px}
+html body[data-ledger-ui] .ledger-menu>input+.client-select-options{margin-top:6px}
+html body[data-ledger-ui] .ledger-menu .client-select-options button{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:34px;font:inherit;padding:6px 10px;border-radius:6px;white-space:normal;color:#334155;background:transparent;transition:background-color .12s,color .12s}
+html body[data-ledger-ui] .ledger-menu .client-select-options button:hover{background:#f5f7fa;color:#1d2129}
+html body[data-ledger-ui] .ledger-menu button.is-selected:after{content:none!important;display:none!important}
+html body[data-ledger-ui] .ledger-menu.ledger-multiple .client-select-options button{justify-content:flex-start}
+html body[data-ledger-ui] .ledger-menu.ledger-multiple .client-select-options button::before{content:"";width:15px;height:15px;border-radius:4px;border:1.5px solid #cbd5e1;background:#fff;flex:none;box-sizing:border-box;transition:border-color .14s,background-color .14s}
+html body[data-ledger-ui] .ledger-menu.ledger-multiple .client-select-options button:hover::before{border-color:#94a3b8}
+html body[data-ledger-ui] .ledger-menu.ledger-multiple .client-select-options button.is-selected{background:#fff6f5;color:#1d2129;font-weight:500}
+html body[data-ledger-ui] .ledger-menu.ledger-multiple .client-select-options button.is-selected::before{border-color:#E1251B;background:#E1251B url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 6.2L4.9 8.6L9.5 3.6' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px 11px no-repeat}
+html body[data-ledger-ui] .ledger-menu footer{border-top:1px solid #eef1f5;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:8px 2px 0;flex:none}
+html body[data-ledger-ui] .ledger-menu footer button{height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#64748b;cursor:pointer;transition:background-color .14s,color .14s}
+html body[data-ledger-ui] .ledger-menu footer button:first-child:hover{background:#f5f7fa;color:#E1251B}
+html body[data-ledger-ui] .ledger-menu footer button:last-child{background:#E1251B;color:#fff;padding:0 14px;font-weight:600}
+html body[data-ledger-ui] .ledger-menu footer button:last-child:hover{background:#C8161D}
+@layer jd-interface-refresh{
+ html body[data-ledger-ui] .ledger-menu>input{font-size:12.5px!important;line-height:20px!important}
+ html body[data-ledger-ui] .ledger-menu .client-select-options button{font-size:13px!important;line-height:1.4!important}
+ html body[data-ledger-ui] .ledger-menu footer button{font-size:12.5px!important;line-height:1!important}
+}

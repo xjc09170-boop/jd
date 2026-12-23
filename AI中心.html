@@ -1,0 +1,836 @@
+<!doctype html><html lang='zh-CN'><head>
+<link rel="stylesheet" href="jd-operation-text.css?v=20261117-quiet-actions"><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>AI中心 - 设备资源策略</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      colors: {
+        primary: '#165DFF', secondary: '#36CFC9',
+        success: '#52C41A', warning: '#FAAD14', danger: '#FF4D4F', info: '#40A9FF',
+        dark: '#1D2129', 'dark-2': '#4E5969',
+        'light-1': '#F2F3F5', 'light-2': '#E5E6EB', 'light-3': '#C9CDD4'
+      },
+      fontFamily: { inter: ['Inter', 'system-ui', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'] }
+    } }
+  }
+</script>
+<style type="text/tailwindcss">
+  @layer utilities {
+    .scrollbar-thin { scrollbar-width: thin; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #E5E6EB; border-radius: 3px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: #C9CDD4; }
+    .table-row-hover { @apply transition-colors duration-150 hover:bg-primary/[0.025]; }
+    .btn-icon { @apply w-8 h-8 inline-flex items-center justify-center rounded-lg text-dark-2 hover:bg-light-1 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed; }
+    .btn-icon:hover:not(:disabled) { @apply shadow-sm; }
+    .btn-icon.btn-edit:hover:not(:disabled)   { @apply bg-primary/10 text-primary; }
+    .btn-icon.btn-delete:hover:not(:disabled) { @apply bg-danger/10 text-danger; }
+    .form-label { @apply block text-xs font-semibold text-dark-2 mb-1.5; }
+    .form-input { @apply w-full px-3 py-1.5 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm h-9 bg-white; }
+    .form-select { @apply w-full pl-3 pr-8 py-1.5 border border-light-2 rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm h-9 bg-white; }
+    .toggle-switch { @apply relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none; }
+    .toggle-switch.active { @apply bg-primary; }
+    .toggle-switch.inactive { @apply bg-light-2 hover:bg-light-3; }
+    .toggle-switch.disabled-mode { @apply bg-light-1 border border-light-2 cursor-not-allowed; }
+    .toggle-thumb { @apply pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out; }
+    .toggle-switch.active .toggle-thumb { @apply translate-x-4; }
+    .toggle-switch.inactive .toggle-thumb,
+    .toggle-switch.disabled-mode .toggle-thumb { @apply translate-x-0; }
+    .pill { @apply inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border gap-1 whitespace-nowrap; }
+    .pill-success   { @apply bg-success/10  border-success/30  text-success; }
+    .pill-warning   { @apply bg-warning/10  border-warning/30  text-warning; }
+    .pill-primary   { @apply bg-primary/10  border-primary/30  text-primary; }
+    .pill-secondary { @apply bg-secondary/10 border-secondary/30 text-secondary; }
+    .pill-neutral   { @apply bg-light-1     border-light-2     text-dark-2; }
+  }
+</style>
+<style>
+  body.jd-sidenav-active { padding-left: 256px; }
+
+  .jd-sidenav {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 256px;
+    background: #0F172A;
+    color: #CBD5E1;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Inter", sans-serif;
+    z-index: 50;
+    display: flex; flex-direction: column;
+  }
+  .jd-sidenav::-webkit-scrollbar { width: 4px; }
+  .jd-sidenav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+  .jd-sidenav::-webkit-scrollbar-track { background: transparent; }
+
+  .jd-sidenav-brand {
+    height: 64px;
+    display: flex; align-items: center; gap: 14px;
+    padding: 0 24px;
+    border-bottom: 1px solid #1E293B;
+    color: #FFFFFF;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .jd-sidenav-collapse-handle {
+    margin-left: auto;
+    color: #94A3B8;
+    font-size: 15px;
+    opacity: 0.6;
+    transition: opacity 0.15s, color 0.15s;
+  }
+  .jd-sidenav-brand:hover .jd-sidenav-collapse-handle { opacity: 1; color: #FFFFFF; }
+  .jd-sidenav.collapsed .jd-sidenav-collapse-handle { display: none; }
+  .jd-sidenav-brand-mark {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: #165DFF;
+    display: grid; place-items: center; flex-shrink: 0;
+    color: #FFFFFF;
+    font-size: 20px; font-weight: 800; letter-spacing: 0.5px;
+  }
+  .jd-sidenav-brand-text {
+    font-size: 20px; font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .jd-sidenav-menu {
+    flex: 1; overflow-y: auto; padding: 8px 14px 16px;
+  }
+  .jd-sidenav-menu::-webkit-scrollbar { width: 4px; }
+  .jd-sidenav-menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+  .jd-sidenav-menu::-webkit-scrollbar-track { background: transparent; }
+
+  .jd-sidenav-title {
+    padding: 20px 14px 8px;
+    font-size: 14px;
+    color: #64748B;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+  }
+  .jd-sidenav-title:first-child { padding-top: 8px; }
+
+  .jd-sidenav-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 11px 14px;
+    margin: 4px 0;
+    font-size: 18px;
+    color: #CBD5E1;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .jd-sidenav-item i {
+    width: 20px; flex-shrink: 0; font-weight: 900;
+    font-size: 20px;
+    text-align: center;
+  }
+  .jd-sidenav-item:hover { background: #1E293B; color: #FFFFFF; }
+  .jd-sidenav-item.active {
+    background: #165DFF;
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(22,93,255,0.35);
+  }
+  .jd-sidenav-item.active i { color: #FFFFFF; }
+
+  .jd-sidenav-group { margin: 4px 0; }
+  .jd-sidenav-parent { position: relative; }
+  .jd-sidenav-caret {
+    margin-left: auto;
+    font-size: 14px !important;
+    width: 12px !important;
+    transition: transform 0.2s ease;
+    opacity: 0.6;
+  }
+  .jd-sidenav-parent.expanded .jd-sidenav-caret { transform: rotate(180deg); }
+  .jd-sidenav-sub { display: none; padding: 2px 0 4px 14px; }
+  .jd-sidenav-sub.open { display: block; }
+  .jd-sidenav-sub-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px 8px 28px;
+    font-size: 16px;
+    color: #94A3B8;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.18s ease, color 0.18s ease;
+    margin: 2px 0;
+  }
+  .jd-sidenav-sub-item:hover { background: #1E293B; color: #FFFFFF; }
+  .jd-sidenav-sub-item.active {
+    background: rgba(22, 93, 255, 0.18);
+    color: #FFFFFF;
+    font-weight: 500;
+  }
+  .jd-sidenav-sub-item i { font-size: 16px; width: 16px; flex-shrink: 0; font-weight: 900; }
+  .jd-sidenav.collapsed .jd-sidenav-sub { display: none !important; }
+
+  .jd-sidenav-foot {
+    border-top: 1px solid #1E293B;
+    padding: 16px 22px;
+    display: flex; align-items: center; gap: 14px;
+    flex-shrink: 0;
+  }
+  .jd-sidenav-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #165DFF, #4080FF);
+    display: grid; place-items: center;
+    color: #FFFFFF; font-weight: 700; font-size: 17px;
+    flex-shrink: 0;
+  }
+  .jd-sidenav-user { line-height: 1.3; }
+  .jd-sidenav-user .n { font-size: 17px; color: #FFFFFF; font-weight: 600; }
+  .jd-sidenav-user .r { font-size: 15px; color: #64748B; margin-top: 3px; }
+
+  .jd-sidenav { transition: width 0.25s ease; overflow: hidden; }
+  .jd-sidenav.collapsed { width: 64px; }
+  .jd-sidenav.collapsed .jd-sidenav-brand-text,
+  .jd-sidenav.collapsed .jd-sidenav-title,
+  .jd-sidenav.collapsed .jd-sidenav-item span,
+  .jd-sidenav.collapsed .jd-sidenav-user { display: none; }
+  .jd-sidenav.collapsed .jd-sidenav-brand { justify-content: center; padding: 0; gap: 0; }
+  .jd-sidenav.collapsed .jd-sidenav-item { justify-content: center; padding: 11px 0; gap: 0; }
+  .jd-sidenav.collapsed .jd-sidenav-item i { margin: 0; }
+  .jd-sidenav.collapsed .jd-sidenav-foot { padding: 16px 0; justify-content: center; }
+  body.jd-sidenav-active { transition: padding-left 0.25s ease; }
+  body.jd-sidenav-active.sidenav-collapsed { padding-left: 64px !important; }
+
+  @media (max-width: 768px) {
+    body.jd-sidenav-active { padding-left: 0; }
+    .jd-sidenav { transform: translateX(-100%); transition: transform 0.25s ease; }
+    .jd-sidenav.jd-sidenav-open { transform: translateX(0); }
+  }
+</style>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--line:#e4eaf3;--text:#172033;--muted:#7b879a;--primary:#596cff;--primary2:#7d5cff;--green:#17a673;--orange:#ef9f18;--red:#df5b64}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,"PingFang SC","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px}.app{display:grid;grid-template-columns:228px 1fr;min-height:100vh}.sidebar{background:#11192b;color:#d9e0ef;padding:20px 14px}.brand{display:flex;gap:10px;align-items:center;padding:0 8px 22px}.logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#6375ff,#8d61ff);font-weight:800;color:#fff}.brand b{display:block}.brand small{display:block;color:#8390aa;font-size:14px;margin-top:3px}.nav-title{padding:15px 10px 6px;color:#62718f;font-size:14px;letter-spacing:1px}.nav-parent{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;color:#fff;background:#1b2740;margin-bottom:5px}.nav-sub{display:flex;align-items:center;gap:9px;margin:3px 0 3px 19px;padding:9px 10px;border-radius:9px;color:#aebbd1;cursor:pointer;border:0;background:transparent}.nav-sub.active{background:#283657;color:#fff}.nav-item{display:flex;align-items:center;gap:10px;padding:10px;color:#b9c4d8}.content{padding:24px 28px 40px;min-width:0}.topbar{display:flex;justify-content:space-between;gap:16px;margin-bottom:15px}.title-block h1{margin:0;font-size:24px}.title-block p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6}.btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:9px;padding:8px 12px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}.btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));border-color:transparent;color:#fff}.btn.ghost{background:#f7f9fc}.btn.sm{padding:6px 9px;font-size:14px}.icon-btn{width:31px;height:31px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:#536078}.view{display:none}.view.active{display:block}.hero{background:linear-gradient(135deg,#f8f9ff,#fff);border:1px solid #dde2ff;border-radius:13px;padding:11px 14px;display:flex;justify-content:space-between;gap:18px;align-items:center;margin-bottom:12px}.hero b{font-size:14px}.hero p{margin:3px 0 0;color:#68758d;font-size:14px;line-height:1.55}.toolbar{display:flex;gap:8px;align-items:center;margin:10px 0}.search{flex:1}.search input,.toolbar select,.field input,.field select{width:100%;height:35px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 10px;color:#334155;outline:none;font-size:14px}.toolbar select{width:auto;min-width:145px}.table-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 5px 18px rgba(25,39,78,.035)}table{width:100%;border-collapse:collapse;table-layout:fixed}th{background:#f8fafc;color:#76839a;font-weight:600;font-size:14px;text-align:left;padding:10px 11px;border-bottom:1px solid var(--line)}td{padding:10px 11px;border-bottom:1px solid #edf1f6;font-size:14px;vertical-align:middle}.pill,.tag{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:14px;white-space:nowrap}.pill.green{background:#eaf9f3;color:#13825c}.pill.blue{background:#edf2ff;color:#5063e9}.pill.cyan{background:#e8f8fa;color:#168195}.pill.purple{background:#f1edff;color:#7556d7}.pill.orange{background:#fff6df;color:#b96e00}.pill.red{background:#fff0f2;color:#bc3f4b}.pill.gray,.tag{background:#f1f4f8;color:#677489}.device-cell{display:flex;gap:9px;align-items:center}.robot{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;background:#edf1ff;color:#596cff;font-weight:800}.device-name{font-weight:700}.meta{color:#8b96aa;font-size:14px;margin-top:3px}.action{display:flex;justify-content:flex-end;gap:5px}.expand{border:0;background:transparent;cursor:pointer;color:#66758f;font-size:18px;width:18px}.priority{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.priority i{font-style:normal;color:#aeb8c6}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:11px}.sum-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px}.sum-card .head{display:flex;justify-content:space-between;color:#748097;font-size:14px}.sum-card strong{display:block;font-size:21px;margin-top:7px}.sum-card small{display:block;color:#98a2b4;font-size:14px;margin-top:4px}.task-wrap{padding:0!important;background:#fbfcfe}.task-box{margin:8px 12px 11px 44px;border:1px solid #e3e9f2;border-radius:11px;overflow:hidden;background:#fff}.task-head{padding:9px 11px;background:#f7f9fc;display:flex;justify-content:space-between;align-items:center}.task-head b{font-size:14px}.task-head small{color:#8b96aa;font-size:14px}.task-table th,.task-table td{font-size:14px;padding:8px 9px}.algo-list{display:flex;gap:4px;flex-wrap:wrap}.algo{padding:3px 6px;border-radius:6px;background:#eef2ff;color:#5366da;font-size:14px}.usage b{font-size:14px}.usage small{display:block;color:#8c98aa;font-size:14px;margin-top:2px}.track{height:5px;background:#e8edf5;border-radius:999px;overflow:hidden;margin-top:5px}.track i{display:block;height:100%;border-radius:999px;background:#5e71f0}.track i.warn{background:#efa626}.track i.bad{background:#df5e66}.footer{padding:9px 12px;background:#fbfcfe;color:#8a96aa;font-size:14px;border-top:1px solid var(--line)}
+.overlay{position:fixed;inset:0;background:rgba(18,27,45,.34);z-index:50;opacity:0;pointer-events:none}.overlay.show{opacity:1;pointer-events:auto}.drawer{position:fixed;right:0;top:0;bottom:0;width:min(760px,95vw);background:#f8fafc;z-index:60;box-shadow:-20px 0 70px rgba(20,30,55,.18);transform:translateX(103%);transition:.22s;display:flex;flex-direction:column}.drawer.show{transform:translateX(0)}.drawer-head{padding:17px 18px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.drawer-head h2{font-size:18px;margin:0}.drawer-head p{font-size:14px;color:#8994a8;margin:4px 0 0}.drawer-body{padding:14px 18px;overflow:auto;flex:1}.drawer-foot{background:#fff;border-top:1px solid var(--line);padding:12px 18px;display:flex;justify-content:flex-end;gap:8px}.section{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:10px}.section-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}.section-title b{font-size:14px}.section-title small{color:#8c97aa;font-size:14px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.field label{display:block;color:#637087;font-size:14px;margin-bottom:5px}.check-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);background:#fbfcfe;border-radius:10px;padding:9px 10px}.check-row b{font-size:14px}.check-row small{display:block;color:#8c98aa;font-size:14px;margin-top:3px}.resource-config{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.resource-card{border:1px solid var(--line);border-radius:11px;background:#fbfcfe;padding:10px}.resource-card b{font-size:14px}.resource-card small{display:block;color:#8c97aa;font-size:14px;line-height:1.45;margin-top:3px}.resource-card strong{display:block;font-size:19px;margin-top:9px}.resource-card select{width:100%;margin-top:8px;height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 8px;font-size:14px}.check{display:flex;align-items:center;gap:5px;font-size:14px}.strategy-table{border:1px solid var(--line);border-radius:10px;overflow:hidden}.strategy-table table{table-layout:auto}.strategy-table th,.strategy-table td{font-size:14px;padding:7px 8px}.strategy-table select{height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 7px;font-size:14px}.state-mini{display:flex;gap:4px;flex-wrap:wrap}.state-mini label{font-size:14px;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:#fafbfe}.phase2{background:repeating-linear-gradient(135deg,#fbfcff,#fbfcff 8px,#f6f8fc 8px,#f6f8fc 16px)}.phase2-tag{background:#fff2d8;color:#a26600;border-radius:999px;padding:3px 7px;font-size:14px}.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%);width:min(620px,92vw);background:#fff;border-radius:14px;border:1px solid var(--line);z-index:70;opacity:0;pointer-events:none}.modal.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}.modal-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head h3{margin:0;font-size:15px}.modal-body{padding:14px 16px;max-height:72vh;overflow:auto}.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.detail-card{border:1px solid var(--line);border-radius:10px;padding:9px;background:#fafbfe}.detail-card small{color:#8b96aa;font-size:14px}.detail-card strong{display:block;font-size:17px;margin-top:5px}.detail-algo{border:1px solid var(--line);border-radius:9px;padding:9px;margin-top:7px}.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);padding:9px 13px;background:#182136;color:#fff;border-radius:9px;font-size:14px;opacity:0;transition:.2s;z-index:100}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.order-cell{display:flex;align-items:center;gap:6px;min-width:92px}.rank-badge{width:25px;height:25px;border-radius:8px;background:#eef1ff;color:#5063e9;display:grid;place-items:center;font-size:14px;font-weight:800}.order-actions{display:flex;gap:3px}.order-actions button{width:23px;height:23px;border:1px solid var(--line);background:#fff;border-radius:6px;color:#65728a;cursor:pointer;line-height:1}.order-actions button:disabled{opacity:.3;cursor:not-allowed}.resource-order{display:grid;grid-template-columns:1fr 86px;gap:6px;align-items:end;margin-top:8px}.resource-order select{margin-top:0}.impact-list{display:grid;gap:7px;margin-top:10px}.impact-item{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fafbfe;display:flex;justify-content:space-between;gap:10px}.impact-item b{font-size:14px}.impact-item small{display:block;color:#8c98aa;font-size:14px;margin-top:3px}.confirm-note{border-radius:10px;padding:9px 10px;background:#fff7e7;border:1px solid #f3ddb1;color:#94620b;font-size:14px;line-height:1.6;margin-top:10px}.deploy-box{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fafbfe}.deploy-state{display:flex;align-items:center;gap:9px}.deploy-dot{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#edf2ff;color:#5063e9;font-weight:800}.deploy-box.bad{background:#fff1f2;border-color:#f2c6ca}.deploy-box.bad .deploy-dot{background:#ffe3e6;color:#bc3f4b}.deploy-box.good{background:#ecf9f3;border-color:#c8ebdf}.deploy-box.good .deploy-dot{background:#d8f4e8;color:#13825c}.modal-foot{padding:11px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}.hidden{display:none!important}
+
+.top-actions{display:flex;gap:8px;align-items:center}
+.device-info-card{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#fbfcff,#fff);padding:11px}
+.device-info-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.device-info-title{display:flex;gap:10px;align-items:center}
+.device-avatar{width:38px;height:38px;border-radius:11px;background:#edf1ff;color:#596cff;display:grid;place-items:center;font-weight:800}
+.device-info-title b{display:block;font-size:14px}.device-info-title small{display:block;color:#8a96aa;font-size:14px;margin-top:3px}
+.device-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.info-block{border:1px solid #edf1f6;border-radius:9px;background:#fff;padding:8px 9px}
+.info-block label{display:block;color:#8793a8;font-size:14px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.cap-chip{padding:4px 7px;border-radius:7px;background:#eef2ff;color:#5366da;font-size:14px}
+.peripheral-chip{padding:4px 7px;border-radius:7px;background:#eaf8f7;color:#167d83;font-size:14px}
+.device-mini-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
+.device-mini-meta div{background:#f8fafc;border:1px solid #edf1f6;border-radius:8px;padding:7px}
+.device-mini-meta span{display:block;color:#98a3b5;font-size:14px}.device-mini-meta b{display:block;font-size:14px;margin-top:3px}
+.sum-card{position:relative;overflow:hidden;min-height:92px}
+.sum-card .head{align-items:center}.sum-card .sum-icon{width:29px;height:29px;border-radius:9px;background:#eef1ff;color:#596cff;display:grid;place-items:center;font-size:16px}
+.sum-main{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:6px}
+.sum-main strong{margin:0!important}
+.sum-visual{width:64px;height:34px;display:flex;align-items:flex-end;gap:3px}
+.sum-visual i{display:block;width:7px;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#8c98ff,#596cff);opacity:.85}
+.sum-ring{--p:65;position:relative;width:40px;height:40px;border-radius:50%;background:conic-gradient(#596cff calc(var(--p)*1%),#edf1f7 0);display:grid;place-items:center}
+.sum-ring:after{content:"";width:28px;height:28px;background:#fff;border-radius:50%}
+.sum-ring span{position:absolute;font-size:14px;font-weight:700;color:#4d5d77}
+.sum-dual{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:74px}
+.sum-dual div{height:31px;border-radius:7px;background:#f4f6fb;display:grid;place-items:center;font-size:14px;color:#64748b}
+.sum-dual b{font-size:14px;color:#334155}
+
+
+.edge-mini-modal{width:min(430px,92vw)}
+.edge-device-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
+.edge-device-line b{font-size:14px}
+.edge-mini-modal .modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:11px 14px;border-top:1px solid var(--line)}
+
+</style>
+<style>
+  /* ============== 视觉对齐 canonical 覆盖 ============== */
+  :root { --primary: #165DFF; --primary2: #4080FF; }
+  body { background: #F7F8FA; color: #1D2129; }
+
+  /* 按钮 */
+  .btn { border: 1px solid #E5E6EB; border-radius: 8px; background: #FFFFFF; color: #1D2129; }
+  .btn.primary { background: #165DFF; border-color: #165DFF; color: #FFFFFF; }
+  .btn.primary:hover { background: #0E47E5; border-color: #0E47E5; }
+  .btn.ghost { background: #F7F8FA; }
+
+  /* Pill / Tag 对齐 canonical 调色 */
+  .pill, .tag { display: inline-flex; padding: 2px 8px; border-radius: 6px; font-size: 14px; white-space: nowrap; border: 1px solid transparent; font-weight: 500; }
+  .pill.green  { background: rgba(82,196,26,0.10);  color: #52C41A; border-color: rgba(82,196,26,0.30); }
+  .pill.blue   { background: rgba(22,93,255,0.10);  color: #165DFF; border-color: rgba(22,93,255,0.30); }
+  .pill.cyan   { background: rgba(54,207,201,0.10); color: #36CFC9; border-color: rgba(54,207,201,0.30); }
+  .pill.purple { background: rgba(22,93,255,0.10);  color: #165DFF; border-color: rgba(22,93,255,0.30); }
+  .pill.orange { background: rgba(250,173,20,0.10); color: #FAAD14; border-color: rgba(250,173,20,0.30); }
+  .pill.red    { background: rgba(255,77,79,0.10);  color: #FF4D4F; border-color: rgba(255,77,79,0.30); }
+  .pill.gray   { background: #F2F3F5; color: #4E5969; border-color: #E5E6EB; }
+  .tag         { background: #F2F3F5; color: #4E5969; border-color: #E5E6EB; }
+
+  /* Icon-btn */
+  .icon-btn { border: 1px solid #E5E6EB; }
+
+  /* 输入控件 */
+  .search input, .toolbar select, .field input, .field select, .resource-card select, .strategy-table select {
+    border: 1px solid #E5E6EB; border-radius: 8px; background: #FFFFFF;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .search input:focus, .toolbar select:focus, .field input:focus, .field select:focus,
+  .resource-card select:focus, .strategy-table select:focus {
+    outline: none; border-color: #165DFF; box-shadow: 0 0 0 3px rgba(22,93,255,0.30);
+  }
+
+  /* 卡片 / 章节 */
+  .section, .table-card { background: #FFFFFF; border: 1px solid #E5E6EB; border-radius: 13px; box-shadow: 0 2px 8px rgba(29,33,41,0.04); }
+  .table-card { overflow: hidden; }
+  .table-card table th { background: #F7F8FA; color: #4E5969; font-weight: 600; }
+  .table-card table td { border-bottom: 1px solid #E5E6EB; }
+
+  /* 抽屉 / 弹窗 */
+  .drawer { box-shadow: -24px 0 60px rgba(15,23,42,0.24); }
+  .drawer-head, .drawer-foot { background: #FFFFFF; border-color: #E5E6EB; }
+  .drawer-body { background: #F7F8FA; }
+  .modal { background: #FFFFFF; border: 1px solid #E5E6EB; box-shadow: 0 22px 80px rgba(15,23,42,0.23); }
+  .modal-head, .modal-foot { border-color: #E5E6EB; background: #FFFFFF; }
+  .overlay { background: rgba(15,23,42,0.36); }
+
+  /* 摘要卡 */
+  .sum-card { background: #FFFFFF; border: 1px solid #E5E6EB; border-radius: 13px; }
+
+  /* Toast */
+  .toast { background: #FFFFFF; color: #165DFF; border: 1px solid #BFDBFE; box-shadow: 0 8px 24px rgba(22,93,255,0.12); border-radius: 10px; }
+
+  /* hero */
+  .hero { background: #FFFFFF; border: 1px solid #E5E6EB; }
+
+  /* 主要内容容器 padding 对齐 */
+  .content { padding: 24px 28px 40px; }
+
+  /* 圆形 / 角色色替换为 primary */
+  .robot, .sum-icon, .device-avatar, .deploy-dot { background: rgba(22,93,255,0.10); color: #165DFF; }
+  .rank-badge { background: rgba(22,93,255,0.10); color: #165DFF; }
+  .cap-chip, .algo { background: rgba(22,93,255,0.08); color: #165DFF; }
+  .peripheral-chip { background: rgba(54,207,201,0.10); color: #36CFC9; }
+  .track i { background: #165DFF; }
+  .sum-visual i { background: linear-gradient(180deg, #4080FF, #165DFF); }
+  .sum-ring { background: conic-gradient(#165DFF calc(var(--p)*1%), #E5E6EB 0); }
+  .phase2-tag { background: rgba(250,173,20,0.10); color: #FAAD14; }
+
+  /* 边框 / 分割线统一 */
+  .check-row, .device-info-card, .resource-card, .strategy-table, .impact-item,
+  .deploy-box, .info-block, .detail-card, .detail-algo, .device-mini-meta div,
+  .edge-device-line, .task-box { border-color: #E5E6EB; }
+
+  /* 任务框头部柔和 */
+  .task-head { background: #F7F8FA; }
+  .footer { background: #FFFFFF; border-top: 1px solid #E5E6EB; }
+
+  /* 字段标签色调对齐 */
+  .field label { color: #4E5969; }
+
+  /* 主按钮按钮尺寸 */
+  .btn { padding: 7px 14px; font-size: 14px; }
+</style>
+<style>
+/* ===== AI 中心最终视觉统一：对齐设备统一管理 ===== */
+:root{--bg:#F7F8FA;--panel:#FFFFFF;--line:#E5E6EB;--text:#1D2129;--muted:#697586;--primary:#165DFF;--primary2:#4080FF}
+html,body{min-height:100%;background:#F7F8FA}
+body{font-size:15px;color:#1D2129}
+
+/* 页面骨架 */
+.content{width:100%;min-width:0;padding:24px 24px 40px!important}
+.topbar{min-height:44px;align-items:center;margin-bottom:20px}
+.title-block h1{font-size:26px;line-height:32px;font-weight:700;letter-spacing:-.25px}
+.title-block p{margin-top:5px;color:#697586;font-size:14px;line-height:1.55}
+.top-actions{display:flex;gap:10px;align-items:center}
+
+/* 按钮 */
+.btn{min-height:36px;padding:0 14px;border:1px solid #E5E6EB;border-radius:7px;background:#FFFFFF;color:#1D2129;font-size:15px;font-weight:500;box-shadow:none;transition:.18s}
+.btn:hover{border-color:#165DFF;color:#165DFF;background:#FFFFFF}
+.btn.primary{background:linear-gradient(135deg,#165DFF,#4080FF);border-color:#165DFF;color:#FFFFFF;box-shadow:0 2px 6px rgba(22,93,255,.25)}
+.btn.primary:hover{background:linear-gradient(135deg,#4080FF,#165DFF);color:#FFFFFF;box-shadow:0 4px 10px rgba(22,93,255,.30)}
+.btn.ghost{background:#FFFFFF}
+.btn.sm{height:30px;min-height:30px;padding:0 11px;border-radius:6px;font-size:14px}
+.icon-btn{width:30px;height:30px;border:1px solid #E5E6EB;border-radius:6px;background:#FFFFFF;color:#4E5969}
+.icon-btn:hover{border-color:#165DFF;color:#165DFF;background:#F0F5FF}
+
+/* 查询条 */
+.toolbar{gap:10px;margin:0 0 16px;flex-wrap:wrap}
+.search{min-width:280px}
+.search input,.toolbar select,.field input,.field select,.resource-card select,.strategy-table select{
+  height:36px!important;padding:0 11px!important;border:1px solid #E5E6EB!important;border-radius:7px!important;background:#FFFFFF!important;color:#1D2129;font-size:15px!important
+}
+.toolbar select{min-width:160px}
+.search input:focus,.toolbar select:focus,.field input:focus,.field select:focus,.resource-card select:focus,.strategy-table select:focus{
+  outline:none;border-color:#165DFF!important;box-shadow:0 0 0 3px rgba(22,93,255,.10)!important
+}
+
+/* 主列表 */
+.table-card{border:1px solid #E5E6EB;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.05);overflow:hidden}
+.table-card{overflow-x:auto}
+.table-card>table{min-width:980px}
+.table-card table th{height:46px;padding:0 14px;background:#F7F8FA;color:#4E5969;border-bottom:1px solid #E5E6EB;font-size:14px;font-weight:600;letter-spacing:.2px}
+.table-card table td{padding:13px 14px;border-bottom:1px solid #F2F3F5;color:#1D2129;font-size:14.5px;line-height:1.5}
+.table-card tbody>tr:not(:has(.task-wrap)):hover>td{background:rgba(22,93,255,.025)}
+.device-cell{gap:11px}
+.robot{width:38px;height:38px;border-radius:9px;background:rgba(22,93,255,.10);color:#165DFF;font-size:16px}
+.device-name{font-size:15px;font-weight:600}
+.meta{color:#697586;font-size:14px;line-height:1.5}
+.footer{padding:12px 16px;background:#FAFBFC;color:#697586;font-size:14px;line-height:1.55}
+.action{gap:6px}
+
+/* 状态与资源标签 */
+.pill,.tag{min-height:22px;padding:2px 8px;border-radius:6px;border:1px solid transparent;font-size:14px;line-height:16px;font-weight:500}
+.pill.green{background:rgba(82,196,26,.10);color:#389E0D;border-color:rgba(82,196,26,.25)}
+.pill.blue,.pill.purple{background:rgba(22,93,255,.10);color:#165DFF;border-color:rgba(22,93,255,.25)}
+.pill.cyan{background:rgba(54,207,201,.10);color:#008C8C;border-color:rgba(54,207,201,.25)}
+.pill.orange{background:rgba(250,173,20,.12);color:#D48806;border-color:rgba(250,173,20,.28)}
+.pill.red{background:rgba(255,77,79,.10);color:#CF1322;border-color:rgba(255,77,79,.25)}
+.pill.gray,.tag{background:#F2F3F5;color:#4E5969;border-color:#E5E6EB}
+.priority{gap:5px}
+
+/* 资源策略摘要 */
+.summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.sum-card{min-height:118px;padding:16px 18px;border:1px solid #E5E6EB;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sum-card .head{color:#697586;font-size:14px}
+.sum-card .sum-icon{width:36px;height:36px;border-radius:9px;background:rgba(22,93,255,.10);color:#165DFF;font-size:18px}
+.sum-card strong{font-size:28px;margin-top:10px;line-height:1;font-variant-numeric:tabular-nums}
+.sum-card small{margin-top:7px;color:#697586;font-size:14px}
+.sum-visual{height:42px}.sum-visual i{width:8px;background:linear-gradient(180deg,#4080FF,#165DFF)}
+.sum-ring{width:48px;height:48px;background:conic-gradient(#165DFF calc(var(--p)*1%),#EDF1F7 0)}
+.sum-ring span{font-size:14px}
+
+/* 展开的任务资源列表 */
+.task-box{margin:12px 16px 16px 58px;border-color:#E5E6EB;border-radius:10px;box-shadow:0 1px 3px rgba(24,39,37,.04)}
+.task-head{min-height:50px;padding:9px 14px;background:#FAFBFC}
+.task-head b{font-size:14.5px}.task-head small{font-size:14px}
+.task-table th,.task-table td{padding:10px 11px;font-size:14px}
+.algo{padding:3px 7px;border-radius:5px;background:#E6F0FF;color:#165DFF;font-size:14px}
+.usage b{font-size:14px}.usage small{font-size:14px}.track{height:6px;margin-top:6px}
+
+/* 抽屉 */
+.overlay{background:rgba(15,23,42,.42);backdrop-filter:blur(2px)}
+.drawer{width:min(900px,95vw);background:#F7F8FA;box-shadow:-24px 0 60px rgba(15,23,42,.24)}
+.drawer-head{padding:18px 22px}.drawer-head h2{font-size:20px}.drawer-head p{margin-top:4px;color:#697586;font-size:14px}
+.drawer-body{padding:16px 22px}.drawer-foot{padding:14px 22px}
+.section{padding:16px 18px;margin-bottom:14px;border:1px solid #E5E6EB;border-radius:11px;background:#FFFFFF;box-shadow:0 1px 3px rgba(24,39,37,.04)}
+.section-title{margin-bottom:13px}.section-title b{font-size:15.5px}.section-title small{display:block;margin-top:3px;color:#697586;font-size:14px}
+.grid2,.grid3{gap:12px}.field label{margin-bottom:7px;color:#4E5969;font-size:14px;font-weight:600}
+.resource-config{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.resource-card{padding:14px;border:1px solid #E5E6EB;border-radius:10px;background:#FAFBFC}
+.resource-card b{font-size:14.5px}.resource-card small{font-size:14px;line-height:1.5}.resource-card strong{font-size:22px;margin-top:12px}
+.resource-order{margin-top:12px}
+.check{gap:7px;font-size:14px;font-weight:600}.check input{accent-color:#165DFF}
+.check-row{padding:11px 12px;border-radius:8px}.check-row b{font-size:14.5px}.check-row small{font-size:14px}
+
+/* 算法策略表 */
+.strategy-table{border-color:#E5E6EB;border-radius:9px;overflow:auto}
+.strategy-table table{min-width:760px}
+.strategy-table th{height:40px;padding:0 10px;background:#F7F8FA;color:#4E5969;font-size:14px}
+.strategy-table td{padding:10px;font-size:14px}
+.order-cell{gap:8px}.rank-badge{font-size:14px}.order-actions button{width:27px;height:27px;border-radius:6px}
+
+/* 弹窗 */
+.modal{border:1px solid #E5E6EB;border-radius:14px;box-shadow:0 22px 80px rgba(15,23,42,.23)}
+.modal-head{padding:17px 20px;background:linear-gradient(135deg,#F7FAFF,#FFFFFF)}
+.modal-head h3{font-size:18px}.modal-body{padding:18px 20px}.modal-foot{padding:14px 20px;background:#FAFBFC;border-top:1px solid #E5E6EB}
+.detail-grid{gap:10px}.detail-card{padding:12px;border-color:#E5E6EB;background:#FAFBFC}.detail-card small{font-size:14px}.detail-card strong{font-size:20px}
+.detail-algo{padding:11px;border-color:#E5E6EB}
+.toast{padding:10px 16px;background:#FFFFFF;color:#165DFF;border:1px solid #BFDBFE;border-radius:10px;box-shadow:0 8px 24px rgba(22,93,255,.12);font-size:14px}
+
+@media(max-width:1100px){
+  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .resource-config{grid-template-columns:1fr}
+}
+
+/* ===== 筛选区与列表细节校正 ===== */
+#view-strategy>.summary{display:none!important}
+.toolbar.filter-card{
+  display:flex;
+  align-items:flex-end;
+  gap:12px;
+  margin:0 0 20px;
+  padding:20px;
+  overflow:visible;
+  border:1px solid #E5E6EB;
+  border-radius:12px;
+  background:#FFFFFF;
+  box-shadow:0 1px 2px rgba(0,0,0,.05)
+}
+.filter-field{display:flex;flex-direction:column;gap:6px;min-width:160px}
+.filter-field.filter-search{flex:1;min-width:260px}
+.filter-field label{color:#4E5969;font-size:14px;font-weight:600;line-height:18px}
+.filter-actions{display:flex;align-items:center;gap:8px;height:36px}
+
+/* 操作列保留独立呼吸空间，不贴右边界 */
+#view-edge .table-card>table th:first-child,
+#view-edge .table-card>table td:first-child{width:30%}
+#view-edge .table-card>table th:last-child,
+#view-edge .table-card>table td:last-child{width:160px;padding-left:20px;padding-right:28px!important;text-align:center!important}
+#view-edge .table-card .action{justify-content:center}
+
+#view-strategy .table-card>table th:first-child,
+#view-strategy .table-card>table td:first-child{width:27%}
+#view-strategy .table-card>table th:nth-child(5),
+#view-strategy .table-card>table td:nth-child(5){width:21%}
+#view-strategy .table-card>table th:last-child,
+#view-strategy .table-card>table td:last-child{width:150px;padding-left:18px;padding-right:26px!important;text-align:center!important}
+#view-strategy .table-card .action{justify-content:center}
+
+.table-card .action .btn,
+.table-card .action .icon-btn{flex:none}
+.table-card tbody tr:last-child td{border-bottom:0}
+
+@media(max-width:900px){
+  .toolbar.filter-card{align-items:stretch;flex-direction:column}
+  .filter-field,.filter-field.filter-search{width:100%;min-width:0}
+  .filter-actions{justify-content:flex-end}
+}
+
+/* ===== 整体页面骨架完全对齐「任务列表」 ===== */
+.content{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  max-width:100%;
+  min-height:100vh;
+  margin:0 auto;
+  padding:24px!important
+}
+.topbar{flex:none;margin-bottom:20px}
+.view.active{display:flex;flex:1;min-height:0;flex-direction:column}
+.toolbar.filter-card{
+  flex:none;
+  justify-content:flex-start;
+  padding:20px;
+  margin-bottom:20px;
+  border-radius:12px
+}
+.filter-field.filter-search{flex:0 0 260px;min-width:260px}
+#view-edge .filter-field:not(.filter-search){flex:0 0 180px}
+#view-strategy .filter-field:not(.filter-search){flex:0 0 190px}
+.filter-actions{margin-left:4px}
+
+/* 任务列表同款的列表容器与说明栏 */
+.table-card{
+  display:flex;
+  flex:1;
+  min-height:0;
+  flex-direction:column;
+  overflow:hidden!important;
+  border-radius:12px
+}
+.list-meta-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:49px;
+  padding:10px 24px;
+  flex:none;
+  border-bottom:1px solid #E5E6EB;
+  background:#FFFFFF;
+  color:#4E5969;
+  font-size:15px
+}
+.list-meta-main{display:flex;align-items:center;gap:8px}
+.list-meta-main i{color:#165DFF;font-size:15px}
+.list-meta-main strong{color:#1D2129;font-size:15px;font-weight:500}
+.list-meta-side{display:flex;align-items:center;gap:6px;color:#697586;font-size:14px}
+.list-meta-side i{color:#52C41A;font-size:14px}
+.table-scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.table-scroll::-webkit-scrollbar{width:6px;height:6px}
+.table-scroll::-webkit-scrollbar-thumb{background:#E5E6EB;border-radius:3px}
+.table-scroll>table{width:100%;min-width:980px}
+.table-scroll thead{position:sticky;top:0;z-index:2}
+.table-card>.footer{flex:none}
+
+/* 任务列表同款的表头与行间距 */
+.table-scroll>table th{height:48px;padding:0 24px}
+.table-scroll>table td{padding:16px 24px}
+#view-edge .table-scroll>table th:last-child,
+#view-edge .table-scroll>table td:last-child,
+#view-strategy .table-scroll>table th:last-child,
+#view-strategy .table-scroll>table td:last-child{padding-left:18px!important;padding-right:24px!important}
+.table-scroll .action{justify-content:center}
+#view-edge .table-scroll>table>thead th:first-child,#view-edge .table-scroll>table>tbody>tr>td:first-child{width:30%}
+#view-edge .table-scroll>table>thead th:last-child,#view-edge .table-scroll>table>tbody>tr>td:last-child{width:160px}
+#view-strategy .table-scroll>table>thead th:first-child,#view-strategy .table-scroll>table>tbody>tr>td:first-child:not([colspan]){width:27%}
+#view-strategy .table-scroll>table>thead th:nth-child(5),#view-strategy .table-scroll>table>tbody>tr>td:nth-child(5):not([colspan]){width:21%}
+#view-strategy .table-scroll>table>thead th:last-child,#view-strategy .table-scroll>table>tbody>tr>td:last-child:not([colspan]){width:150px}
+
+/* 关键列保持单行，窄窗口使用横向滚动而不是压缩换行 */
+#view-edge .table-scroll>table{min-width:1050px}
+#view-strategy .table-scroll>table{min-width:1200px}
+.table-scroll>table>thead th{white-space:nowrap}
+.table-scroll>table>tbody>tr>td:not([colspan]){white-space:nowrap}
+.priority{flex-wrap:nowrap;white-space:nowrap}
+.device-cell{white-space:nowrap}
+.device-cell>div:last-child{min-width:0}
+
+@media(min-width:1280px){
+  .content{max-width:1280px}
+}
+@media(min-width:1536px){
+  .content{max-width:1536px}
+}
+@media(max-width:900px){
+  .content{padding:16px!important}
+  .filter-field.filter-search,#view-edge .filter-field:not(.filter-search),#view-strategy .filter-field:not(.filter-search){flex:1 1 auto;width:100%;min-width:0}
+}
+</style>
+<style>
+/* ===== 2026-09 最终统一：京东红后台视觉与 1920×1080 页面骨架 ===== */
+:root{--primary:#E1251B;--primary2:#C8161D;--bg:#F2F3F5;--panel:#FFFFFF;--line:#E5E6EB;--text:#1D2129;--muted:#697586}
+html,body{height:100%;overflow:hidden;background:var(--bg)}body{font-size:16px}
+.content{display:flex;height:100vh;min-height:0!important;max-width:1536px!important;padding:24px!important;overflow:hidden}
+.topbar{min-height:36px;margin:0 0 20px;align-items:flex-end}.title-block h1{font-size:26px;line-height:36px;font-weight:700;letter-spacing:0;display:flex;align-items:center;gap:10px}.title-block h1 i{color:var(--primary);font-size:23px}.title-block p{display:none}.top-actions{gap:8px}
+.btn{height:36px;min-height:36px;padding:0 15px;border-radius:8px;border-color:var(--line);font-size:15px;font-weight:500}.btn:hover{border-color:var(--primary);color:var(--primary);background:#fff}.btn.primary{background:var(--primary);border-color:var(--primary);box-shadow:0 3px 9px rgba(225,37,27,.18)}.btn.primary:hover{background:var(--primary2);border-color:var(--primary2);color:#fff;box-shadow:0 4px 12px rgba(225,37,27,.22)}.icon-btn:hover{border-color:var(--primary);color:var(--primary);background:#FFF1F0}
+.view.active{display:flex;flex:1;min-height:0;flex-direction:column}.toolbar.filter-card{min-height:94px;padding:20px;margin:0 0 20px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(29,33,41,.04)}.filter-field label{margin-bottom:6px;color:#4E5969;font-size:14px;font-weight:600}.search input,.toolbar select{height:36px;border-radius:8px;font-size:15px}.search input:focus,.toolbar select:focus{border-color:var(--primary)!important;box-shadow:0 0 0 3px rgba(225,37,27,.10)!important}
+.table-card{flex:1;min-height:0;border-color:var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(29,33,41,.05)}.list-meta-bar{min-height:49px;padding:10px 24px}.list-meta-main i{color:var(--primary)}.list-meta-main strong{font-size:16px;font-weight:500}.table-scroll>table th{height:44px;padding:0 24px;background:#F7F8FA;font-size:14px}.table-scroll>table td{padding:14px 24px;font-size:14.5px}.table-card tbody>tr:hover>td{background:rgba(225,37,27,.025)}.table-card>.footer{min-height:49px;display:flex;align-items:center;padding:10px 24px;background:#FAFBFC;font-size:14px}
+.robot,.device-avatar,.deploy-dot{background:#FFF1F0!important;color:var(--primary)!important}.pill.blue,.pill.purple{background:#FFF1F0!important;color:var(--primary)!important;border-color:#FFD1CC!important}.algo,.cap-chip{background:#FFF1F0!important;color:var(--primary)!important}.track i{background:var(--primary)}.priority .tag{border-radius:5px}.action{gap:4px}.action .icon-btn{width:32px;height:32px;border:0;background:transparent}.action .icon-btn:hover{background:#FFF1F0;color:var(--primary)}
+.drawer{background:var(--bg)}.field input:focus,.field select:focus,.resource-card select:focus,.strategy-table select:focus{border-color:var(--primary)!important;box-shadow:0 0 0 3px rgba(225,37,27,.10)!important}.check input{accent-color:var(--primary)}.toast{color:var(--primary);border-color:#FFD1CC;box-shadow:0 8px 24px rgba(225,37,27,.12)}
+/* 设备资源策略编辑统一为居中弹窗 */
+#resourceDrawer.drawer{left:50%;right:auto;top:50%;bottom:auto;width:min(920px,92vw);height:auto;max-height:88vh;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 64px rgba(15,23,42,.24);opacity:0;pointer-events:none;transform:translate(-50%,-48%) scale(.985);transition:opacity .2s ease,transform .2s ease}
+#resourceDrawer.drawer.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+#resourceDrawer .drawer-head{flex-shrink:0;align-items:center}#resourceDrawer .drawer-body{max-height:calc(88vh - 132px);overflow:auto}#resourceDrawer .drawer-foot{flex-shrink:0}
+.jd-sidenav-brand-mark,.jd-sidenav-item.active{background:#E1251B!important}.jd-sidenav-item.active{box-shadow:0 2px 8px rgba(225,37,27,.35)!important}.jd-sidenav-sub-item.active{background:rgba(225,37,27,.18)!important;color:#fff!important}
+@media(max-width:1600px){.content{max-width:100%!important}}@media(max-width:900px){html,body{overflow:auto}.content{height:auto;min-height:100vh!important;padding:16px!important;overflow:visible}.toolbar.filter-card{height:auto}}
+</style>
+<link rel="stylesheet" href="jd-unified-theme.css">
+<script defer src="jd-user-management-data.js?v=20261016-polish3"></script><script defer src="jd-platform-devices.js?v=20261020-camera-tree1"></script><script defer src="jd-user-access.js?v=20261020-camera-tree1"></script><script defer src="jd-user-identity.js?v=20261016-polish3"></script>
+<script defer src="jd-unified-nav.js?v=20261105-no-counts-fixed-nav"></script>
+<link rel="stylesheet" href="jd-restored-modules.css"><link rel="stylesheet" href="assets/font-awesome/css/font-awesome.min.css"><link rel="stylesheet" href="jd-readable-type.css?v=20261012"><link rel="stylesheet" href="jd-controls-layout.css?v=20261012-4"><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-range3"><script defer src="jd-compact-filters.js?v=20261015-range3"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261016-tip1"><script defer src="jd-operation-tooltip.js?v=20261016-tip1"></script></head>
+<body class="jd-ai-page font-inter bg-light-1 text-dark min-h-screen flex flex-col jd-sidenav-active">
+<aside class="jd-sidenav" aria-label="统一侧边导航"></aside>
+<main class="content">
+<div class="topbar"><div class="title-block"><h1><i id="pageTitleIcon" class="fa fa-server"></i><span id="pageTitle">端侧服务配置</span></h1><p id="pageDesc">按设备配置图片上传频率；设备在线即可直接确认并下发。</p></div><div class="top-actions"><button class="btn" id="refreshBtn">↻ 刷新</button><button class="btn primary hidden" id="pageAddBtn">＋ 添加设备</button></div></div>
+
+<section class="view active" id="view-edge">
+<div class="toolbar filter-card"><div class="filter-field filter-search search"><label for="edgeSearch">设备名称或型号</label><input id="edgeSearch" placeholder="搜索设备名称或型号"></div><div class="filter-field"><label for="edgeStatus">在线状态</label><select id="edgeStatus"><option value="">全部在线状态</option><option value="在线">在线</option><option value="离线">离线</option></select></div><div class="filter-actions"><button class="btn primary jd-action-btn jd-action-primary" id="edgeQuery" onclick="renderEdge()"><i class="fa fa-search"></i> 查询</button><button class="btn ghost jd-action-btn jd-action-secondary" id="edgeReset"><i class="fa fa-refresh"></i> 重置</button></div></div>
+<div class="table-card"><div class="list-meta-bar"><div class="list-meta-main"><i class="fa fa-list-ul"></i><strong>端侧设备列表</strong></div><div class="list-meta-side"><i class="fa fa-circle"></i><span>设备信息来自设备中心</span></div></div><div class="table-scroll"><table><thead><tr><th>设备</th><th>在线状态</th><th>图片上传频率</th><th>配置状态</th><th style="text-align:center">操作</th></tr></thead><tbody id="edgeBody"></tbody></table></div><div class="footer">设备列表来自设备中心；该页面仅配置图片上传频率，设备在线即可直接下发。</div></div>
+<footer class="module-pagination"><span>共 <b id="edgeTotal">0</b> 条结果</span><div class="module-pages"><button disabled aria-label="上一页"><i class="fa fa-angle-left"></i></button><button class="active" aria-current="page">1</button><button disabled aria-label="下一页"><i class="fa fa-angle-right"></i></button></div></footer>
+</section>
+
+<section class="view" id="view-strategy">
+<div class="summary" id="summary" hidden></div>
+<div class="toolbar filter-card"><div class="filter-field filter-search search"><label for="strategySearch">设备、型号或任务名称</label><input id="strategySearch" placeholder="搜索设备、型号或任务名称"></div><div class="filter-field"><label for="resourceFilter">资源配置</label><select id="resourceFilter"><option value="">全部资源配置</option><option value="本体">具备本体资源</option><option value="中心">已分配中心端资源</option><option value="云">已分配云端资源</option></select></div><div class="filter-field"><label for="riskFilter">评估状态</label><select id="riskFilter"><option value="">全部评估状态</option><option>资源充足</option><option>接近上限</option><option>资源不足</option></select></div><div class="filter-actions"><button class="btn primary jd-action-btn jd-action-primary" id="strategyQuery" onclick="renderRes()"><i class="fa fa-search"></i> 查询</button><button class="btn ghost jd-action-btn jd-action-secondary" id="strategyReset"><i class="fa fa-refresh"></i> 重置</button></div></div>
+<div class="table-card"><div class="list-meta-bar"><div class="list-meta-main"><i class="fa fa-list-ul"></i><strong>设备资源策略列表</strong></div><div class="list-meta-side"><i class="fa fa-circle"></i><span>按设备维护算力资源与算法执行策略</span></div></div><div class="table-scroll"><table><thead><tr><th>设备</th><th>本体AI资源</th><th>中心端资源</th><th>云端资源</th><th>资源优先级</th><th style="text-align:center">操作</th></tr></thead><tbody id="resourceBody"></tbody></table></div><div class="footer">本体资源由设备自动上报；中心端和云端资源由AI中心分配。默认本体资源优先，中心端和云端顺序可配置。</div></div>
+<footer class="module-pagination"><span>共 <b id="strategyTotal">0</b> 条结果</span><div class="module-pages"><button disabled aria-label="上一页"><i class="fa fa-angle-left"></i></button><button class="active" aria-current="page">1</button><button disabled aria-label="下一页"><i class="fa fa-angle-right"></i></button></div></footer>
+</section>
+</main>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="modal edge-mini-modal" id="edgeConfigModal">
+  <div class="modal-head"><h3>图片上传频率配置</h3><button class="icon-btn closeEdgeConfig">✕</button></div>
+  <div class="modal-body">
+    <div class="edge-device-line">
+      <div><b id="edgeDeviceName">—</b><div class="meta" id="edgeDeviceModel">—</div></div>
+      <span class="pill green" id="edgeOnlinePill">在线</span>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label>图片上传频率</label>
+      <select id="eCapture">
+        <option>每1秒1张</option><option>每2秒1张</option><option>每4秒1张</option><option>每5秒1张</option><option>每10秒1张</option>
+      </select>
+    </div>
+    <div class="meta" style="margin-top:7px">该频率决定设备端向AI识别链路提供图片的时间间隔。</div>
+  </div>
+  <div class="modal-foot"><button class="btn closeEdgeConfig">取消</button><button class="btn primary" id="edgeToConfirm">确认下发</button></div>
+</div>
+
+<div class="modal edge-mini-modal" id="edgeConfirmModal">
+  <div class="modal-head"><h3 id="edgeConfirmTitle">配置下发确认</h3><button class="icon-btn closeEdgeConfirm">✕</button></div>
+  <div class="modal-body" id="edgeConfirmBody"></div>
+  <div class="modal-foot" id="edgeConfirmFoot">
+    <button class="btn" id="edgeBackEdit">返回修改</button>
+    <button class="btn primary" id="edgeConfirmDeploy">确认下发</button>
+    <button class="btn primary hidden" id="edgeFinishDeploy">完成</button>
+  </div>
+</div>
+
+<div class="drawer" id="resourceDrawer"><div class="drawer-head"><div><h2>设备资源与算法执行策略</h2><p>先确认设备资源池，再配置对该设备生效的算法轮巡、告警与灵敏度规则。</p></div><button class="icon-btn closeResource">✕</button></div><div class="drawer-body">
+<div class="section"><div class="section-title"><div><b>设备</b><small>资源池与执行策略均以设备为生效对象</small></div></div><div class="grid2"><div class="field"><label>目标设备</label><select id="rDevice" disabled></select></div><div class="field"><label>当前已安排任务</label><input id="rTasks" disabled></div></div></div>
+<div class="section"><div class="section-title"><div><b>AI算力资源配置</b><small>本体资源自动上报；中心端和云端按需分配，并配置资源使用顺序。</small></div></div><div class="resource-config">
+<div class="resource-card"><b>本体AI资源</b><small>设备端大模型/AI算力</small><span class="pill blue" style="float:right">设备上报</span><strong id="localCap">2 QPS</strong><small id="localNote">默认作为第一优先资源</small><div class="resource-order"><div class="field"><label>资源状态</label><input id="localStatus" disabled></div><div class="field"><label>顺位</label><select id="localOrder" disabled></select></div></div></div>
+<div class="resource-card"><label class="check"><input id="assignCenter" type="checkbox"> 分配中心端资源</label><small>园区/客户现场中心算力服务器</small><div class="resource-order"><div class="field"><label>资源池</label><select id="centerPool"><option value="">请选择</option><option>中心算力池A · 12 QPS</option><option>中心算力池B · 20 QPS</option></select></div><div class="field"><label>顺位</label><select id="centerOrder"></select></div></div></div>
+<div class="resource-card"><label class="check"><input id="assignCloud" type="checkbox"> 分配云端资源</label><small>云侧AI/大模型算力</small><div class="resource-order"><div class="field"><label>资源池</label><select id="cloudPool"><option value="">请选择</option><option>云端资源池A · 200k Token/min</option><option>云端资源池B · 500k Token/min</option></select></div><div class="field"><label>顺位</label><select id="cloudOrder"></select></div></div></div>
+</div><div class="footer">资源使用顺序即该设备调用本体、中心端与云端资源时的优先顺序。</div></div>
+<div class="section"><div class="section-title"><div><b>算法执行策略</b><small>轮巡优先级采用算法间相对顺序；调整顺序后，算法列表位置同步变化</small></div><span class="tag">设备级规则</span></div><div class="strategy-table"><table><thead><tr><th>优先级顺序</th><th>算法</th><th>检测周期</th><th>最大允许延迟</th><th>告警间隔</th><th>灵敏度</th></tr></thead><tbody id="strategyRows"></tbody></table></div><div class="footer">轮巡调度先看检测周期和最大允许延迟；多个算法同时满足执行条件时，按照当前列表从上到下的相对优先级调度。可通过上移/下移直接调整顺序。</div></div>
+</div><div class="drawer-foot"><button class="btn closeResource">取消</button><button class="btn primary" id="saveResource">确认修改</button></div></div>
+
+<div class="modal" id="taskModal"><div class="modal-head"><h3 id="taskTitle">任务资源占用详情</h3><button class="icon-btn" id="closeTask">✕</button></div><div class="modal-body" id="taskDetail"></div></div>
+<div class="modal" id="confirmModal"><div class="modal-head"><h3 id="confirmTitle">配置变更二次确认</h3><button class="icon-btn" id="closeConfirm">✕</button></div><div class="modal-body" id="confirmBody"></div><div class="modal-foot" id="confirmFoot"><button class="btn" id="backToEdit">返回修改</button><button class="btn primary" id="confirmDeploy">确认下发</button><button class="btn primary hidden" id="retryDeploy">重新下发</button><button class="btn primary hidden" id="finishDeploy">完成</button></div></div>
+<div class="modal" id="addModal"><div class="modal-head"><h3>添加设备到资源策略</h3><button class="icon-btn closeAdd">✕</button></div><div class="modal-body">
+<div class="field"><label>设备</label><select id="addDeviceSelect"></select></div>
+<div class="device-info-card" id="resourceAddDeviceInfo"></div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn closeAdd">取消</button><button class="btn primary" id="confirmAdd">添加</button></div></div></div>
+<button id="addResourceDevice" style="display:none"></button><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const algos={"烟火识别":{eq:1.1,tokens:560,type:"消防安全"},"抽烟识别":{eq:1,tokens:520,type:"人员行为"},"人员聚集":{eq:.8,tokens:430,type:"人员行为"},"机动车违停":{eq:.8,tokens:400,type:"园区安防"},"数字仪表识别":{eq:1.2,tokens:680,type:"工业巡检"},"跑冒滴漏":{eq:1.15,tokens:620,type:"工业巡检"},"消防通道占用":{eq:.8,tokens:410,type:"消防安全"},"垃圾遗留":{eq:.9,tokens:460,type:"园区安防"}};
+const catalog=[
+{id:"D01",name:"M1-01",model:"星眸 M1",online:true,local:2,sn:"M1-202609-001",peripherals:["双光云台","声光系统","运货组件"],capabilities:["云台录制","云台拍照","云台控制","喊话","语音通信","补光","爆闪","红蓝闪烁","运货"],network:"5G / Wi-Fi",location:"A区巡检组"},
+{id:"D02",name:"M1-02",model:"星眸 M1",online:true,local:2,sn:"M1-202609-002",peripherals:["双光云台","声光系统"],capabilities:["云台录制","云台拍照","云台控制","喊话","语音通信","补光","爆闪","红蓝闪烁"],network:"4G / Wi-Fi",location:"B区巡检组"},
+{id:"D03",name:"S1-03",model:"星眸 S1",online:true,local:2,sn:"S1-202609-003",peripherals:["双光相机","声光系统"],capabilities:["视频录制","拍照","喊话","语音通信","补光","爆闪","红蓝闪烁"],network:"5G / Wi-Fi",location:"园区安防组"},
+{id:"D04",name:"D1-EDU-01",model:"智元 D1 EDU",online:true,local:0,sn:"D1-202609-004",peripherals:["视觉相机","语音模块"],capabilities:["视频录制","拍照","喊话","语音通信"],network:"Wi-Fi",location:"教学区"},
+{id:"D05",name:"M1-05",model:"星眸 M1",online:true,local:2,sn:"M1-202609-005",peripherals:["双光云台","声光系统","运货组件"],capabilities:["云台录制","云台拍照","云台控制","喊话","语音通信","补光","爆闪","红蓝闪烁","运货"],network:"5G / Wi-Fi",location:"物流巡检组"}
+];
+let edge=[
+{id:"D01",capture:"每2秒1张",deploy:"已生效"},
+{id:"D02",capture:"每4秒1张",deploy:"已生效"},
+{id:"D03",capture:"每4秒1张",deploy:"待下发"},
+{id:"D04",capture:"每4秒1张",deploy:"未配置"},
+{id:"D05",capture:"每5秒1张",deploy:"已生效"}
+];
+let resources=[
+{id:"D01",center:"中心算力池A · 12 QPS",cloud:"云端资源池A · 200k Token/min",priority:["本体资源","中心端资源","云端资源"],fallback:["本体资源","中心端资源","云端资源"],strategies:{"烟火识别":{cycle:2,delay:1,p:"高",states:["任务中","待机"],alarm:60,th:82},"抽烟识别":{cycle:4,delay:2,p:"中",states:["任务中","待机"],alarm:60,th:75},"数字仪表识别":{cycle:5,delay:4,p:"中",states:["任务中"],alarm:120,th:78},"跑冒滴漏":{cycle:4,delay:2,p:"高",states:["任务中"],alarm:60,th:80}},tasks:[{id:"T01",name:"A区日常巡检",algos:["烟火识别","数字仪表识别"],plan:{"烟火识别":"本体资源","数字仪表识别":"中心端资源"}},{id:"T02",name:"夜间安防巡逻",algos:["抽烟识别","烟火识别"],plan:{"抽烟识别":"本体资源","烟火识别":"本体资源"}},{id:"T03",name:"管廊专项巡检",algos:["跑冒滴漏"],plan:{"跑冒滴漏":"中心端资源"}}]},
+{id:"D02",center:"中心算力池B · 20 QPS",cloud:"",priority:["本体资源","中心端资源","云端资源"],fallback:["本体资源","中心端资源","云端资源"],strategies:{"机动车违停":{cycle:5,delay:4,p:"中",states:["任务中","待机"],alarm:120,th:72},"人员聚集":{cycle:4,delay:2,p:"中",states:["任务中"],alarm:60,th:74},"消防通道占用":{cycle:10,delay:6,p:"低",states:["任务中","待机"],alarm:180,th:76}},tasks:[{id:"T04",name:"园区道路巡逻",algos:["机动车违停","人员聚集"],plan:{"机动车违停":"本体资源","人员聚集":"中心端资源"}},{id:"T05",name:"消防通道巡检",algos:["消防通道占用"],plan:{"消防通道占用":"本体资源"}}]},
+{id:"D04",center:"中心算力池A · 12 QPS",cloud:"云端资源池A · 200k Token/min",priority:["中心端资源","云端资源"],fallback:["中心端资源","云端资源"],strategies:{"垃圾遗留":{cycle:10,delay:6,p:"低",states:["任务中","待机"],alarm:300,th:70},"人员聚集":{cycle:5,delay:4,p:"中",states:["任务中"],alarm:120,th:73}},tasks:[{id:"T06",name:"教学区巡检",algos:["垃圾遗留","人员聚集"],plan:{"垃圾遗留":"中心端资源","人员聚集":"云端资源"}}]}
+];
+resources.forEach(r=>{const all=[...new Set(r.tasks.flatMap(t=>t.algos))];if(!r.strategyOrder)r.strategyOrder=all.slice();});
+let expanded=new Set(["D01"]),curEdge=null,curRes=null,draftRes=null,pendingConfig=null,pendingEdge=null;
+function dev(id){return catalog.find(x=>x.id===id)}
+function deviceInfoHtml(d){
+ if(!d)return '<div class="meta">暂无设备信息</div>';
+ return `<div class="device-info-head"><div class="device-info-title"><div class="device-avatar">R</div><div><b>${d.name}</b><small>${d.model} · ${d.sn||"—"}</small></div></div><span class="pill ${d.online?'green':'gray'}">${d.online?'在线':'离线'}</span></div>
+ <div class="device-mini-meta"><div><span>设备位置/分组</span><b>${d.location||"—"}</b></div><div><span>网络能力</span><b>${d.network||"—"}</b></div><div><span>本体AI资源</span><b>${d.local?d.local+' QPS':'未上报/无'}</b></div></div>
+ <div class="device-info-grid"><div class="info-block"><label>已装配外设</label><div class="chips">${(d.peripherals||[]).map(x=>`<span class="peripheral-chip">${x}</span>`).join("")||'<span class="meta">无</span>'}</div></div>
+ <div class="info-block"><label>已开放能力</label><div class="chips">${(d.capabilities||[]).map(x=>`<span class="cap-chip">${x}</span>`).join("")||'<span class="meta">无</span>'}</div></div></div>`;
+}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1700)}
+function overlay(on){$("overlay").classList.toggle("show",on)}
+function closeAll(){document.querySelectorAll(".drawer.show,.modal.show").forEach(x=>x.classList.remove("show"));overlay(false)}
+document.querySelectorAll(".nav-sub").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav-sub").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$("view-"+b.dataset.view).classList.add("active");const isEdge=b.dataset.view==="edge";$("pageTitle").textContent=isEdge?"端侧服务配置":"设备资源策略";$("pageTitleIcon").className="fa "+(isEdge?"fa-server":"fa-sliders");document.title="AI中心 - "+(isEdge?"端侧服务配置":"设备资源策略");$("pageDesc").textContent=isEdge?"按设备配置图片上传频率；设备在线即可直接确认并下发。":"以设备为核心配置本体、中心端与云端算力资源池，并按设备管理算法执行策略与任务资源占用。";$("pageAddBtn").classList.toggle("hidden",isEdge);$("pageAddBtn").textContent="＋ 添加设备";renderRes()});
+function renderEdge(){
+ let q=$("edgeSearch").value.toLowerCase(),st=$("edgeStatus").value,h="";
+ edge.forEach(e=>{
+   let d=dev(e.id);
+   if(q&&!(`${d.name} ${d.model}`.toLowerCase().includes(q)))return;
+   if(st && (d.online?"在线":"离线")!==st)return;
+   h+=`<tr>
+     <td><div class=device-cell><div class=robot>R</div><div><div class=device-name>${d.name}</div><div class=meta>${d.model}</div></div></div></td>
+     <td><span class="pill ${d.online?'green':'gray'}">${d.online?'在线':'离线'}</span></td>
+     <td>${e.capture||"未配置"}</td>
+     <td><span class="pill ${e.deploy==='已生效'?'green':e.deploy==='待下发'?'orange':'gray'}">${e.deploy||"未配置"}</span></td>
+     <td><div class=action><button class="btn sm" onclick="openEdge('${e.id}')" aria-label="配置" title="配置"><i class="fa fa-sliders"></i></button></div></td>
+   </tr>`;
+ });
+ $("edgeBody").innerHTML=h||`<tr><td colspan=5 style="text-align:center;padding:28px;color:#99a3b5">暂无数据</td></tr>`;
+}
+function openEdge(id){
+ curEdge=id;
+ const d=dev(id),e=edge.find(x=>x.id===id);
+ $("edgeDeviceName").textContent=d.name;
+ $("edgeDeviceModel").textContent=d.model;
+ $("edgeOnlinePill").className=`pill ${d.online?'green':'gray'}`;
+ $("edgeOnlinePill").textContent=d.online?"在线":"离线";
+ $("eCapture").value=e?.capture||"每4秒1张";
+ $("edgeToConfirm").disabled=!d.online;
+ $("edgeToConfirm").textContent=d.online?"确认下发":"设备离线";
+ $("edgeConfigModal").classList.add("show");
+ overlay(true);
+}
+$("edgeToConfirm").onclick=()=>{
+ const d=dev(curEdge);
+ if(!d.online){toast("设备离线，无法下发");return}
+ pendingEdge={id:curEdge,capture:$("eCapture").value};
+ $("edgeConfigModal").classList.remove("show");
+ $("edgeConfirmTitle").textContent="配置下发确认";
+ $("edgeConfirmBody").innerHTML=`<div class="confirm-note"><b>确认下发：</b>将 ${d.name} 的图片上传频率调整为 <b>${pendingEdge.capture}</b>。确认后立即下发并生效。</div>`;
+ $("edgeBackEdit").classList.remove("hidden");
+ $("edgeConfirmDeploy").classList.remove("hidden");
+ $("edgeFinishDeploy").classList.add("hidden");
+ $("edgeConfirmModal").classList.add("show");
+ overlay(true);
+};
+$("edgeBackEdit").onclick=()=>{
+ $("edgeConfirmModal").classList.remove("show");
+ $("edgeConfigModal").classList.add("show");
+ overlay(true);
+};
+$("edgeConfirmDeploy").onclick=()=>{
+ if(!pendingEdge)return;
+ const d=dev(pendingEdge.id);
+ if(!d.online){toast("设备离线，无法下发");return}
+ $("edgeConfirmTitle").textContent="正在下发";
+ $("edgeConfirmBody").innerHTML=`<div class="deploy-box"><div class="deploy-state"><div class="deploy-dot">↻</div><div><b>正在下发图片上传频率</b><div class="meta">正在同步至 ${d.name}，请稍候…</div></div></div></div>`;
+ $("edgeBackEdit").classList.add("hidden");
+ $("edgeConfirmDeploy").classList.add("hidden");
+ setTimeout(()=>{
+   const e=edge.find(x=>x.id===pendingEdge.id);
+   e.capture=pendingEdge.capture;
+   e.deploy="已生效";
+   renderEdge();
+   $("edgeConfirmTitle").textContent="下发成功";
+   $("edgeConfirmBody").innerHTML=`<div class="deploy-box good"><div class="deploy-state"><div class="deploy-dot">✓</div><div><b>图片上传频率已生效</b><div class="meta">${d.name} 当前配置：${e.capture}</div></div></div></div>`;
+   $("edgeFinishDeploy").classList.remove("hidden");
+   toast("图片上传频率已下发并生效");
+ },550);
+};
+$("edgeFinishDeploy").onclick=()=>{pendingEdge=null;closeAll()};
+function metrics(rd,t){let L=0,C=0,U=0,dc=dev(rd.id),cc=rd.center?+(rd.center.match(/(\d+) QPS/)||[0,12])[1]:0,uc=rd.cloud?+(rd.cloud.match(/(\d+)k/)||[0,200])[1]*1000:0;t.algos.forEach(a=>{let s=rd.strategies[a]||{cycle:4},m=algos[a]||{eq:1,tokens:500},r=t.plan[a]||"本体资源";if(r==="本体资源")L+=m.eq/s.cycle;else if(r==="中心端资源")C+=m.eq/s.cycle;else U+=m.tokens*(60/s.cycle)});let lp=dc.local?Math.round(L/dc.local*100):(L?100:0),cp=cc?Math.round(C/cc*100):(C?100:0),up=uc?Math.round(U/uc*100):(U?100:0),mx=Math.max(lp,cp,up);return{L,C,U,lp,cp,up,status:mx>=100?"资源不足":mx>=75?"接近上限":"资源充足",mx}}
+function status(rd){let mx=Math.max(0,...rd.tasks.map(t=>metrics(rd,t).mx));return mx>=100?"资源不足":mx>=75?"接近上限":"资源充足"}
+function usage(label,p){let c=p>=100?"bad":p>=75?"warn":"";return `<div class=usage><b>${label}</b><small>${p}%</small><div class=track><i class="${c}" style="width:${Math.min(p,100)}%"></i></div></div>`}
+function renderSummary(){
+ let tasks=resources.reduce((s,r)=>s+r.tasks.length,0),local=resources.filter(r=>dev(r.id).local>0).length,center=resources.filter(r=>r.center).length,cloud=resources.filter(r=>r.cloud).length;
+ const total=Math.max(resources.length,1),localPct=Math.round(local/total*100),centerPct=Math.round(center/total*100),cloudPct=Math.round(cloud/total*100);
+ $("summary").innerHTML=`
+ <div class="sum-card"><div class="head"><span>纳管设备</span><span class="sum-icon">▣</span></div><div class="sum-main"><div><strong>${resources.length}</strong><small>资源策略设备数</small></div><div class="sum-visual"><i style="height:14px"></i><i style="height:22px"></i><i style="height:30px"></i><i style="height:25px"></i><i style="height:34px"></i></div></div></div>
+ <div class="sum-card"><div class="head"><span>已安排任务</span><span class="sum-icon">⌁</span></div><div class="sum-main"><div><strong>${tasks}</strong><small>来自任务中心</small></div><div class="sum-visual"><i style="height:10px"></i><i style="height:16px"></i><i style="height:23px"></i><i style="height:30px"></i><i style="height:27px"></i><i style="height:34px"></i></div></div></div>
+ <div class="sum-card"><div class="head"><span>具备本体AI资源</span><span class="sum-icon">◇</span></div><div class="sum-main"><div><strong>${local}</strong><small>设备主动上报</small></div><div class="sum-ring" style="--p:${localPct}"><span>${localPct}%</span></div></div></div>
+ <div class="sum-card"><div class="head"><span>中心端 / 云端资源</span><span class="sum-icon">◎</span></div><div class="sum-main"><div><strong>${center} / ${cloud}</strong><small>已分配设备数</small></div><div class="sum-dual"><div><b>${centerPct}%</b>中心端</div><div><b>${cloudPct}%</b>云端</div></div></div></div>`;
+}
+function renderRes(){renderSummary();let q=$("strategySearch").value.toLowerCase(),rf=$("resourceFilter").value,risk=$("riskFilter").value,h="";resources.forEach(r=>{let d=dev(r.id),s=status(r),text=`${d.name} ${d.model} ${r.tasks.map(t=>t.name).join(" ")}`.toLowerCase();if(q&&!text.includes(q))return;if(rf==="本体"&&!d.local)return;if(rf==="中心"&&!r.center)return;if(rf==="云"&&!r.cloud)return;if(risk&&s!==risk)return;let open=expanded.has(r.id);h+=`<tr><td><div class=device-cell><button class=expand onclick="toggle('${r.id}')">${open?'⌄':'›'}</button><div class=robot>R</div><div><div class=device-name>${d.name}</div><div class=meta>${d.model} · ${r.tasks.length}个任务 · <span class="pill ${s==='资源充足'?'green':s==='接近上限'?'orange':'red'}">${s}</span></div></div></div></td><td>${d.local?`<span class="pill blue">${d.local} QPS · 已上报</span>`:`<span class="pill gray">无本体资源</span>`}</td><td>${r.center?`<span class="pill cyan">${r.center}</span>`:`<span class="pill gray">未分配</span>`}</td><td>${r.cloud?`<span class="pill purple">${r.cloud}</span>`:`<span class="pill gray">未分配</span>`}</td><td><div class=priority>${r.priority.map((p,i)=>`${i?'<i>→</i>':''}<span class=tag>${p}</span>`).join("")}</div></td><td><div class=action><button class=icon-btn onclick="openResource('${r.id}')" aria-label="编辑资源策略" title="编辑资源策略"><i class="fa fa-pencil"></i></button><button class=icon-btn onclick="removeDevice('${r.id}')" aria-label="移除设备" title="移除设备"><i class="fa fa-trash-o"></i></button></div></td></tr>`;if(open){h+=`<tr><td colspan=6 class=task-wrap><div class=task-box><div class=task-head><div><b>${d.name} · 已安排任务</b><small>任务定义来自任务中心；AI中心只评估资源与执行策略</small></div><span class=tag>${r.tasks.length} 个任务</span></div><table class=task-table><thead><tr><th>任务</th><th>算法需求</th><th>本体占用</th><th>中心端占用</th><th>云端占用</th><th>评估结果</th><th style="text-align:right">操作</th></tr></thead><tbody>`;r.tasks.forEach(t=>{let m=metrics(r,t);h+=`<tr><td><b>${t.name}</b><div class=meta>${t.id}</div></td><td><div class=algo-list>${t.algos.map(a=>`<span class=algo>${a}</span>`).join("")}</div></td><td>${usage(m.L.toFixed(2)+" QPS",m.lp)}</td><td>${usage(m.C.toFixed(2)+" QPS",m.cp)}</td><td>${usage(Math.round(m.U/1000)+"k Token/min",m.up)}</td><td><span class="pill ${m.status==='资源充足'?'green':m.status==='接近上限'?'orange':'red'}">${m.status}</span></td><td><div class=action><button class=icon-btn onclick="jumpTask('${r.id}','${t.id}')">↗</button><button class=icon-btn onclick="taskDetail('${r.id}','${t.id}')">▤</button></div></td></tr>`});h+=`</tbody></table></div></td></tr>`}});$("resourceBody").innerHTML=h||`<tr><td colspan=6 style="text-align:center;padding:28px;color:#99a3b5">暂无数据</td></tr>`}
+function toggle(id){expanded.has(id)?expanded.delete(id):expanded.add(id);renderRes()}
+function deviceAlgos(r){return [...new Set(r.tasks.flatMap(t=>t.algos))]}
+function getOrder(r){const all=deviceAlgos(r),saved=r.strategyOrder||[];return saved.filter(a=>all.includes(a)).concat(all.filter(a=>!saved.includes(a)))}
+function resourceOrderOptions(hasLocal,currentCenter,currentCloud){const vals=hasLocal?[2,3]:[1,2];$("centerOrder").innerHTML=vals.map(v=>`<option value="${v}">${v}</option>`).join("");$("cloudOrder").innerHTML=vals.map(v=>`<option value="${v}">${v}</option>`).join("");$("centerOrder").value=String(currentCenter||vals[0]);$("cloudOrder").value=String(currentCloud||vals[1]);$("localOrder").innerHTML=hasLocal?'<option>1</option>':'<option>—</option>';$("localStatus").value=hasLocal?'已上报 · 可用':'未上报本体AI资源'}
+function normalizeResourceOrder(changed){if($("centerOrder").value===$("cloudOrder").value){if(changed==='center')$("cloudOrder").value=[...$("cloudOrder").options].map(o=>o.value).find(v=>v!==$("centerOrder").value)||$("cloudOrder").value;else $("centerOrder").value=[...$("centerOrder").options].map(o=>o.value).find(v=>v!==$("cloudOrder").value)||$("centerOrder").value}}
+function openResource(id){curRes=id;let r=resources.find(x=>x.id===id),d=dev(id);draftRes=JSON.parse(JSON.stringify(r));draftRes.strategyOrder=getOrder(r);$("rDevice").innerHTML=`<option>${d.name} · ${d.model}</option>`;$("rTasks").value=r.tasks.length+" 个";$("localCap").textContent=d.local?d.local+" QPS":"无本体AI资源";$("localNote").textContent=d.local?"设备已上报，本体资源固定优先":"该设备无本体AI资源，由中心端/云端资源承担";$("assignCenter").checked=!!r.center;$("centerPool").value=r.center;$("assignCloud").checked=!!r.cloud;$("cloudPool").value=r.cloud;const ci=r.priority.indexOf("中心端资源")+1,ui=r.priority.indexOf("云端资源")+1;resourceOrderOptions(!!d.local,ci||undefined,ui||undefined);renderStrategyRows();$("resourceDrawer").classList.add("show");overlay(true)}
+function captureStrategyRows(){if(!draftRes)return;document.querySelectorAll("#strategyRows tr[data-algo]").forEach(tr=>{const a=tr.dataset.algo;draftRes.strategies[a]={cycle:+tr.querySelector(".cycle").value,delay:+tr.querySelector(".delay").value,alarm:+tr.querySelector(".alarm").value,th:+tr.querySelector(".th").value}})}
+function renderStrategyRows(){
+ if(!draftRes)return;
+ const order=draftRes.strategyOrder||[];
+ $("strategyRows").innerHTML=order.map((a,idx)=>{
+   let s=draftRes.strategies[a]||{cycle:4,delay:2,alarm:60,th:75};
+   return `<tr data-algo="${a}">
+     <td><div class="order-cell"><span class="rank-badge">#${idx+1}</span><div class="order-actions"><button ${idx===0?'disabled':''} onclick="moveAlgo('${a}',-1)" title="上移">↑</button><button ${idx===order.length-1?'disabled':''} onclick="moveAlgo('${a}',1)" title="下移">↓</button></div></div></td>
+     <td><b>${a}</b><div class=meta>${algos[a].type}</div></td>
+     <td><select class=cycle><option value=2 ${s.cycle==2?'selected':''}>每2秒</option><option value=4 ${s.cycle==4?'selected':''}>每4秒</option><option value=5 ${s.cycle==5?'selected':''}>每5秒</option><option value=10 ${s.cycle==10?'selected':''}>每10秒</option></select></td>
+     <td><select class=delay><option value=1 ${s.delay==1?'selected':''}>1秒</option><option value=2 ${s.delay==2?'selected':''}>2秒</option><option value=4 ${s.delay==4?'selected':''}>4秒</option><option value=6 ${s.delay==6?'selected':''}>6秒</option></select></td>
+     <td><select class=alarm><option value=30 ${s.alarm==30?'selected':''}>30秒</option><option value=60 ${s.alarm==60?'selected':''}>60秒</option><option value=120 ${s.alarm==120?'selected':''}>120秒</option><option value=300 ${s.alarm==300?'selected':''}>300秒</option></select></td>
+     <td><input class=th type=range min=40 max=95 value="${s.th}"><div class=meta>${s.th}%</div></td>
+   </tr>`;
+ }).join("");
+ document.querySelectorAll("#strategyRows .th").forEach(x=>x.oninput=()=>x.nextElementSibling.textContent=x.value+"%");
+}
+function moveAlgo(a,dir){captureStrategyRows();const i=draftRes.strategyOrder.indexOf(a),j=i+dir;if(j<0||j>=draftRes.strategyOrder.length)return;[draftRes.strategyOrder[i],draftRes.strategyOrder[j]]=[draftRes.strategyOrder[j],draftRes.strategyOrder[i]];renderStrategyRows()}
+function collectPending(){captureStrategyRows();const d=dev(curRes);draftRes.center=$("assignCenter").checked?$("centerPool").value:"";draftRes.cloud=$("assignCloud").checked?$("cloudPool").value:"";const orders=[];if(d.local)orders.push({name:"本体资源",order:1});if(draftRes.center)orders.push({name:"中心端资源",order:+$("centerOrder").value});if(draftRes.cloud)orders.push({name:"云端资源",order:+$("cloudOrder").value});draftRes.priority=orders.sort((a,b)=>a.order-b.order).map(x=>x.name);pendingConfig=JSON.parse(JSON.stringify(draftRes));return pendingConfig}
+function openConfirm(){const p=collectPending(),d=dev(p.id);const impacted=p.tasks;$("confirmTitle").textContent="配置变更二次确认";$("confirmBody").innerHTML=`<div class="confirm-note"><b>请谨慎确认：</b>资源池、资源优先顺序或算法执行策略的修改会直接影响该设备后续巡逻/巡检任务中的算法调度与资源使用。确认后才会下发新配置。</div><div class="detail-grid"><div class="detail-card"><small>设备</small><strong>${d.name}</strong><div class="meta">${d.model}</div></div><div class="detail-card"><small>影响任务</small><strong>${impacted.length} 个</strong><div class="meta">当前设备已安排任务</div></div><div class="detail-card"><small>算法规则</small><strong>${p.strategyOrder.length} 项</strong><div class="meta">按新优先顺序生效</div></div></div><div style="font-size:14px;font-weight:700;margin-top:8px">预计影响任务范围</div><div class="impact-list">${impacted.map(t=>`<div class="impact-item"><div><b>${t.name}</b><small>${t.id} · ${t.algos.join('、')}</small></div><span class="tag">${t.algos.length} 个算法</span></div>`).join('')}</div>`;$("confirmDeploy").classList.remove("hidden");$("backToEdit").classList.remove("hidden");$("retryDeploy").classList.add("hidden");$("finishDeploy").classList.add("hidden");$("confirmModal").classList.add("show");overlay(true)}
+$("saveResource").onclick=openConfirm;
+function deployPending(){if(!pendingConfig)return;const d=dev(pendingConfig.id);$("confirmTitle").textContent="配置下发";$("confirmBody").innerHTML=`<div class="deploy-box"><div class="deploy-state"><div class="deploy-dot">↻</div><div><b>正在下发设备资源与算法执行策略</b><div class="meta">正在校验配置并同步至 ${d.name} 相关执行链路，请稍候…</div></div></div></div>`;$("confirmDeploy").classList.add("hidden");$("backToEdit").classList.add("hidden");setTimeout(()=>{if(!d.online){$("confirmBody").innerHTML=`<div class="deploy-box bad"><div class="deploy-state"><div class="deploy-dot">!</div><div><b>配置下发失败</b><div class="meta">${d.name} 当前离线或执行链路无响应，新配置未生效，原有配置继续保持。</div></div></div></div><div class="confirm-note"><b>需要重新下发：</b>请检查设备在线状态及网络后，点击“重新下发”。本次修改内容已保留。</div>`;$("retryDeploy").classList.remove("hidden");toast("策略下发失败，请重新下发");return}const idx=resources.findIndex(x=>x.id===pendingConfig.id);resources[idx]=JSON.parse(JSON.stringify(pendingConfig));draftRes=JSON.parse(JSON.stringify(pendingConfig));$("confirmBody").innerHTML=`<div class="deploy-box good"><div class="deploy-state"><div class="deploy-dot">✓</div><div><b>配置下发成功</b><div class="meta">资源池、资源优先顺序与算法执行策略已生效，后续任务将按新规则执行。</div></div></div></div>`;$("finishDeploy").classList.remove("hidden");renderRes();toast("配置已下发并生效")},850)}
+$("confirmDeploy").onclick=deployPending;$("retryDeploy").onclick=deployPending;$("backToEdit").onclick=()=>{$("confirmModal").classList.remove("show");overlay(true)};$("finishDeploy").onclick=()=>{pendingConfig=null;draftRes=null;$("confirmModal").classList.remove("show");$("resourceDrawer").classList.remove("show");overlay(false)};
+$("centerOrder").onchange=()=>normalizeResourceOrder('center');$("cloudOrder").onchange=()=>normalizeResourceOrder('cloud');
+function taskDetail(did,tid){let r=resources.find(x=>x.id===did),t=r.tasks.find(x=>x.id===tid),m=metrics(r,t);$("taskTitle").textContent=t.name+" · 资源占用详情";$("taskDetail").innerHTML=`<div class=detail-grid><div class=detail-card><small>本体资源</small><strong>${m.L.toFixed(2)} QPS</strong><div class=meta>${m.lp}%</div></div><div class=detail-card><small>中心端资源</small><strong>${m.C.toFixed(2)} QPS</strong><div class=meta>${m.cp}%</div></div><div class=detail-card><small>云端资源</small><strong>${Math.round(m.U/1000)}k Token/min</strong><div class=meta>${m.up}%</div></div></div>${t.algos.map(a=>{let s=r.strategies[a],mm=algos[a],res=t.plan[a],q=mm.eq/s.cycle,tok=Math.round(mm.tokens*60/s.cycle);return `<div class=detail-algo><b>${a}</b><span class=tag style="float:right">${res}</span><div class=meta>检测周期 ${s.cycle}s；最大允许延迟 ${s.delay}s；算法优先级顺序 #${getOrder(r).indexOf(a)+1}；${res==="云端资源"?tok.toLocaleString()+" Token/min":q.toFixed(2)+" QPS"}</div></div>`}).join("")}`;$("taskModal").classList.add("show");overlay(true)}
+function jumpTask(d,t){toast("模拟跳转：任务中心 / "+resources.find(x=>x.id===d).tasks.find(x=>x.id===t).name)}
+function removeDevice(id){if(!confirm("确认从资源策略中移除该设备？任务中心中的任务不会删除。"))return;resources=resources.filter(x=>x.id!==id);renderRes()}
+$("addResourceDevice").onclick=()=>{let av=catalog.filter(d=>!resources.some(r=>r.id===d.id));$("addDeviceSelect").innerHTML=av.map(d=>`<option value="${d.id}">${d.name} · ${d.model}</option>`).join("")||"<option value=''>无可添加设备</option>";$("resourceAddDeviceInfo").innerHTML=deviceInfoHtml(dev($("addDeviceSelect").value));$("addModal").classList.add("show");overlay(true)};$("confirmAdd").onclick=()=>{let id=$("addDeviceSelect").value;if(!id)return;resources.push({id,center:"",cloud:"",priority:dev(id).local?["本体资源","中心端资源","云端资源"]:["中心端资源","云端资源"],fallback:dev(id).local?["本体资源","中心端资源","云端资源"]:["中心端资源","云端资源"],strategies:{},tasks:[]});closeAll();renderRes();toast("设备已添加")}
+document.querySelectorAll(".closeResource,.closeAdd,.closeEdgeConfig,.closeEdgeConfirm").forEach(x=>x.onclick=closeAll);$("closeTask").onclick=closeAll;$("closeConfirm").onclick=()=>{$("confirmModal").classList.remove("show");overlay(true)};$("overlay").onclick=closeAll;
+$("edgeSearch").oninput=renderEdge;
+$("edgeStatus").onchange=renderEdge;
+$("edgeReset").onclick=()=>{$("edgeSearch").value="";$("edgeStatus").value="";renderEdge()};
+$("strategySearch").oninput=renderRes;
+$("resourceFilter").onchange=renderRes;
+$("riskFilter").onchange=renderRes;
+$("strategyReset").onclick=()=>{$("strategySearch").value="";$("resourceFilter").value="";$("riskFilter").value="";renderRes()};
+$("refreshBtn").onclick=()=>{renderEdge();renderRes();toast("数据已刷新")};
+$("addDeviceSelect").onchange=()=>{$("resourceAddDeviceInfo").innerHTML=deviceInfoHtml(dev($("addDeviceSelect").value))};
+$("pageAddBtn").onclick=()=>{$("addResourceDevice").onclick()};
+renderEdge();renderRes();
+
+function updateAIPagination(){["edge","strategy"].forEach(k=>{const rows=document.querySelectorAll(k==="edge"?"#edgeBody>tr":"#resourceBody>tr");const foot=document.getElementById(k+"Total");if(foot)foot.textContent=[...rows].filter(x=>!x.querySelector("td[colspan]")).length;});}
+const aiTableObserver=new MutationObserver(updateAIPagination);["edgeBody","resourceBody"].forEach(id=>aiTableObserver.observe($(id),{childList:true}));updateAIPagination();
+function syncAIView(){const view=location.hash==="#strategy"?"strategy":location.hash==="#edge"?"edge":new URLSearchParams(location.search).get("view")==="strategy"?"strategy":"edge";document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+view));const edge=view==="edge";$("pageTitle").textContent=edge?"端侧服务配置":"设备资源策略";$("pageTitleIcon").className="fa "+(edge?"fa-server":"fa-sliders");document.title="AI中心 - "+$("pageTitle").textContent;$("pageAddBtn").classList.toggle("hidden",edge);renderEdge();renderRes();}
+window.addEventListener("hashchange",syncAIView);window.addEventListener("popstate",syncAIView);syncAIView();
+</script></body></html>

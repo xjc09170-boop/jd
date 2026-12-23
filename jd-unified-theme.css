@@ -1,0 +1,140 @@
+@import url("assets/font-awesome/css/font-awesome.min.css");
+:root{
+  --jd-red:#E1251B;--jd-red-hover:#C8161D;--jd-red-pressed:#A81414;
+  --jd-red-soft:#FFF1F0;--jd-red-soft-2:#FFF7F6;--jd-red-border:#FFD1CC;
+  --jd-ink:#1D2129;--jd-text:#4E5969;--jd-muted:#86909C;
+  --jd-line:#E5E6EB;--jd-surface:#FFFFFF;--jd-canvas:#F5F6F8;
+}
+html{accent-color:var(--jd-red)}
+body{background:var(--jd-canvas)!important;color:var(--jd-ink)}
+body.jd-unified-shell{padding-left:240px!important;transition:padding-left .22s ease}
+body.jd-unified-shell.jd-nav-collapsed{padding-left:72px!important}
+body.jd-unified-shell #refinedPrototype{left:240px!important;right:0!important;width:auto!important}
+body.jd-unified-shell.jd-nav-collapsed #refinedPrototype{left:72px!important}
+.bg-primary,.btn-primary,.page-btn.current{background-color:var(--jd-red)!important}
+.hover\:bg-primary\/90:hover{background-color:var(--jd-red-hover)!important}
+.text-primary{color:var(--jd-red)!important}.border-primary{border-color:var(--jd-red)!important}
+.shadow-primary\/20{--tw-shadow-color:rgba(225,37,27,.18)!important}
+.pill-primary,.tag-primary,.algo-primary{background:var(--jd-red-soft)!important;border-color:var(--jd-red-border)!important;color:var(--jd-red)!important}
+.btn-primary,.op-btn-primary{border-color:var(--jd-red)!important;background:var(--jd-red)!important;color:#fff!important}
+.btn-primary:hover,.op-btn-primary:hover{border-color:var(--jd-red-hover)!important;background:var(--jd-red-hover)!important}
+.btn-primary:active,.op-btn-primary:active{background:var(--jd-red-pressed)!important}
+button,a,input,select,textarea{transition:border-color .18s ease,background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .12s ease}
+button:active{transform:translateY(1px)}
+input:focus,select:focus,textarea:focus,.form-input:focus,.form-select:focus,.filter-input:focus{border-color:var(--jd-red)!important;box-shadow:0 0 0 3px rgba(225,37,27,.10)!important;outline:none!important}
+.recog-tab.active,.template-type-tab.active,.tab-btn.active,.tabs button.active,[role="tab"].active{color:var(--jd-red)!important;border-bottom-color:var(--jd-red)!important}
+.recog-tab-badge,.tab-count{font-variant-numeric:tabular-nums}
+.view-toggle button.active,.view-btn.active,.segmented button.active{border-color:var(--jd-red)!important;background:var(--jd-red-soft)!important;color:var(--jd-red)!important}
+.pagination-area .bg-primary,.pagination .active,.page-number.active{background:var(--jd-red)!important;color:#fff!important;border-color:var(--jd-red)!important}
+.jd-sidenav{position:fixed!important;inset:0 auto 0 0!important;width:240px!important;background:#171717!important;color:#D4D4D8!important;z-index:80!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;transition:width .22s ease!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important}
+.jd-sidenav.collapsed{width:72px!important}
+.jd-sidenav-brand{height:64px!important;display:flex!important;align-items:center!important;gap:12px!important;padding:0 16px!important;border-bottom:1px solid #2A2A2A!important;color:#fff!important;flex:none!important;cursor:pointer!important}
+.jd-sidenav-brand-mark{width:40px!important;height:40px!important;display:grid!important;place-items:center!important;flex:none!important;border-radius:9px!important;background:var(--jd-red)!important;color:#fff!important;font-size:19px!important;font-weight:800!important;box-shadow:0 5px 14px rgba(225,37,27,.24)!important}
+.jd-sidenav-brand-text{font-size:19px!important;font-weight:700!important;white-space:nowrap!important}.jd-sidenav-collapse-handle{margin-left:auto!important;color:#A3A3A3!important;font-size:14px!important}
+.jd-sidenav-menu{flex:1!important;overflow-y:auto!important;padding:10px 12px 18px!important}.jd-sidenav-menu::-webkit-scrollbar{width:4px}.jd-sidenav-menu::-webkit-scrollbar-thumb{background:#3F3F46;border-radius:4px}
+.jd-sidenav-title{padding:18px 12px 7px!important;color:#737373!important;font-size:14px!important;font-weight:700!important;letter-spacing:1.2px!important;white-space:nowrap!important}
+.jd-sidenav-item,.jd-sidenav-sub-item{display:flex!important;align-items:center!important;text-decoration:none!important;white-space:nowrap!important;cursor:pointer!important}
+.jd-sidenav-item{gap:12px!important;min-height:42px!important;padding:9px 12px!important;margin:3px 0!important;border-radius:8px!important;color:#D4D4D8!important;font-size:16px!important;font-weight:500!important}
+.jd-sidenav-item>i:first-child{width:20px!important;text-align:center!important;color:#A3A3A3!important;font-size:17px!important}.jd-sidenav-item:hover{background:#262626!important;color:#fff!important}.jd-sidenav-item:hover>i:first-child{color:#fff!important}
+.jd-sidenav-item.active{background:var(--jd-red)!important;color:#fff!important;box-shadow:0 5px 14px rgba(225,37,27,.22)!important}.jd-sidenav-item.active>i{color:#fff!important}
+.jd-sidenav-caret{margin-left:auto!important;font-size:14px!important;color:#737373!important;transition:transform .18s ease!important}.jd-sidenav-parent.expanded .jd-sidenav-caret{transform:rotate(180deg)!important}
+.jd-sidenav-sub{display:none!important;padding:2px 0 5px 16px!important}.jd-sidenav-sub.open{display:block!important}.jd-sidenav-sub-item{gap:10px!important;min-height:36px!important;padding:7px 11px!important;margin:2px 0!important;border-radius:7px!important;color:#A3A3A3!important;font-size:15px!important}.jd-sidenav-sub-item i{width:17px!important;text-align:center!important}.jd-sidenav-sub-item:hover{background:#242424!important;color:#fff!important}.jd-sidenav-sub-item.active{background:var(--jd-red-soft)!important;color:var(--jd-red)!important;font-weight:600!important}
+.jd-sidenav-user{display:flex!important;align-items:center!important;gap:11px!important;padding:14px 16px!important;border-top:1px solid #2A2A2A!important;color:#fff!important;flex:none!important}.jd-sidenav-avatar{width:36px!important;height:36px!important;display:grid!important;place-items:center!important;flex:none!important;border-radius:9px!important;background:var(--jd-red)!important;font-weight:700!important}.jd-sidenav-user-name{font-size:15px!important;font-weight:600!important}.jd-sidenav-user-role{margin-top:2px!important;color:#737373!important;font-size:14px!important}
+.jd-sidenav.collapsed .jd-sidenav-brand-text,.jd-sidenav.collapsed .jd-sidenav-collapse-handle,.jd-sidenav.collapsed .jd-sidenav-title,.jd-sidenav.collapsed .jd-sidenav-item span,.jd-sidenav.collapsed .jd-sidenav-caret,.jd-sidenav.collapsed .jd-sidenav-sub,.jd-sidenav.collapsed .jd-sidenav-user-info{display:none!important}.jd-sidenav.collapsed .jd-sidenav-brand{padding:0 16px!important}.jd-sidenav.collapsed .jd-sidenav-item{justify-content:center!important;padding:9px!important}.jd-sidenav.collapsed .jd-sidenav-item>i:first-child{font-size:19px!important}
+@media(max-width:900px){body.jd-unified-shell{padding-left:72px!important}.jd-sidenav{width:72px!important}.jd-sidenav .jd-sidenav-brand-text,.jd-sidenav .jd-sidenav-collapse-handle,.jd-sidenav .jd-sidenav-title,.jd-sidenav .jd-sidenav-item span,.jd-sidenav .jd-sidenav-caret,.jd-sidenav .jd-sidenav-sub,.jd-sidenav .jd-sidenav-user-info{display:none!important}.jd-sidenav .jd-sidenav-item{justify-content:center!important}}
+/* 1920 × 1080 desktop adaptation
+   The navigation occupies 240px, leaving a 1664px working area. These rules
+   remove framework container caps, keep a comfortable 28px gutter and let
+   data-heavy areas consume the available height without forcing page scroll. */
+@media (min-width:1600px) and (min-height:900px){
+  body.jd-unified-shell{
+    --jd-desktop-gutter:28px;
+    min-width:1280px;
+  }
+  body.jd-unified-shell>main,
+  body.jd-unified-shell main.container,
+  body.jd-unified-shell .app-shell,
+  body.jd-unified-shell #templatePage,
+  body.jd-unified-shell #refinedPrototype{
+    width:100%!important;
+    max-width:none!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    box-sizing:border-box!important;
+  }
+  body.jd-unified-shell main.container,
+  body.jd-unified-shell .app-shell{
+    padding-left:var(--jd-desktop-gutter)!important;
+    padding-right:var(--jd-desktop-gutter)!important;
+  }
+  body.jd-unified-shell main.container{
+    padding-top:24px!important;
+    padding-bottom:24px!important;
+  }
+  body.jd-unified-shell .app-shell{
+    height:100dvh!important;
+    min-height:0!important;
+    padding-top:24px!important;
+    padding-bottom:24px!important;
+    overflow:hidden!important;
+  }
+  body.jd-unified-shell #templatePage{
+    height:100dvh!important;
+    padding:24px var(--jd-desktop-gutter)!important;
+    overflow:hidden!important;
+  }
+  body.jd-unified-shell .toolbar,
+  body.jd-unified-shell .filter-bar,
+  body.jd-unified-shell .tree-filter{
+    flex-shrink:0;
+  }
+  body.jd-unified-shell table{
+    font-variant-numeric:tabular-nums;
+  }
+  body.jd-unified-shell th,
+  body.jd-unified-shell td{
+    vertical-align:middle;
+  }
+  body.jd-unified-shell .pagination,
+  body.jd-unified-shell .pagination-area,
+  body.jd-unified-shell .device-pagination{
+    flex-shrink:0!important;
+  }
+  /* Device management: fill the large desktop canvas and keep map controls clear. */
+  body.jd-unified-shell .device-view-shell{
+    min-height:0!important;
+  }
+  body.jd-unified-shell #mapContainer{
+    min-height:0!important;
+  }
+  body.jd-unified-shell .cam-map{
+    min-height:0!important;
+    height:100%!important;
+  }
+  /* Editing pages: use the wider centre workspace while preserving side tools. */
+  body.jd-unified-shell>main:not(.container){
+    padding-left:20px!important;
+    padding-right:20px!important;
+  }
+  body.jd-unified-shell #refinedPrototype .rp-shell,
+  body.jd-unified-shell #refinedPrototype .rp-stage{
+    max-width:none!important;
+  }
+  body.jd-unified-shell #refinedPrototype{
+    left:240px!important;
+    right:0!important;
+    width:auto!important;
+  }
+  body.jd-unified-shell.jd-nav-collapsed #refinedPrototype{
+    left:72px!important;
+  }
+  body.jd-unified-shell .detail-modal,
+  body.jd-unified-shell .modal-rec-wide{
+    max-width:1280px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* Secondary navigation in task details. */
+html body #page-details button.jd-detail-back{background:#fff!important;color:#4e5969!important;border-color:#dce1e8!important;box-shadow:none!important}
+html body #page-details button.jd-detail-back:hover{background:#f2f4f7!important;color:#344054!important;border-color:#c9d1dc!important}

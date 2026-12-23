@@ -1,0 +1,300 @@
+/* 设备管理：无勾选列、无接入方式列。 */
+body.jd-core-pages #drawerWrap .drawer{height:auto;min-height:0;max-height:90dvh}
+body.jd-core-pages #drawerWrap .drawer-body{min-height:0;flex:0 1 auto}
+body.jd-core-pages #drawerWrap .robot-detail-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-content:start;align-items:stretch}
+body.jd-core-pages #drawerWrap .kv.cols-5{grid-template-columns:1.2fr .7fr 1.2fr 1.2fr 1fr;gap:12px}
+body.jd-core-pages #drawerWrap .kv.cols-5>div{min-width:0}
+body.jd-core-pages #drawerWrap .kv.cols-5 dd{overflow-wrap:anywhere}
+body.jd-core-pages #drawerWrap .upcoming-table th,body.jd-core-pages #drawerWrap .upcoming-table td{text-align:left!important;vertical-align:middle;padding:10px 12px;font-size:16px}
+body.jd-core-pages #drawerWrap .upcoming-table th{background:#F7F8FA;color:#697586;font-weight:600}
+body.jd-core-pages #drawerWrap .section-head h3,body.jd-core-pages #capDrawerWrap .cap-section-title b{font-size:18px!important}
+body.jd-core-pages #drawerWrap .kv dt,body.jd-core-pages #drawerWrap .cell-sub{font-size:16px!important}
+body.jd-core-pages #drawerWrap .kv dd{font-size:17px!important}
+body.jd-core-pages #drawerWrap .cap-chip,body.jd-core-pages #capDrawerWrap .cap-chip{font-size:16px!important;line-height:20px;padding:5px 11px;border-radius:14px;background:rgba(225,37,27,.08);color:#E1251B;border:1px solid rgba(225,37,27,.18);font-weight:500}
+body.jd-core-pages #capDrawerWrap .cap-drawer-head{height:auto;min-height:100px;padding:16px 22px}
+body.jd-core-pages #capDrawerWrap .cap-drawer-body{font-size:17px!important}
+body.jd-core-pages #capDrawerWrap .cap-detail-identity small,body.jd-core-pages #capDrawerWrap .cap-detail-identity p,body.jd-core-pages #capDrawerWrap .cap-doc b,body.jd-core-pages #capDrawerWrap .cap-doc span,body.jd-core-pages #capDrawerWrap .cap-doc button,body.jd-core-pages #capDrawerWrap .cap-footnote{font-size:17px!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage .device-filter-panel>div{grid-template-columns:minmax(260px,1.4fr) repeat(3,minmax(180px,1fr)) auto!important}
+body.jd-core-pages #capDrawerWrap .cap-drawer{width:min(800px,92vw)}
+body.jd-core-pages #capDrawerWrap .cap-detail-identity h2{font-size:24px!important;line-height:30px}
+body.jd-core-pages #capDrawerWrap .cap-detail-identity small,body.jd-core-pages #capDrawerWrap .cap-detail-identity p{font-size:16px!important;line-height:21px}
+body.jd-core-pages #capDrawerWrap .cap-section-title b{font-size:18px!important}
+body.jd-core-pages #capDrawerWrap .cap-section-title span{font-size:16px!important}
+body.jd-core-pages #capDrawerWrap .cap-detail-tags{display:flex;flex-wrap:wrap;gap:10px;padding:18px}
+body.jd-core-pages #capDrawerWrap .cap-detail-tags .cap-tag{padding:7px 12px;font-size:17px!important;line-height:22px;background:#F2F3F5;color:#4E5969;border-radius:6px}
+body.jd-core-pages #capDrawerWrap .cap-doc b{font-size:17px!important;line-height:22px}
+body.jd-core-pages #capDrawerWrap .cap-doc span,body.jd-core-pages #capDrawerWrap .cap-doc button,body.jd-core-pages #capDrawerWrap .cap-footnote{font-size:16px!important;line-height:22px}
+body.jd-core-pages #deviceLedgerPage #listContainer table th{width:auto!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(1){width:22%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(2){width:12%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(3){width:10%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(4){width:17%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(5){width:11%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(6){width:12%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(7){width:9%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(8){width:7%!important}
+body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer table th:nth-child(1){width:38%!important}
+body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer table th:nth-child(2){width:15%!important}
+body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer table th:nth-child(3){width:25%!important}
+body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer table th:nth-child(4){width:15%!important}
+body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer table th:nth-child(5){width:7%!important}
+
+/* 能力中心采用与设备台账一致的标题、筛选栏、列表和独立分页。 */
+body.jd-core-pages #capabilityCenterPage{width:100%!important;max-width:none!important;margin:0!important;height:100dvh!important;min-height:0!important;padding:24px 28px!important;box-sizing:border-box;gap:0;background:#F5F6F8}
+body.jd-core-pages #capabilityCenterPage .cap-page-head{flex:none;min-height:36px;margin:0 0 20px!important;align-items:center}
+body.jd-core-pages #capabilityCenterPage h1{display:flex;align-items:center;gap:8px;font-size:28px!important;line-height:34px!important;font-weight:700;color:#1D2129}
+body.jd-core-pages #capabilityCenterPage .cap-filter{display:grid;grid-template-columns:260px repeat(3,minmax(170px,1fr)) auto!important;align-items:end;gap:16px!important;flex:none;min-height:96px;padding:18px 20px;margin-bottom:18px;border:1px solid #E5E6EB;border-radius:12px;background:#fff}
+body.jd-core-pages #capabilityCenterPage .cap-field label{display:block;height:18px;margin:0 0 7px;color:#4E5969;font-size:15px;line-height:18px;font-weight:600}
+body.jd-core-pages #capabilityCenterPage .cap-search,body.jd-core-pages #capabilityCenterPage .cap-filter select{width:100%;height:40px;border:1px solid #D9DDE5;border-radius:8px;background:#fff;color:#1D2129;font-size:16px}
+body.jd-core-pages #capabilityCenterPage .cap-filter-actions{display:flex;align-items:center;gap:8px;height:40px}
+body.jd-core-pages #capabilityCenterPage .cap-filter-actions button{height:40px!important;min-height:40px!important;padding:0 18px!important;border:1px solid #E5E6EB;border-radius:8px;font-size:16px}
+body.jd-core-pages #capabilityCenterPage .cap-filter-actions .primary{background:#E1251B;border-color:#E1251B;color:#fff}
+body.jd-core-pages #capabilityCenterPage .cap-table-head{height:52px;min-height:52px;padding:0 20px;background:#fff;border-bottom:1px solid #E5E6EB}
+body.jd-core-pages #capabilityCenterPage .cap-table{table-layout:fixed;min-width:0}
+body.jd-core-pages #capabilityCenterPage .cap-table th{height:46px;padding:0 16px;font-size:15px;font-weight:600;color:#697586;background:#F7F8FA}
+body.jd-core-pages #capabilityCenterPage .cap-table td{padding:14px 16px;font-size:16px;line-height:20px;color:#4E5969;border-bottom:1px solid #F0F1F3}
+body.jd-core-pages #capabilityCenterPage .cap-model{min-width:0;gap:10px}
+body.jd-core-pages #capabilityCenterPage .cap-model-mark{display:grid!important;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid #FFD1CC;border-radius:8px;background:#FFF1F0;color:#E1251B;font-size:14px!important;line-height:1!important}
+body.jd-core-pages #capabilityCenterPage .cap-model b{font-size:16px;line-height:20px;font-weight:600;color:#1D2129}
+body.jd-core-pages #capabilityCenterPage .cap-version b{font-size:15px;line-height:20px;font-weight:500;color:#1D2129;overflow-wrap:anywhere}
+body.jd-core-pages #capabilityCenterPage .cap-table-foot{margin-top:12px}
+/* 详情采用单层容器；档案与能力并排，标签直接放在正文中。 */
+body.jd-core-pages #drawerWrap .drawer-head{background:#fff;padding:20px 24px;align-items:flex-start;gap:20px}
+body.jd-core-pages #drawerWrap .drawer-title{align-items:flex-start;min-width:0;gap:14px}
+body.jd-core-pages #drawerWrap .drawer-title h2{margin:0 0 6px;font-size:24px;line-height:30px}
+body.jd-core-pages #drawerWrap .drawer-title .dev-icon{margin-top:3px}
+body.jd-core-pages #drawerWrap .meta-row{font-size:16px;line-height:20px}
+body.jd-core-pages #drawerWrap .device-header-status{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:16px;line-height:22px;color:#4E5969}
+body.jd-core-pages #drawerWrap .device-header-status>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+body.jd-core-pages #drawerWrap .device-status-online{font-weight:600;color:#16845B}
+body.jd-core-pages #drawerWrap .device-status-online.offline{color:#86909C}
+body.jd-core-pages #drawerWrap .device-status-online i{width:7px;height:7px;border-radius:50%;background:currentColor}
+body.jd-core-pages #drawerWrap .device-status-item{padding-left:16px;border-left:1px solid #E5E6EB}
+body.jd-core-pages #drawerWrap .device-status-item>span{color:#86909C}
+body.jd-core-pages #drawerWrap .device-status-item b{font-weight:500;color:#1D2129;font-variant-numeric:tabular-nums}
+body.jd-core-pages #drawerWrap .device-status-item.warning b{color:#D46B08}
+body.jd-core-pages #drawerWrap .device-current-task{display:flex;align-items:center;gap:10px;padding:12px 24px 0;font-size:16px;line-height:22px}
+body.jd-core-pages #drawerWrap .device-current-task>span:first-child{color:#86909C}
+body.jd-core-pages #drawerWrap .device-current-task b{font-weight:500;color:#1D2129}
+body.jd-core-pages #drawerWrap .kv.archive-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.jd-core-pages #drawerWrap .caps-cloud,body.jd-core-pages #capDrawerWrap .caps-cloud{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;gap:8px}
+body.jd-core-pages #capDrawerWrap #capDrawerBody .cap-doc b{font-size:18px!important;line-height:24px!important;font-weight:600}
+body.jd-core-pages #capDrawerWrap #capDrawerBody .cap-doc span{font-size:17px!important;line-height:23px!important;margin-top:5px;color:#697586}
+body.jd-core-pages #capDrawerWrap #capDrawerBody .cap-doc button{font-size:17px!important;line-height:22px!important;height:38px;padding:0 14px}
+body.jd-core-pages #capDrawerWrap #capDrawerBody .cap-section-title b{font-size:19px!important;line-height:24px}
+body.jd-core-pages #capDrawerWrap .cap-detail-identity small,body.jd-core-pages #capDrawerWrap .cap-detail-identity p,body.jd-core-pages #capDrawerWrap .cap-doc b,body.jd-core-pages #capDrawerWrap .cap-doc span,body.jd-core-pages #capDrawerWrap .cap-doc button,body.jd-core-pages #capDrawerWrap .cap-footnote{font-size:16px!important;line-height:21px}
+/* 两类详情字号微调一档，不改变外部页面。 */
+body.jd-core-pages #drawerWrap .drawer-title h2,body.jd-core-pages #capDrawerWrap .cap-detail-identity h2{font-size:23px!important;line-height:29px}
+body.jd-core-pages #drawerWrap .section-head h3,body.jd-core-pages #capDrawerWrap #capDrawerBody .cap-section-title b{font-size:17px!important;line-height:22px}
+body.jd-core-pages #drawerWrap .kv dd{font-size:16px!important}
+body.jd-core-pages #drawerWrap .kv dt,body.jd-core-pages #drawerWrap .cell-sub,body.jd-core-pages #drawerWrap .device-header-status,body.jd-core-pages #drawerWrap .device-current-task,body.jd-core-pages #drawerWrap .upcoming-table th,body.jd-core-pages #drawerWrap .upcoming-table td{font-size:15px!important;line-height:20px}
+body.jd-core-pages #drawerWrap .cap-chip,body.jd-core-pages #capDrawerWrap .cap-chip{font-size:15px!important;line-height:19px}
+body.jd-core-pages #capDrawerWrap #capDrawerBody .cap-doc b{font-size:17px!important;line-height:23px!important}
+body.jd-core-pages #capDrawerWrap #capDrawerBody .cap-doc span,body.jd-core-pages #capDrawerWrap #capDrawerBody .cap-doc button{font-size:16px!important;line-height:21px!important}
+
+/* Shared device cards and capability presentation, aligned with platform lists. */
+@layer jd-list-system {
+html body.jd-core-pages #cards.card-grid {display:grid!important;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))!important;align-content:start!important;gap:16px!important;padding:16px!important}
+html body.jd-core-pages #cards .device-card {display:flex!important;flex-direction:column!important;min-width:0!important;border:1px solid #e6e8ed!important;border-radius:6px!important;background:#fff!important;box-shadow:none!important;cursor:pointer!important;transform:none!important;transition:border-color .18s!important;overflow:hidden!important;padding:0!important}
+html body.jd-core-pages #cards .device-card:hover {border-color:#bac2ce!important;box-shadow:none!important;transform:none!important}
+html body.jd-core-pages .device-card:focus-visible {outline:2px solid #8d99aa!important;outline-offset:2px!important}
+html body.jd-core-pages .device-card-topline {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:14px 16px 0!important}
+html body.jd-core-pages .device-card-topline>span:last-child {font-size:12px!important;line-height:20px!important;color:#788494!important}
+html body.jd-core-pages .device-card .tag {display:inline-flex!important;align-items:center!important;gap:5px!important;border:0!important;border-radius:4px!important;font-size:12px!important;line-height:18px!important;padding:2px 7px!important;font-weight:400!important}
+html body.jd-core-pages .device-card .tag.green {background:#edf6f0!important;color:#397254!important}
+html body.jd-core-pages .device-card .tag.red {background:#f3f4f6!important;color:#697586!important}
+html body.jd-core-pages .device-card .tag.blue {background:#eef3f9!important;color:#536d91!important}
+html body.jd-core-pages .device-card .tag.gray {background:#f3f4f6!important;color:#697586!important}
+html body.jd-core-pages .device-card-head {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:14px 16px 16px!important}
+html body.jd-core-pages .device-card-identity {min-width:0!important;flex:1!important}
+html body.jd-core-pages .device-card-type {display:block!important;font-size:12px!important;line-height:18px!important;color:#697586!important;margin-bottom:4px!important}
+html body.jd-core-pages .device-card-identity h2 {font-size:16px!important;line-height:23px!important;font-weight:600!important;color:#253044!important;margin:0!important;overflow-wrap:anywhere!important;letter-spacing:0!important}
+html body.jd-core-pages .device-card-identity p {font-size:12px!important;line-height:19px!important;font-weight:400!important;color:#788494!important;margin:4px 0 0!important;font-variant-numeric:tabular-nums!important}
+html body.jd-core-pages .device-card-art {display:grid!important;place-items:center!important;flex:0 0 64px!important;width:64px!important;height:64px!important;background:#f6f7f9!important;border:1px solid #eef0f3!important;border-radius:6px!important;overflow:hidden!important}
+html body.jd-core-pages .device-card-art svg {display:block!important;width:46px!important;height:46px!important;opacity:.8!important}
+html body.jd-core-pages .device-card-art svg [stroke] {stroke:#748193!important}
+html body.jd-core-pages .device-card-art svg [fill]:not([fill="none"]) {fill:#748193!important}
+html body.jd-core-pages .device-card-art img {display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+html body.jd-core-pages .device-card-specs {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;margin:0 16px 14px!important;padding:12px 0!important;border-top:1px solid #eef0f3!important;border-bottom:1px solid #eef0f3!important}
+html body.jd-core-pages .device-card-specs dt {font-size:12px!important;line-height:18px!important;color:#788494!important;margin:0 0 3px!important}
+html body.jd-core-pages .device-card-specs dd {font-size:13px!important;line-height:20px!important;color:#475467!important;font-weight:400!important;margin:0!important;overflow-wrap:anywhere!important}
+html body.jd-core-pages .device-card-task {display:flex!important;align-items:center!important;gap:8px!important;padding:0 16px!important;min-height:25px!important;font-size:12px!important;line-height:20px!important}
+html body.jd-core-pages .device-card-task>span:first-child {color:#788494!important;flex-shrink:0!important}
+html body.jd-core-pages .device-card-task b {min-width:0!important;flex:1!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#475467!important;font-weight:400!important}
+html body.jd-core-pages .device-card-task>.tag {flex-shrink:0!important}
+html body.jd-core-pages .device-card-metrics {display:grid!important;grid-template-columns:1fr 1fr!important;gap:16px!important;margin:12px 16px!important;padding:10px 12px!important;background:#f8f9fb!important;border-radius:5px!important}
+html body.jd-core-pages .device-card-metrics>div {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;font-size:12px!important;line-height:20px!important;color:#697586!important}
+html body.jd-core-pages .device-card-metrics b {font-size:13px!important;font-weight:500!important;color:#344054!important;font-variant-numeric:tabular-nums!important}
+html body.jd-core-pages .device-card-metrics b.is-warning {color:#a56829!important}
+html body.jd-core-pages .device-card-caps {display:flex!important;align-items:baseline!important;gap:10px!important;margin:0 16px 16px!important;font-size:12px!important;line-height:20px!important}
+html body.jd-core-pages .device-card-caps>span {flex-shrink:0!important;color:#788494!important}
+html body.jd-core-pages .cap-tags {display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+html body.jd-core-pages :is(#cards,#drawerWrap,#capDrawerWrap,#rows,#capModelRows) .cap-tag {display:inline-flex!important;align-items:center!important;border:1px solid #e8ebef!important;border-radius:4px!important;background:#f5f6f8!important;color:#606b7b!important;font-size:12px!important;font-weight:400!important;line-height:18px!important;padding:2px 7px!important;min-height:22px!important;white-space:nowrap!important;box-shadow:none!important}
+html body.jd-core-pages :is(#cards,#drawerWrap,#capDrawerWrap,#rows,#capModelRows) .cap-tag.more {background:#fff!important;color:#697586!important;font-variant-numeric:tabular-nums!important}
+html body.jd-core-pages .device-card-empty {color:#788494!important}
+html body.jd-core-pages .device-card-footer {display:flex!important;gap:0!important;margin-top:auto!important;border-top:1px solid #e9ecf0!important;background:#fcfcfd!important;padding:4px 8px!important}
+html body.jd-core-pages .device-card-action {flex:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;height:36px!important;min-width:0!important;border:0!important;background:transparent!important;border-radius:4px!important;color:#606b7b!important;font-size:12px!important;font-weight:500!important;padding:0 8px!important;cursor:pointer!important}
+html body.jd-core-pages .device-card-action+button {border-left:1px solid #e9ecf0!important;border-radius:0 4px 4px 0!important}
+html body.jd-core-pages .device-card-action.primary {color:#bc2720!important}
+html body.jd-core-pages .device-card-action:hover {background:#f0f2f5!important;color:#253044!important}
+html body.jd-core-pages .device-card-action.primary:hover {background:#fbefee!important;color:#a0211b!important}
+html body.jd-core-pages .device-card-action:focus-visible {outline:2px solid #8d99aa!important;outline-offset:-2px!important}
+html body.jd-core-pages #cards .camera-simple-card .device-card-specs {border-bottom:0!important;margin-bottom:18px!important}
+/* Both detail dialogs use the same section, title and capability tokens. */
+html body.jd-core-pages :is(#drawerWrap .drawer,#capDrawerWrap .cap-drawer) {border:1px solid #e6e8ed!important;border-radius:8px!important;overflow:hidden!important;max-height:90dvh!important}
+html body.jd-core-pages :is(#drawerWrap .drawer-head,#capDrawerWrap .cap-drawer-head) {background:#fff!important;padding:18px 22px!important;border-bottom:1px solid #e6e8ed!important;min-height:90px!important}
+html body.jd-core-pages :is(#drawerWrap .drawer-title h2,#capDrawerWrap .cap-detail-identity h2) {font-size:18px!important;line-height:26px!important;font-weight:600!important}
+html body.jd-core-pages :is(#drawerWrap .meta-row,#capDrawerWrap .cap-detail-identity p,#capDrawerWrap .cap-detail-identity small) {font-size:12px!important;line-height:20px!important;color:#697586!important}
+html body.jd-core-pages :is(#drawerWrap .drawer-body,#capDrawerWrap .cap-drawer-body) {background:#f7f8fa!important;min-height:0!important;overflow:auto!important}
+html body.jd-core-pages #drawerWrap .detail-grid {padding:16px 20px!important;gap:12px!important}
+html body.jd-core-pages :is(#drawerWrap .section,#capDrawerWrap .cap-section) {background:#fff!important;border:1px solid #e6e8ed!important;border-radius:6px!important;box-shadow:none!important;margin-bottom:0!important;min-width:0!important}
+html body.jd-core-pages #capDrawerWrap .cap-section {margin-bottom:12px!important}
+html body.jd-core-pages :is(#drawerWrap .section-head,#capDrawerWrap .cap-section-title) {min-height:44px!important;height:auto!important;padding:10px 14px!important;background:#fff!important;border-bottom:1px solid #e6e8ed!important;gap:10px!important}
+html body.jd-core-pages :is(#drawerWrap .section-head h3,#capDrawerWrap #capDrawerBody .cap-section-title b) {font-size:14px!important;line-height:22px!important;font-weight:600!important;color:#344054!important}
+html body.jd-core-pages #drawerWrap .section-head h3>span {display:none!important}
+html body.jd-core-pages :is(#drawerWrap .section-body,#capDrawerWrap .section-body) {padding:14px!important}
+html body.jd-core-pages :is(#drawerWrap .caps-cloud,#capDrawerWrap .caps-cloud) {display:flex!important;align-items:flex-start!important;flex-wrap:wrap!important;gap:7px!important;padding:0!important;background:none!important;border:0!important}
+html body.jd-core-pages #drawerWrap .kv>div {padding:0!important;background:none!important;border:0!important}
+html body.jd-core-pages #drawerWrap .kv dt {font-size:12px!important;font-weight:400!important;line-height:20px!important;color:#788494!important}
+html body.jd-core-pages #drawerWrap .kv dd {font-size:13px!important;line-height:21px!important;font-weight:400!important;color:#475467!important}
+html body.jd-core-pages #drawerWrap :is(.device-header-status,.device-current-task,.cell-sub,.upcoming-table td,.upcoming-table th) {font-size:13px!important;line-height:21px!important}
+html body.jd-core-pages #drawerWrap .section-head .btn {height:30px!important;min-height:30px!important;padding:0 10px!important;border-radius:4px!important;font-size:12px!important;font-weight:400!important}
+html body.jd-core-pages #capDrawerWrap #capDrawerBody :is(.cap-doc b,.cap-doc span,.cap-doc button,.cap-section-title span,.cap-footnote) {font-size:13px!important;line-height:21px!important}
+html body.jd-core-pages #capDrawerWrap #capDrawerBody .cap-doc b {font-weight:500!important}
+html body.jd-core-pages #capDrawerWrap .cap-footnote {background:#f2f4f7!important;border-color:#e2e6eb!important;color:#606b7b!important;border-radius:5px!important}
+@media(max-width:760px){
+html body.jd-core-pages #cards.card-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))!important;padding:12px!important;gap:12px!important}
+html body.jd-core-pages #drawerWrap .robot-detail-grid {grid-template-columns:minmax(0,1fr)!important}
+html body.jd-core-pages :is(#drawerWrap .drawer,#capDrawerWrap .cap-drawer) {width:calc(100vw - 24px)!important;max-width:none!important}
+html body.jd-core-pages #drawerWrap .drawer-head {flex-wrap:wrap!important;padding:16px!important}
+html body.jd-core-pages #drawerWrap .detail-grid {padding:12px!important}
+html body.jd-core-pages #drawerWrap .upcoming-table {min-width:620px!important}
+html body.jd-core-pages #drawerWrap .section-body {overflow-x:auto!important}
+html body.jd-core-pages #capDrawerWrap .cap-drawer-wrap {padding:12px!important}
+html body.jd-core-pages .device-card-action {min-height:44px!important}
+}
+@media(prefers-reduced-motion:reduce){html body.jd-core-pages #cards .device-card {transition:none!important}}
+}
+
+/* Device images remain full-width at the top; information and actions sit below. */
+@layer jd-list-system {
+html body.jd-core-pages .device-card-photo {position:relative!important;flex-shrink:0!important;height:190px!important;overflow:hidden!important;border-bottom:1px solid #e9ecf0!important;background:#f4f6f8!important}
+html body.jd-core-pages .device-card-photo .device-card-art {width:100%!important;height:100%!important;border:0!important;border-radius:0!important;background:#f4f6f8!important}
+html body.jd-core-pages .device-card-photo .device-card-art img {width:100%!important;height:100%!important;object-fit:cover!important}
+html body.jd-core-pages .device-card-photo .device-card-art svg {width:86px!important;height:86px!important;opacity:.65!important}
+html body.jd-core-pages .device-card-topline {position:absolute!important;inset:12px 12px auto!important;padding:0!important;pointer-events:none!important}
+html body.jd-core-pages .device-card-topline>span:last-child {padding:2px 7px!important;background:#fffffff0!important;border:1px solid #e6e8ed!important;border-radius:4px!important;color:#606b7b!important;font-size:12px!important;line-height:18px!important}
+html body.jd-core-pages .device-card-topline .tag {border:1px solid #e6e8ed!important;background:#fffffff0!important}
+html body.jd-core-pages .device-card-topline .tag.green {color:#397254!important}
+html body.jd-core-pages .device-card-head {padding:14px 16px 12px!important}
+html body.jd-core-pages .device-card-specs {padding:10px 0!important;margin-bottom:10px!important}
+html body.jd-core-pages .device-card-metrics {margin:10px 16px!important;padding:8px 10px!important}
+html body.jd-core-pages .device-card-caps {margin-bottom:12px!important}
+html body.jd-core-pages #drawerWrap:not(.hidden) {position:fixed!important;inset:0!important;z-index:850!important}
+html body.jd-core-pages #drawerWrap .drawer {width:min(1080px,calc(100vw - 40px))!important}
+html body.jd-core-pages #drawerWrap .drawer-head {flex-shrink:0!important}
+html body.jd-core-pages #drawerWrap .drawer-title .dev-icon {width:40px!important;height:40px!important;font-size:16px!important;flex-shrink:0!important}
+html body.jd-core-pages #drawerWrap .drawer-head>div:last-child .btn {height:34px!important;min-height:34px!important;font-size:12px!important;padding:0 12px!important;background:#bc2720!important}
+html body.jd-core-pages #capDrawerWrap.open {z-index:850!important}
+@media(max-width:760px){
+html body.jd-core-pages #drawerWrap .drawer {width:calc(100vw - 24px)!important}
+html body.jd-core-pages #drawerWrap .drawer-title {max-width:100%!important}
+html body.jd-core-pages #drawerWrap .meta-row {gap:4px!important}
+html body.jd-core-pages .device-card-photo {height:180px!important}
+}
+}
+@layer jd-list-system {
+html body.jd-core-pages[data-tab="camera"] #deviceLedgerPage [data-tab-filter="robot"] {display:none!important}
+}
+@layer jd-list-system {
+html body.jd-core-pages .device-card-photo .device-card-art {position:relative!important}
+html body.jd-core-pages .device-card-photo .device-card-art img {position:absolute!important;inset:0!important;opacity:0!important}
+html body.jd-core-pages .device-card-photo .device-card-art img.is-loaded {opacity:1!important}
+}
+@layer jd-list-system {
+html body.jd-core-pages[data-tab="camera"] #deviceLedgerPage .jd-compact-filters [data-tab-filter="robot"].jd-compact-field {display:none!important}
+}
+
+@layer jd-list-system {
+html body.jd-core-pages #drawerWrap .inline-device-editor {font-size:13px!important;line-height:21px!important}
+html body.jd-core-pages #drawerWrap .inline-device-editor>label,html body.jd-core-pages #drawerWrap .inline-item-row label {display:block!important;color:#606b7b!important;font-size:12px!important;line-height:20px!important}
+html body.jd-core-pages #drawerWrap .inline-device-editor .field {display:block!important;width:100%!important;min-width:0!important;height:36px!important;padding:0 10px!important;border:1px solid #c6ccd5!important;border-radius:5px!important;background:#fff!important;font-size:13px!important;line-height:20px!important;color:#344054!important;box-sizing:border-box!important}
+html body.jd-core-pages #drawerWrap .inline-device-editor>.field {margin-top:6px!important}
+html body.jd-core-pages #drawerWrap .inline-device-editor .field:focus {outline:2px solid #d9dee6!important;outline-offset:1px!important;border-color:#8d99aa!important}
+html body.jd-core-pages #drawerWrap .inline-device-editor>.kv {margin-top:14px!important}
+html body.jd-core-pages #drawerWrap .inline-edit-hint {font-size:12px!important;line-height:20px!important;color:#788494!important;font-weight:400!important}
+html body.jd-core-pages #drawerWrap .inline-readonly-note {display:block!important;font-size:12px!important;line-height:18px!important;color:#788494!important;margin-top:2px!important}
+html body.jd-core-pages #drawerWrap .inline-edit-actions {display:flex!important;justify-content:flex-end!important;gap:8px!important;margin-top:16px!important;padding-top:12px!important;border-top:1px solid #eef0f3!important}
+html body.jd-core-pages #drawerWrap .inline-edit-actions .btn {font-size:12px!important;height:32px!important;min-height:32px!important;border-radius:4px!important;padding:0 12px!important;background:#fff!important;border:1px solid #dce0e6!important;color:#606b7b!important}
+html body.jd-core-pages #drawerWrap .inline-edit-actions .btn.primary {background:#bc2720!important;border-color:#bc2720!important;color:#fff!important}
+html body.jd-core-pages #drawerWrap .inline-edit-error {font-size:12px!important;line-height:20px!important;color:#ad2922!important;margin:6px 0 0!important}
+html body.jd-core-pages #drawerWrap .inline-edit-error:empty {display:none!important}
+html body.jd-core-pages #drawerWrap .inline-required {color:#ad2922!important}
+html body.jd-core-pages #drawerWrap .inline-item-list {display:flex!important;flex-direction:column!important;gap:10px!important}
+html body.jd-core-pages #drawerWrap .inline-item-row {display:grid!important;grid-template-columns:minmax(130px,1fr) 90px minmax(120px,1.4fr) 30px!important;gap:12px!important;align-items:center!important;border:1px solid #e6e8ed!important;border-radius:5px!important;padding:10px 12px!important;background:#fcfcfd!important}
+html body.jd-core-pages #drawerWrap .inline-item-row strong {display:flex!important;align-items:center!important;gap:8px!important;font-weight:500!important;font-size:13px!important;color:#344054!important;overflow-wrap:anywhere!important}
+html body.jd-core-pages #drawerWrap .inline-item-row strong i {color:#788494!important}
+html body.jd-core-pages #drawerWrap .inline-remove-item {display:grid!important;place-items:center!important;align-self:end!important;width:30px!important;height:36px!important;border:0!important;background:none!important;color:#788494!important;cursor:pointer!important}
+html body.jd-core-pages #drawerWrap .inline-remove-item:hover {color:#bc2720!important;background:#fbefee!important;border-radius:4px!important}
+html body.jd-core-pages #drawerWrap .inline-item-add {display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;margin-top:14px!important;font-size:12px!important;color:#606b7b!important}
+html body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer table th:nth-child(1) {width:32%!important}
+html body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer table th:nth-child(4) {width:18%!important}
+html body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer table th:nth-child(5) {width:10%!important;min-width:90px!important}
+@media(max-width:760px){
+html body.jd-core-pages #drawerWrap .inline-item-row {grid-template-columns:80px minmax(0,1fr) 30px!important;gap:8px!important}
+html body.jd-core-pages #drawerWrap .inline-item-row strong {grid-column:1/-1!important}
+html body.jd-core-pages #drawerWrap .inline-item-add {grid-template-columns:minmax(0,1fr) auto!important}
+html body.jd-core-pages #drawerWrap .inline-item-add>label {grid-column:1/-1!important}
+}
+}
+@layer jd-list-system {
+html body.jd-core-pages #drawerWrap .drawer.drawer-compact {width:min(720px,calc(100vw - 24px))!important}
+html body.jd-core-pages #drawerWrap .drawer.drawer-compact .drawer-head>div:last-child .btn {display:none!important}
+}
+
+@layer jd-list-system {
+html body.jd-core-pages #deviceLedgerPage #listContainer table tr :is(th,td).ledger-stat,
+html body.jd-core-pages #deviceLedgerPage #listContainer table tr :is(th,td):nth-child(8):has(.cap-tags),
+html body.jd-core-pages #deviceLedgerPage #listContainer table #deviceTableHeadRow th:nth-child(8){text-align:left!important;padding-inline:16px!important}
+html body.jd-core-pages .ledger-power{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;font:500 13px/20px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;font-variant-numeric:tabular-nums!important;color:#475467!important;white-space:nowrap}
+.ledger-power svg{color:#488561;flex:none}
+.ledger-power[data-level=mid] svg{color:#bd791e}
+.ledger-power[data-level=low] svg{color:#c8372b}
+.ledger-power i{color:#467a57;font-size:12px}
+.ledger-missing{color:#8793a4}
+.ledger-alert{display:inline-flex;align-items:center;min-height:26px;background:none;padding:0;border:0;cursor:pointer;vertical-align:middle}
+.ledger-alert.is-normal{cursor:default}
+html body.jd-core-pages :is(#deviceLedgerPage,#drawerWrap) .ledger-alert .tag.red{color:#b3291e!important;background:#fff0ed!important}
+html body.jd-core-pages :is(#deviceLedgerPage,#drawerWrap) .ledger-alert:hover .tag.red{box-shadow:inset 0 0 0 1px #edb6b0!important}
+html body.jd-core-pages :is(#deviceLedgerPage,#drawerWrap) .ledger-alert .tag.red .dot{background:#cd554b!important}
+html body.jd-core-pages #drawerWrap .device-current-task.ledger-task{display:flex!important;align-items:center!important;justify-content:flex-start;gap:16px 32px!important;flex-wrap:wrap!important;height:auto!important;padding:14px 22px!important;border-bottom:1px solid #e9edf2!important}
+.ledger-task>div{display:flex;gap:9px;align-items:center;color:#697586;font-size:13px;white-space:nowrap}
+.ledger-task progress{width:88px;height:6px;appearance:none;border:0;border-radius:5px;overflow:hidden;background:#e9edf3}
+.ledger-task progress::-webkit-progress-bar{background:#e9edf3}
+.ledger-task progress::-webkit-progress-value{background:#4977ae;border-radius:5px}
+html body.jd-core-pages :is(#deviceLedgerPage,#drawerWrap) .ledger-alert .tag.green{background:#edf6f0!important;color:#397254!important}
+html body.jd-core-pages :is(#deviceLedgerPage,#drawerWrap) .ledger-alert.is-normal .tag.green .dot{animation:none!important;opacity:1!important}
+html body.jd-core-pages #drawerWrap #deviceHeaderStatus .ledger-power{color:#344054!important}
+html body.jd-core-pages #drawerWrap #deviceHeaderStatus .ledger-alert{min-height:22px!important}
+html body.jd-core-pages .ledger-alert:focus-visible{outline:2px solid #64748b;outline-offset:2px;border-radius:4px}
+}
+@layer jd-list-system {
+html body.jd-core-pages :is(#drawerWrap,#capDrawerWrap) .caps-cloud{
+ display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;align-content:flex-start!important;gap:8px!important;padding:2px 0!important;background:none!important;border:0!important
+}
+html body.jd-core-pages :is(#drawerWrap,#capDrawerWrap) .caps-cloud .cap-tag{
+ display:inline-flex!important;align-items:center!important;gap:6px!important;height:30px!important;min-height:30px!important;
+ padding:0 11px!important;border:1px solid #e2e8f0!important;border-radius:6px!important;
+ background:#f8fafc!important;color:#334155!important;font-size:12.5px!important;font-weight:500!important;line-height:1!important;
+ box-shadow:none!important;white-space:nowrap!important;transition:border-color .14s,background-color .14s
+}
+html body.jd-core-pages :is(#drawerWrap,#capDrawerWrap) .caps-cloud .cap-tag::before{
+ content:""!important;width:5px!important;height:5px!important;border-radius:50%!important;background:#94a3b8!important;flex:none!important
+}
+html body.jd-core-pages :is(#drawerWrap,#capDrawerWrap) .caps-cloud .cap-tag:hover{
+ border-color:#cbd5e1!important;background:#f1f5f9!important;color:#0f172a!important
+}
+html body.jd-core-pages #drawerWrap .cap-count-meta{
+ font-size:12px!important;font-weight:400!important;color:#86909c!important;font-variant-numeric:tabular-nums!important
+}
+}

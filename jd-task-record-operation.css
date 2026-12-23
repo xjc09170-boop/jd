@@ -1,0 +1,21 @@
+.record-action .exec-btn-primary{
+  position:relative;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+  padding:0!important;border:1px solid #E5E6EB!important;border-radius:8px!important;background:#fff!important;
+  color:#4E5969!important;display:inline-grid!important;place-items:center!important;font-size:0!important;
+  cursor:pointer;overflow:visible!important;box-shadow:none!important;transition:.18s!important;
+}
+.record-action .exec-btn-primary i{margin:0!important;font-family:FontAwesome!important;font-size:16px!important}
+.record-action .exec-btn-primary:hover{border-color:#E1251B!important;background:#FFF5F5!important;color:#E1251B!important}
+.record-action .exec-btn-primary:after{
+  content:"查看详情";position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%) translateY(3px);
+  padding:5px 8px;border-radius:5px;background:#1D2129;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important;
+  font-size:14px!important;line-height:1;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:.15s;z-index:80;
+}
+.record-action .exec-btn-primary:before{
+  content:"";position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);
+  border:5px solid transparent;border-top-color:#1D2129;opacity:0;visibility:hidden;transition:.15s;z-index:80;
+}
+.record-action .exec-btn-primary:hover:after,.record-action .exec-btn-primary:hover:before,
+.record-action .exec-btn-primary:focus-visible:after,.record-action .exec-btn-primary:focus-visible:before{
+  opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);
+}

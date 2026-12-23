@@ -1,0 +1,83 @@
+@layer jd-list-system {
+html body.jd-core-pages .device-ledger-layout {display:flex!important;flex:1!important;min-height:0!important;min-width:0!important;gap:16px!important;overflow:hidden!important}
+html body.jd-core-pages .device-ledger-content {display:flex!important;flex-direction:column!important;flex:1!important;min-width:0!important;min-height:0!important}
+html body.jd-core-pages .camera-org-panel {display:none!important}
+html body.jd-core-pages[data-tab="camera"] .camera-org-panel {display:flex!important;flex-direction:column!important;width:216px!important;flex:0 0 216px!important;min-height:0!important;background:#fff!important;border:1px solid #e6e8ed!important;border-radius:6px!important;overflow:hidden!important}
+html body.jd-core-pages .camera-org-title {padding:16px 16px 12px!important;font-size:14px!important;font-weight:600!important;line-height:22px!important;color:#344054!important}
+html body.jd-core-pages .camera-org-search {display:flex!important;align-items:center!important;gap:7px!important;height:34px!important;min-height:34px!important;margin:0 12px 12px!important;padding:0 9px!important;border:1px solid #c6ccd5!important;border-radius:5px!important;color:#788494!important;font-size:12px!important}
+html body.jd-core-pages .camera-org-search input {width:100%!important;min-width:0!important;padding:0!important;height:30px!important;border:0!important;background:none!important;outline:none!important;font-size:12px!important;color:#344054!important}
+html body.jd-core-pages .camera-org-search:focus-within {outline:2px solid #d9dee6!important;outline-offset:1px!important}
+html body.jd-core-pages .camera-org-tree {flex:1!important;min-height:0!important;overflow:auto!important;padding:0 8px 12px!important}
+html body.jd-core-pages .camera-org-row {display:flex!important;align-items:center!important;min-height:36px!important;padding-left:calc(var(--org-depth,0)*14px)!important;border-radius:4px!important}
+html body.jd-core-pages :is(.camera-org-all,.camera-org-node) {display:flex!important;align-items:center!important;gap:8px!important;height:auto!important;min-height:36px!important;min-width:0!important;border:0!important;background:none!important;color:#606b7b!important;font-size:13px!important;font-weight:400!important;text-align:left!important;cursor:pointer!important;line-height:20px!important}
+html body.jd-core-pages .camera-org-all {width:100%!important;border-radius:4px!important;padding:7px 10px!important;margin-bottom:4px!important}
+html body.jd-core-pages .camera-org-node {flex:1!important;padding:7px 6px!important}
+html body.jd-core-pages .camera-org-node span {overflow-wrap:anywhere!important}
+html body.jd-core-pages :is(.camera-org-row,.camera-org-all):hover {background:#f6f7f9!important}
+html body.jd-core-pages :is(.camera-org-row,.camera-org-all).active {background:#fbefee!important;color:#bc2720!important}
+html body.jd-core-pages .camera-org-row.active .camera-org-node {color:#bc2720!important;font-weight:500!important}
+html body.jd-core-pages :is(.camera-org-expander,.camera-org-expander-placeholder) {display:grid!important;place-items:center!important;width:20px!important;min-width:20px!important;height:32px!important;padding:0!important;border:0!important;background:none!important;color:#788494!important;font-size:12px!important}
+html body.jd-core-pages .camera-org-empty {padding:14px 8px!important;font-size:12px!important;line-height:20px!important;color:#788494!important}
+html body.jd-core-pages #deviceLedgerPage #listContainer .device-list-empty {height:130px!important;text-align:center!important;color:#788494!important;font-size:13px!important}
+html body.jd-core-pages .device-card-empty-state {grid-column:1/-1!important;padding:40px 16px!important;text-align:center!important;color:#788494!important;font-size:13px!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage .device-filter-panel .list-filter-grid {display:grid!important;grid-template-columns:minmax(160px,1.4fr) repeat(5,minmax(112px,1fr)) auto!important;gap:10px!important;width:100%!important}
+html body.jd-core-pages #deviceLedgerPage .device-filter-panel .list-filter-grid>div {min-width:0!important;width:auto!important;max-width:none!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table {min-width:1080px!important;table-layout:fixed!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(1) {width:22%!important;text-align:left!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(2) {width:9%!important;text-align:left!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(3) {width:12%!important;text-align:left!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(4) {width:10%!important;text-align:left!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(5) {width:17%!important;text-align:left!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(6) {width:12%!important;text-align:left!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(7) {width:10%!important;text-align:left!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer table th:nth-child(8) {width:8%!important;text-align:center!important}
+html body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer table {min-width:740px!important}
+html body.jd-core-pages #deviceLedgerPage .device-type-label {font-size:13px!important;line-height:20px!important;color:#606b7b!important}
+@media(max-width:1250px){html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage .device-filter-panel .list-filter-grid {grid-template-columns:repeat(3,minmax(0,1fr))!important}html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage .list-filter-actions {justify-self:end!important;grid-column:3!important}}
+@media(max-width:680px){
+html body.jd-core-pages .device-ledger-layout {flex-direction:column!important;gap:12px!important}
+html body.jd-core-pages[data-tab="camera"] .camera-org-panel {width:100%!important;flex:0 0 170px!important;max-height:170px!important}
+html body.jd-core-pages .camera-org-title {padding:10px 12px 6px!important}
+html body.jd-core-pages .camera-org-search {margin-bottom:6px!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage .device-filter-panel .list-filter-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body.jd-core-pages[data-tab="robot"] #deviceLedgerPage .list-filter-actions {grid-column:1/-1!important;justify-self:end!important}
+}
+}
+
+@layer jd-list-system {
+html body.jd-core-pages .camera-level-nav {display:flex!important;align-items:center!important;flex:0 0 auto!important;gap:10px!important;min-height:40px!important;margin:0 0 12px!important;min-width:0!important;flex-wrap:wrap!important;font-size:13px!important;line-height:20px!important;color:#667085!important}
+html body.jd-core-pages .camera-level-nav[hidden] {display:none!important}
+html body.jd-core-pages .camera-level-current {font-weight:600!important;color:#344054!important;overflow-wrap:anywhere!important}
+html body.jd-core-pages :is(.camera-level-back,.camera-level-parent) {display:inline-flex!important;align-items:center!important;gap:7px!important;background:transparent!important;border:0!important;font-size:13px!important;color:#667085!important;padding:6px 0!important;cursor:pointer!important;line-height:20px!important}
+html body.jd-core-pages :is(.camera-level-back,.camera-level-parent):hover {color:#bc2720!important}
+html body.jd-core-pages .camera-level-back {white-space:nowrap!important}
+html body.jd-core-pages .camera-level-divider {height:16px!important;border-left:1px solid #dfe3e9!important;margin:0 3px!important}
+html body.jd-core-pages :is(.camera-level-chevron,.camera-level-folder) {color:#98a2b3!important}
+html body.jd-core-pages :is(.camera-level-hint,.camera-level-kind) {font-size:12px!important;color:#788494!important;font-weight:400!important}
+html body.jd-core-pages .camera-level-kind {padding:2px 7px!important;border:1px solid #e6e8ed!important;border-radius:4px!important;background:#fff!important}
+html body.jd-core-pages .camera-nvr-link {display:inline-flex!important;align-items:center!important;gap:8px!important;border:0!important;background:transparent!important;color:#344054!important;font-size:14px!important;font-weight:600!important;padding:0!important;min-height:24px!important;cursor:pointer!important;text-align:left!important}
+html body.jd-core-pages .camera-nvr-link:hover {color:#bc2720!important}
+html body.jd-core-pages .camera-nvr-link i {font-size:14px!important;color:#98a2b3!important}
+html body.jd-core-pages .camera-device-meta {display:flex!important;align-items:center!important;gap:7px!important;margin-top:3px!important;font-size:12px!important;color:#788494!important;flex-wrap:wrap!important;line-height:18px!important}
+html body.jd-core-pages .camera-nvr-tag {font-size:10px!important;font-weight:600!important;color:#667085!important;background:#f2f4f7!important;border:1px solid #e6e8ed!important;border-radius:3px!important;padding:0 4px!important;line-height:16px!important}
+html body.jd-core-pages .camera-nvr-card-cover {position:relative!important;display:grid!important;place-items:center!important;width:100%!important;height:190px!important;flex:0 0 190px!important;border:0!important;border-bottom:1px solid #e6e8ed!important;border-radius:0!important;background:#f2f4f7!important;color:#667085!important;cursor:pointer!important}
+html body.jd-core-pages .camera-nvr-card-cover:hover {background:#edf0f4!important}
+html body.jd-core-pages .camera-nvr-card-cover svg {width:140px!important;height:90px!important;stroke:currentColor!important;stroke-width:1.7!important}
+html body.jd-core-pages .camera-nvr-cover-badge {position:absolute!important;top:12px!important;right:12px!important;background:#fff!important;border:1px solid #e6e8ed!important;border-radius:4px!important;font-size:12px!important;padding:3px 8px!important;line-height:18px!important}
+html body.jd-core-pages .camera-nvr-card .device-card-footer {justify-content:flex-end!important}
+html body.jd-core-pages :is(.camera-nvr-link,.camera-level-back,.camera-level-parent,.camera-nvr-card-cover):focus-visible {outline:2px solid #bc2720!important;outline-offset:3px!important}
+@media(max-width:680px){html body.jd-core-pages .camera-level-nav {gap:7px!important;margin-bottom:10px!important}html body.jd-core-pages .camera-level-hint {display:none!important}html body.jd-core-pages .camera-nvr-card-cover {height:180px!important;flex-basis:180px!important}}
+}
+
+@layer jd-list-system {html body.jd-core-pages #cameraLevelHeading:focus {outline:none!important}}
+
+@layer jd-list-system {html body.jd-core-pages .camera-nvr-cover-status {position:absolute!important;top:12px!important;left:12px!important}}
+
+@layer jd-list-system {
+html body.jd-core-pages .device-card-cap-count {font-size:12px!important;line-height:18px!important;color:#788494!important;margin-top:4px!important}
+}
+
+@layer jd-list-system {
+html body.jd-core-pages[data-tab="robot"] .device-card-topline {justify-content:flex-end!important}
+html body.jd-core-pages[data-tab="robot"] .device-card-caps {margin-top:12px!important}
+}

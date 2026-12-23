@@ -1,0 +1,20 @@
+/* Render operation text consistently from the first frame. */
+@layer jd-operation-text, jd-list-system;
+@layer jd-operation-text {
+html body .client-text-operation {display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;max-width:none!important;height:28px!important;min-height:28px!important;padding:0 7px!important;gap:0!important;border:0!important;border-radius:4px!important;background:transparent!important;box-shadow:none!important;white-space:nowrap!important;font-size:12px!important;line-height:20px!important;font-weight:400!important;flex-shrink:0!important;color:#475467!important}
+html body .client-text-operation:hover {background:#edf1f5!important;color:#bc2720!important}
+html body .client-text-operation:is(.danger,.text-danger):not(:disabled) {color:#bc2720!important}
+html body .client-text-operation:disabled {color:#a3acb9!important;cursor:not-allowed!important}
+html body .client-text-operation>i,html body .client-text-operation>svg {display:none!important}
+html body .client-text-operation::before,html body .client-text-operation::after {content:none!important;display:none!important}
+html body .fixed-disabled-action:has(.client-text-operation) {width:auto!important;min-width:0!important;display:inline-flex!important}
+/* List actions share the same visual weight, including destructive actions. */
+html body td .client-text-operation {height:28px!important;min-height:28px!important;padding:0 8px!important;border:0!important;border-radius:5px!important;background:#eef3f8!important;color:#365679!important;font-weight:500!important}
+html body td .client-text-operation:hover:not(:disabled):not([aria-disabled="true"]) {background:#e2eaf4!important;color:#233f60!important}
+html body td .client-text-operation:focus-visible {outline:2px solid #59789e!important;outline-offset:2px!important}
+html body td .client-text-operation:is(:disabled,[aria-disabled="true"]) {background:transparent!important;color:#8994a3!important;cursor:not-allowed!important}
+html body .client-operation-legend {display:none!important}
+html body #taskResultPage .result-outcome-cell,html body #taskResultPage .result-outcome-cell :is(.result-outcome,.result-outcome-neutral,small) {white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;word-break:normal!important;max-height:none!important;-webkit-line-clamp:unset!important}
+html body #taskResultPage .result-outcome-cell :is(.result-outcome,.result-outcome-neutral) {display:block!important;max-width:100%!important;line-height:20px!important}
+html body #taskResultPage .result-outcome-cell>small {display:block!important;margin-top:4px!important;line-height:18px!important}
+}

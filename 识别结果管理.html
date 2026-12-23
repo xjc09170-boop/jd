@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="stylesheet" href="jd-operation-text.css?v=20261117-quiet-actions">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>识别结果管理 - Robo-IFM平台</title>
+    <script src="assets/tailwind-3.4.17.js"></script>
+    <link href="assets/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E1251B',
+                        secondary: '#36CFC9',
+                        success: '#52C41A',
+                        warning: '#FAAD14',
+                        danger: '#FF4D4F',
+                        info: '#40A9FF',
+                        dark: '#1D2129',
+                        'dark-2': '#4E5969',
+                        'light-1': '#F2F3F5',
+                        'light-2': '#E5E6EB',
+                        'light-3': '#C9CDD4'
+                    },
+                    fontFamily: { inter: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .scrollbar-thin { scrollbar-width: thin; }
+            .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+            .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #E5E6EB; border-radius: 3px; }
+            .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: #C9CDD4; }
+
+            /* 表格行 hover */
+            .table-row-hover { @apply transition-colors duration-150 hover:bg-primary/[0.025]; }
+
+            /* 表单组件 */
+            .form-label { @apply block text-xs font-semibold text-dark-2 mb-1.5; }
+            .form-input { @apply w-full px-3 py-1.5 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm h-9 bg-white; }
+            .form-select { @apply w-full pl-3 pr-8 py-1.5 border border-light-2 rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm h-9 bg-white; }
+
+            /* 状态徽标 (行内用) */
+            .pill { @apply inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border gap-1 whitespace-nowrap; }
+            .pill-success   { @apply bg-success/10  border-success/30  text-success; }
+            .pill-warning   { @apply bg-warning/10  border-warning/30  text-warning; }
+            .pill-primary   { @apply bg-primary/10  border-primary/30  text-primary; }
+            .pill-danger    { @apply bg-danger/10   border-danger/30   text-danger; }
+            .pill-secondary { @apply bg-secondary/10 border-secondary/30 text-secondary; }
+            .pill-neutral   { @apply bg-light-1     border-light-2     text-dark-2; }
+        }
+    </style>
+
+    <script src="assets/vue.global.prod.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        body { background-color: #eef0f3; color: #111827; }
+
+        /* ====== 整体外壳 ====== */
+        .app-shell { max-width: 1600px; margin: 0 auto; padding: 20px; min-height: 100vh; display: flex; flex-direction: column; gap: 14px; }
+
+        /* ====== 顶部导航 ====== */
+        .top-nav { display: flex; align-items: center; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); padding: 8px 20px; gap: 24px; }
+        .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; color: #111827; }
+        .logo i { font-size: 22px; color: #E1251B; }
+        .nav-menu { display: flex; gap: 24px; flex: 1; }
+        .nav-menu a { text-decoration: none; color: #4b5563; font-size: 16px; padding: 8px 0; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .nav-menu a:hover { color: #111827; }
+        .nav-menu a.active { color: #E1251B; border-bottom: 2px solid #E1251B; }
+        .nav-extra { display: flex; align-items: center; gap: 16px; color: #4b5563; cursor: pointer; }
+
+        /* ====== 子导航 (大分类) ====== */
+        .sub-nav-bar { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); padding: 6px; }
+        .sub-nav-tabs { display: inline-flex; background: #f3f4f6; border-radius: 6px; padding: 4px; gap: 2px; }
+        .sub-nav-btn { padding: 6px 16px; font-size: 15px; border-radius: 4px; cursor: pointer; border: none; background: transparent; color: #4b5563; font-weight: 500; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .sub-nav-btn:hover { color: #111827; }
+        .sub-nav-btn.active { background: #fff; color: #111827; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .sub-nav-btn.active.task { color: #E1251B; }
+        .sub-nav-btn.active.device { color: #dc2626; }
+        .sub-nav-btn.active i { color: inherit; }
+
+        /* ====== 工具栏 ====== */
+        .toolbar { background: #fff; padding: 16px 20px; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+        .filter-item { display: flex; flex-direction: column; gap: 6px; }
+        .filter-item label { font-size: 14px; color: #6b7280; font-weight: 500; }
+        .filter-item input, .filter-item select { padding: 7px 12px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 15px; background: #fff; outline: none; min-width: 130px; }
+        .filter-item input:focus, .filter-item select:focus { border-color: #E1251B; }
+        .btn { padding: 7px 16px; border-radius: 4px; font-size: 15px; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; outline: none; transition: all 0.2s; }
+        .btn-default { background: #fff; color: #4b5563; border: 1px solid #d1d5db; }
+        .btn-default:hover { background: #f3f4f6; border-color: #9ca3af; }
+        .btn-primary { background: #E1251B; color: #fff; }
+        .btn-primary:hover { background: #0E54DD; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-warning { background: #ea580c; color: #fff; }
+        .btn-warning:hover { background: #c2410c; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-success:hover { background: #15803d; }
+        .btn-blue-soft { background: #eff6ff; color: #0E54DD; border: 1px solid #bfdbfe; }
+        .btn-blue-soft:hover { background: #dbeafe; border-color: #93c5fd; }
+        .btn:disabled { cursor: not-allowed; opacity: 0.5; }
+
+        /* ====== 标签 / 状态 ====== */
+        .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; font-size: 14px; font-weight: 500; background: #f3f4f6; color: #4b5563; border: 1px solid #e5e7eb; white-space: nowrap; }
+        .tag-danger { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
+        .tag-warning { background: #ffedd5; color: #ea580c; border-color: #fdba74; }
+        .tag-info { background: #e0f2fe; color: #0284c7; border-color: #7dd3fc; }
+        .tag-success { background: #dcfce7; color: #15803d; border-color: #86efac; }
+        .tag-gray { background: #f3f4f6; color: #6b7280; border-color: #d1d5db; }
+        /* .tag-converted 已移除:工单流转下线 */
+        .tag.status-pending { background: #ffedd5; color: #ea580c; border-color: #fdba74; }
+        .tag.status-confirmed { background: #dcfce7; color: #15803d; border-color: #86efac; }
+        .tag.status-false-closed { background: #f3f4f6; color: #6b7280; border-color: #d1d5db; }
+        .tag.status-processing { background: #dbeafe; color: #0E54DD; border-color: #93c5fd; }
+        .tag.status-completed { background: #dcfce7; color: #15803d; border-color: #86efac; }
+        .tag.status-closed { background: #f3f4f6; color: #6b7280; border-color: #d1d5db; }
+        .tag.status-unable { background: #fef9c3; color: #a16207; border-color: #fde68a; }
+        .tag.status-overdue { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+        /* ====== 表格 ====== */
+        .content-container { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+        .data-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .data-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+        .data-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .data-table th, .data-table td { padding: 14px 16px; border-bottom: 1px solid #e5e7eb; font-size: 15px; vertical-align: middle; }
+        .data-table th { background: #f9fafb; color: #4b5563; font-weight: 500; position: sticky; top: 0; z-index: 5; }
+        .data-table tbody tr { transition: background 0.15s; }
+        .data-table tbody tr:hover { background: #f8fafc; }
+        /* 巡检识别行左侧色条 (告警=红, 正常=绿) */
+        .data-table tbody tr.row-alert-strip > td:first-child { position: relative; padding-left: 14px; }
+        .data-table tbody tr.row-alert-strip.is-alert > td:first-child::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #dc2626; border-radius: 2px 0 0 2px; }
+        .data-table tbody tr.row-alert-strip.is-normal > td:first-child::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #16a34a; border-radius: 2px 0 0 2px; }
+        .data-table tbody tr.row-alert-strip.is-alert { background: rgba(254, 242, 242, 0.4); }
+        .data-table tbody tr.row-alert-strip.is-alert:hover { background: #fef2f2; }
+
+        .alert-thumb { width: 64px; height: 40px; border-radius: 4px; border: 1px solid #e5e7eb; overflow: hidden; cursor: pointer; transition: all 0.2s; display: inline-block; }
+        .alert-thumb:hover { border-color: #E1251B; box-shadow: 0 0 0 2px rgba(37,99,235,0.2); }
+        .alert-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        /* 无图占位 (列表 thumb) */
+        .alert-thumb .no-thumb { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f3f4f6; color: #9ca3af; font-size: 14px; gap: 1px; }
+        .alert-thumb .no-thumb i { font-size: 15px; opacity: 0.7; }
+        /* 无图占位 (卡片) */
+        .card-img .no-image { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #f3f4f6, #e5e7eb); color: #9ca3af; gap: 4px; }
+        .card-img .no-image i { font-size: 30px; opacity: 0.6; }
+        .card-img .no-image span { font-size: 14px; }
+        /* 详情弹窗无图占位 */
+        .img-preview .no-image-large { width: 100%; height: 100%; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #f3f4f6, #e5e7eb); color: #9ca3af; gap: 8px; border-radius: 4px; }
+        .img-preview .no-image-large i { font-size: 58px; opacity: 0.4; }
+        .img-preview .no-image-large span { font-size: 15px; }
+
+        .op-cell { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
+        .op-btn { padding: 4px 10px; border-radius: 4px; font-size: 14px; cursor: pointer; border: 1px solid transparent; font-weight: 500; transition: all 0.15s; background: transparent; }
+        .op-btn-primary { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+        .op-btn-primary:hover { background: #fecaca; color: #b91c1c; }
+        .op-btn-default { background: #f3f4f6; color: #4b5563; border-color: #e5e7eb; }
+        .op-btn-default:hover { background: #e5e7eb; }
+        .op-btn-blue { background: #eff6ff; color: #0E54DD; border-color: #bfdbfe; }
+        .op-btn-blue:hover { background: #dbeafe; border-color: #93c5fd; }
+        .op-btn-green { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+        .op-btn-green:hover { background: #d1fae5; border-color: #6ee7b7; }
+        .op-btn-icon { border: 1px solid #e5e7eb; background: #fff; color: #E1251B; width: 26px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+        .op-btn-icon:hover { background: #eff6ff; border-color: #93c5fd; }
+
+        /* ====== 卡片视图 ====== */
+        .card-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding: 16px; }
+        .card-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.04); transition: all 0.2s; display: flex; flex-direction: column; }
+        .card-item:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); border-color: #93c5fd; }
+        .card-img { height: 140px; width: 100%; position: relative; cursor: pointer; overflow: hidden; background: #111; }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; opacity: 0.95; }
+        .card-item:hover .card-img img { transform: scale(1.04); opacity: 1; }
+        .card-img .level-tag { position: absolute; top: 8px; right: 8px; }
+        .card-body { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        .card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+        .card-title { font-weight: 600; color: #111827; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .card-meta { font-size: 14px; color: #6b7280; display: flex; align-items: center; gap: 4px; }
+        .card-meta.mono { font-family: ui-monospace, monospace; font-size: 14px; }
+        .card-bottom { padding: 10px 14px; border-top: 1px solid #f3f4f6; display: flex; gap: 6px; background: #fafafa; }
+        .card-bottom .op-btn { flex: 1; padding: 5px 8px; font-size: 14px; }
+
+        /* ====== 设备告警卡片 ====== */
+        .device-card { border-left: 4px solid #ccc; }
+        .device-card.level-critical { border-left-color: #dc2626; }
+        .device-card.level-warning { border-left-color: #ea580c; }
+        .device-card.level-info { border-left-color: #E1251B; }
+        .device-card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+        .device-card-head { display: flex; align-items: center; gap: 10px; }
+        .device-icon { width: 36px; height: 36px; border-radius: 6px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 18px; flex-shrink: 0; }
+        .device-card-body .error-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 8px 10px; }
+        .error-box .code { font-family: ui-monospace, monospace; font-size: 14px; font-weight: 600; color: #dc2626; margin-bottom: 4px; }
+        .error-box .desc { font-size: 14px; color: #4b5563; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* ====== 弹窗 ====== */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(17, 24, 39, 0.6); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: #fff; border-radius: 10px; max-width: 90%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); animation: slideDown 0.2s ease-out; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+        .modal.modal-wide { width: 1100px; }
+        .modal.modal-md { width: 480px; }
+        .modal.modal-lg { width: 540px; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .modal-header { padding: 16px 20px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        .modal-header h3 { font-size: 17px; font-weight: 600; color: #111827; display: flex; align-items: center; gap: 8px; }
+        .modal-header .close { color: #6b7280; font-size: 20px; cursor: pointer; }
+        .modal-header .close:hover { color: #dc2626; }
+
+        .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; min-height: 0; flex: 1; overflow: hidden; }
+        .modal-body.scrollable { overflow-y: auto; }
+        .modal-footer { padding: 14px 20px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 10px; background: #f9fafb; flex-shrink: 0; }
+
+        /* ====== 任务告警详情布局 ====== */
+        .detail-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; flex: 1; min-height: 0; }
+        .detail-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+        .img-preview { width: 100%; height: 420px; background: #111; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; border: 1px solid #e5e7eb; }
+        .img-preview img { width: 100%; height: 100%; object-fit: contain; }
+        .img-preview .img-overlay { position: absolute; bottom: 12px; left: 12px; padding: 5px 10px; border-radius: 4px; background: rgba(0,0,0,0.6); color: #fff; font-size: 14px; display: flex; align-items: center; gap: 4px; }
+        .img-preview .img-overlay.right { left: auto; right: 12px; }
+        .dual-img-stack { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; }
+        .dual-img-preview { width: 100%; background: #0b1120; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; border: 1px solid #e5e7eb; flex: 1 1 0; min-height: 204px; }
+        .dual-img-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .dual-img-preview .img-overlay { position: absolute; bottom: 10px; left: 10px; padding: 3px 9px; border-radius: 4px; background: rgba(15, 23, 42, 0.72); color: #f8fafc; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; backdrop-filter: blur(4px); }
+        .dual-img-tag { position: absolute; top: 10px; left: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 5px; background: rgba(15, 23, 42, 0.78); color: #ffffff; font-size: 12px; font-weight: 600; letter-spacing: 0.2px; backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.16); pointer-events: none; }
+        .dual-img-tag .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .dual-img-tag.is-infrared .dot { background: #f97316; box-shadow: 0 0 6px rgba(249, 115, 22, 0.8); }
+        .dual-img-tag.is-visible .dot { background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.8); }
+        .dual-img-preview .no-image-large { min-height: 180px; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #f3f4f6, #e5e7eb); color: #9ca3af; gap: 6px; }
+        .dual-img-preview .no-image-large i { font-size: 36px; opacity: 0.45; }
+        .dual-img-preview .no-image-large span { font-size: 13px; }
+
+        .info-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; }
+        .info-card-title { font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
+        .info-card-title .extra { margin-left: auto; font-size: 14px; color: #9ca3af; font-weight: normal; }
+        .info-row { display: flex; gap: 10px; padding: 6px 0; font-size: 15px; line-height: 1.5; align-items: center; }
+        .info-row .lbl { color: #6b7280; min-width: 76px; flex-shrink: 0; font-size: 14px; }
+        .info-row .val { color: #111827; flex: 1; word-break: break-all; min-width: 0; }
+        .info-row .val.mono { font-family: ui-monospace, monospace; font-size: 14px; }
+
+        .alert-header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .alert-header .type-name { font-size: 20px; font-weight: 600; color: #111827; }
+        .alert-header .header-tags { display: flex; gap: 6px; margin-left: auto; }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+        .info-grid > div { font-size: 15px; }
+        .info-grid .lbl { font-size: 14px; color: #6b7280; margin-bottom: 4px; }
+        .info-grid .val { color: #111827; font-weight: 500; }
+
+        .remark-box { background: #fefce8; border: 1px solid #fde68a; padding: 10px 12px; border-radius: 6px; font-size: 14px; color: #713f12; margin-top: 8px; }
+        .remark-box .title { font-weight: 600; color: #a16207; margin-bottom: 4px; }
+
+        /* ====== 地图栅格 ====== */
+        .grid-map-bg {
+            background-color: #f8fafc;
+            background-image: linear-gradient(#e5e7eb 1px, transparent 1px), linear-gradient(90deg, #e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .map-pin { position: absolute; width: 18px; height: 18px; background: #dc2626; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 4px rgba(220,38,38,0.2), 0 0 12px rgba(220,38,38,0.6); display: flex; align-items: center; justify-content: center; animation: pinPulse 1.6s ease-in-out infinite; }
+        .map-pin::before { content: ''; width: 6px; height: 6px; background: #fff; border-radius: 50%; }
+        @keyframes pinPulse { 0%,100% { box-shadow: 0 0 0 4px rgba(220,38,38,0.2), 0 0 12px rgba(220,38,38,0.6); } 50% { box-shadow: 0 0 0 10px rgba(220,38,38,0.1), 0 0 16px rgba(220,38,38,0.7); } }
+
+        .empty-state { padding: 60px 20px; text-align: center; color: #9ca3af; }
+        .empty-state i { font-size: 50px; opacity: 0.4; margin-bottom: 12px; display: block; }
+        .empty-state p { font-size: 16px; }
+
+        /* ====== 分页 ====== */
+        /* 容器本身只负责 flex-shrink, 实际样式由内层 v-html 输出 (复用设备统一管理) */
+        .pagination-area { flex-shrink: 0; }
+        .pg-btn {
+            min-width: 28px; height: 28px; padding: 0 8px;
+            border: 1px solid #e5e7eb; background: #fff; color: #4b5563;
+            border-radius: 4px; cursor: pointer; font-size: 14px;
+            transition: all 0.15s; line-height: 1;
+        }
+        .pg-btn:hover:not(:disabled) { border-color: #E1251B; color: #E1251B; }
+        .pg-btn:disabled { cursor: not-allowed; opacity: 0.4; background: #f3f4f6; }
+        .pg-btn.active { background: #E1251B; color: #fff; border-color: #E1251B; }
+        .pg-btn.ellipsis { border: none; background: transparent; cursor: default; }
+        .pg-btn.ellipsis:hover { color: #6b7280; }
+        .pg-size-select {
+            padding: 4px 8px; border: 1px solid #d1d5db; border-radius: 4px;
+            font-size: 14px; background: #fff; cursor: pointer; outline: none;
+        }
+
+        /* 视图切换 (复用设备统一管理) */
+        .view-toggle { display: inline-flex; gap: 2px; padding: 3px; background: #F2F3F5; border-radius: 8px; border: 1px solid #E5E6EB; }
+        .view-toggle button { padding: 6px 12px; border-radius: 6px; font-size: 14px; color: #4E5969; background: transparent; display: inline-flex; align-items: center; gap: 4px; transition: all .15s; font-weight: 500; cursor: pointer; }
+        .view-toggle button:hover { color: #E1251B; }
+        .view-toggle button.active { background: #fff; color: #E1251B; box-shadow: 0 1px 2px rgba(0,0,0,.06); font-weight: 600; }
+
+        /* ====== 表单 ====== */
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 15px; font-weight: 500; color: #374151; }
+        .form-group .required { color: #dc2626; }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 15px; outline: none; font-family: inherit; background: #fff;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #E1251B; }
+        .form-group textarea { resize: vertical; min-height: 70px; }
+        .form-group .help { font-size: 14px; color: #9ca3af; }
+
+        .info-banner { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 14px; border-radius: 6px; font-size: 15px; color: #0E54DD; display: flex; align-items: flex-start; gap: 8px; line-height: 1.6; }
+        .info-banner.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+
+        /* ====== transition ====== */
+        .fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; }
+        .scale-enter-active, .scale-leave-active { transition: all 0.2s ease; }
+        .scale-enter-from, .scale-leave-to { opacity: 0; transform: scale(0.95); }
+
+        /* ====== 5 类算法分类色 token ====== */
+        .algo-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 14px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+        .algo-helmet  { background: #fef3c7; color: #92400e; border-color: #fde68a; }   /* 安全帽 */
+        .algo-uniform { background: #dbeafe; color: #0E54DD; border-color: #bfdbfe; }   /* 反光衣 */
+        .algo-door    { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }   /* 卷帘门 */
+        .algo-gauge   { background: #dcfce7; color: #166534; border-color: #bbf7d0; }   /* 数字仪表 */
+        .algo-thermal { background: #fee2e2; color: #991b1b; border-color: #fecaca; }   /* 仪器温度 */
+        .algo-success { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }   /* 巡检识别-正常态 */
+        /* 类型色 token (按 algorithmMeta.type 着色) */
+        .algo-safety      { background: #fff7e6; color: #ad6800; border-color: #ffd591; }   /* 安全类算法 */
+        .algo-recognition { background: #e6f4ff; color: #0958d9; border-color: #91caff; }   /* 识别类 (人脸/车辆) */
+        .algo-reading     { background: #f9f0ff; color: #531dab; border-color: #d3adf7; }   /* 读数类 (仪表/温度) */
+        .algo-danger      { background: #fff1f0; color: #cf1322; border-color: #ffa39e; }   /* 异常识别结果 */
+        .algo-gray        { background: #f5f5f5; color: #595959; border-color: #d9d9d9; }   /* 未匹配默认 */
+
+        /* ====== 读数展示 (列表单元格) ====== */
+        .reading-cell { display: inline-flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.3; padding: 4px 6px; border-radius: 4px; background: #fef2f2; border: 1px solid #fecaca; min-width: 140px; }
+        .reading-cell .v { font-family: ui-monospace, monospace; font-weight: 700; color: #b91c1c; font-size: 15px; }
+        .reading-cell .meta { color: #6b7280; font-size: 14px; }
+        .reading-cell .meta b { color: #374151; font-weight: 600; }
+
+        /* ====== sparkline 趋势图 (CSS 容器, SVG 由 Vue 模板渲染以支持 hover) ====== */
+        .sparkline { display: block; width: 100%; height: 110px; background: #f9fafb; border: 1px solid #f1f5f9; border-radius: 4px; }
+
+        /* ====== 新增状态 tag 变体 ====== */
+        .tag-confirmed     { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+        .tag-false-closed  { background: #f3f4f6; color: #6b7280; border-color: #e5e7eb; text-decoration: line-through; text-decoration-color: #9ca3af; }
+
+        /* ====== 顶部 tab 切换 ====== */
+        .recog-tabs {
+            display: flex; gap: 4px;
+            padding: 0 24px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            flex-shrink: 0;
+        }
+        .recog-tab {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 12px 18px;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: #6b7280;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .recog-tab:hover { color: #111827; }
+        .recog-tab.active {
+            color: #E1251B;
+            border-bottom-color: #E1251B;
+            font-weight: 600;
+        }
+        .recog-tab i { font-size: 15px; }
+        .recog-tab-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 20px; height: 20px;
+            padding: 0 6px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #f3f4f6; color: #6b7280;
+        }
+        .recog-tab-badge.danger { background: #fef2f2; color: #b91c1c; }
+        .recog-tab-badge.success { background: #ecfdf5; color: #047857; }
+        .recog-tab-badge.warn { background: #fffbeb; color: #b45309; }
+        .semantic-card { background: #f8faff; border-color: #dbe7fb; }
+        .semantic-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .semantic-tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #cfe0fb; border-radius: 6px; background: #fff; color: #315d9d; font-size: 14px; font-weight: 500; }
+        .semantic-tag i { color: #E1251B; font-size: 14px; }
+        .recognition-semantics { margin-top: 8px; gap: 6px; }
+        .data-table .recognition-semantics { justify-content: center; }
+        .recognition-semantics .semantic-tag { max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+        .recognition-semantics .semantic-empty-label { font-size: 14px; color: #6b7280; }
+        .semantic-empty { color: #9ca3af; font-size: 14px; }
+
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* ====== ComboFilter (可输入下拉) ====== */
+        .combo-filter { position: relative; }
+        .combo-filter input { padding-right: 24px; cursor: pointer; }
+        .combo-filter .combo-caret { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; font-size: 14px; }
+        .combo-filter .combo-panel { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); max-height: 220px; overflow-y: auto; z-index: 50; }
+        .combo-filter .combo-option { padding: 6px 10px; font-size: 15px; cursor: pointer; color: #374151; }
+        .combo-filter .combo-option:hover, .combo-filter .combo-option.active { background: #eff6ff; color: #E1251B; }
+        .combo-filter .combo-option.empty { color: #9ca3af; cursor: default; background: transparent; }
+    </style>
+
+  <!-- ============== 统一侧边导航栏 (跨原型) ============== -->
+  <style>
+    body.jd-sidenav-active { padding-left: 256px; }
+
+    .jd-sidenav {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: 256px;
+      background: #0F172A;
+      color: #CBD5E1;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Inter", sans-serif;
+      z-index: 50;
+      display: flex; flex-direction: column;
+    }
+    .jd-sidenav::-webkit-scrollbar { width: 4px; }
+    .jd-sidenav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    .jd-sidenav::-webkit-scrollbar-track { background: transparent; }
+
+    .jd-sidenav-brand {
+      height: 64px;
+      display: flex; align-items: center; gap: 14px;
+      padding: 0 24px;
+      border-bottom: 1px solid #1E293B;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .jd-sidenav-collapse-handle {
+      margin-left: auto;
+      color: #94A3B8;
+      font-size: 15px;
+      opacity: 0.6;
+      transition: opacity 0.15s, color 0.15s;
+    }
+    .jd-sidenav-brand:hover .jd-sidenav-collapse-handle { opacity: 1; color: #FFFFFF; }
+    .jd-sidenav.collapsed .jd-sidenav-collapse-handle { display: none; }
+    .jd-sidenav-brand-mark {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: #E1251B;
+      display: grid; place-items: center; flex-shrink: 0;
+      color: #FFFFFF;
+      font-size: 20px; font-weight: 800; letter-spacing: 0.5px;
+    }
+    .jd-sidenav-brand-text {
+      font-size: 20px; font-weight: 700;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .jd-sidenav-menu {
+      flex: 1; overflow-y: auto; padding: 8px 14px 16px;
+    }
+    .jd-sidenav-menu::-webkit-scrollbar { width: 4px; }
+    .jd-sidenav-menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    .jd-sidenav-menu::-webkit-scrollbar-track { background: transparent; }
+
+    .jd-sidenav-title {
+      padding: 20px 14px 8px;
+      font-size: 14px;
+      color: #64748B;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+    .jd-sidenav-title:first-child { padding-top: 8px; }
+
+    .jd-sidenav-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 11px 14px;
+      margin: 4px 0;
+      font-size: 18px;
+      color: #CBD5E1;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .jd-sidenav-item i {
+      width: 20px; flex-shrink: 0; font-weight: 900;
+      font-size: 20px;
+      text-align: center;
+    }
+    .jd-sidenav-item:hover { background: #1E293B; color: #FFFFFF; }
+    .jd-sidenav-item.active {
+      background: #E1251B;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(225,37,27,0.35);
+    }
+    .jd-sidenav-item.active i { color: #FFFFFF; }
+
+    /* 设备管理 accordion 子菜单 */
+    .jd-sidenav-group { margin: 4px 0; }
+    .jd-sidenav-parent { position: relative; }
+    .jd-sidenav-caret {
+      margin-left: auto;
+      font-size: 14px !important;
+      width: 12px !important;
+      transition: transform 0.2s ease;
+      opacity: 0.6;
+    }
+    .jd-sidenav-parent.expanded .jd-sidenav-caret { transform: rotate(180deg); }
+    .jd-sidenav-sub { display: none; padding: 2px 0 4px 14px; }
+    .jd-sidenav-sub.open { display: block; }
+    .jd-sidenav-sub-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 14px 8px 28px;
+      font-size: 16px;
+      color: #94A3B8;
+      text-decoration: none;
+      border-radius: 6px;
+      transition: background 0.18s ease, color 0.18s ease;
+      margin: 2px 0;
+    }
+    .jd-sidenav-sub-item:hover { background: #1E293B; color: #FFFFFF; }
+    .jd-sidenav-sub-item.active {
+      background: rgba(225, 37, 27, 0.18);
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+    .jd-sidenav-sub-item i { font-size: 16px; width: 16px; flex-shrink: 0; font-weight: 900; }
+    /* 折叠态(sidenav 收起)时也隐藏子菜单 */
+    .jd-sidenav.collapsed .jd-sidenav-sub { display: none !important; }
+
+    .jd-sidenav-foot {
+      border-top: 1px solid #1E293B;
+      padding: 16px 22px;
+      display: flex; align-items: center; gap: 14px;
+      flex-shrink: 0;
+    }
+    .jd-sidenav-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E1251B, #F04438);
+      display: grid; place-items: center;
+      color: #FFFFFF; font-weight: 700; font-size: 17px;
+      flex-shrink: 0;
+    }
+    .jd-sidenav-user { line-height: 1.3; }
+    .jd-sidenav-user .n { font-size: 17px; color: #FFFFFF; font-weight: 600; }
+    .jd-sidenav-user .r { font-size: 15px; color: #64748B; margin-top: 3px; }
+
+    /* ====== 侧边栏折叠状态 ====== */
+    .jd-sidenav { transition: width 0.25s ease; overflow: hidden; }
+    .jd-sidenav.collapsed { width: 64px; }
+    .jd-sidenav.collapsed .jd-sidenav-brand-text,
+    .jd-sidenav.collapsed .jd-sidenav-title,
+    .jd-sidenav.collapsed .jd-sidenav-item span,
+    .jd-sidenav.collapsed .jd-sidenav-user { display: none; }
+    .jd-sidenav.collapsed .jd-sidenav-brand { justify-content: center; padding: 0; gap: 0; }
+    .jd-sidenav.collapsed .jd-sidenav-item { justify-content: center; padding: 11px 0; gap: 0; }
+    .jd-sidenav.collapsed .jd-sidenav-item i { margin: 0; }
+    .jd-sidenav.collapsed .jd-sidenav-foot { padding: 16px 0; justify-content: center; }
+    body.jd-sidenav-active { transition: padding-left 0.25s ease; }
+    body.jd-sidenav-active.sidenav-collapsed { padding-left: 64px !important; }
+    /* 折叠按钮已迁移到品牌区 (jd-sidenav-brand 上的 .jd-sidenav-collapse-handle 图标) */
+
+    @media (max-width: 768px) {
+      body.jd-sidenav-active { padding-left: 0; }
+      .jd-sidenav { transform: translateX(-100%); transition: transform 0.25s ease; }
+      .jd-sidenav.jd-sidenav-open { transform: translateX(0); }
+    }
+  </style>
+
+  <link rel="stylesheet" href="jd-unified-theme.css">
+  <script defer src="jd-user-management-data.js?v=20261016-polish3"></script><script src="jd-platform-devices.js?v=20261215-health"></script><script src="jd-device-alerts.js?v=20261215-health"></script><script defer src="jd-user-access.js?v=20261020-camera-tree1"></script><script defer src="jd-user-identity.js?v=20261016-polish3"></script>
+<script defer src="jd-unified-nav.js?v=20261105-no-counts-fixed-nav"></script>
+<link rel="stylesheet" href="jd-core-pages-ui.css">
+<link rel="stylesheet" href="jd-readable-type.css?v=20261012"><link rel="stylesheet" href="jd-business-lists.css?v=20261012-3"><link rel="stylesheet" href="jd-controls-layout.css?v=20261012-4"><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-date-center4"><script defer src="jd-compact-filters.js?v=20261015-range3"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261016-tip1"><script defer src="jd-operation-tooltip.js?v=20261016-tip1"></script><style>@layer jd-list-system {html body.jd-core-pages main .camera-recognition-table th{white-space:nowrap!important}html body.jd-core-pages main .camera-recognition-table td:nth-child(7){overflow-wrap:anywhere!important}}</style><style>.recog-pagination .pagination-content{display:flex;align-items:center;justify-content:space-between!important;width:100%}.recog-pagination .pagination-total{font-size:13px;color:#606b7b}.recog-pagination .pagination-total b{color:#252b35;font-weight:600;margin:0 2px}</style><link rel="stylesheet" href="jd-recognition-detail-layout.css?v=20261106-map-right">
+<link rel="stylesheet" href="jd-recognition-photo-zoom.css">
+<link rel="stylesheet" href="jd-filter-wrap.css"></head>
+<body data-ledger-ui class="font-inter bg-light-1 text-dark min-h-screen flex flex-col jd-sidenav-active jd-core-pages jd-consistent-lists">
+
+  <!-- ============== 统一侧边导航栏 ============== -->
+  <aside class="jd-sidenav" aria-label="统一侧边导航">
+    <div class="jd-sidenav-brand" onclick="toggleSidenav()" title="折叠/展开侧边栏" aria-label="折叠或展开侧边栏">
+      <div class="jd-sidenav-brand-mark">JD</div>
+      <div class="jd-sidenav-brand-text">Robo-IFM平台</div>
+      <i class="fa fa-angle-double-left jd-sidenav-collapse-handle"></i>
+    </div>
+
+    <div class="jd-sidenav-menu">
+      <!-- 1. 设备管理 -->
+      <div class="jd-sidenav-title">设备管理</div>
+      <div class="jd-sidenav-group" data-group="device">
+        <a class="jd-sidenav-item jd-sidenav-parent" href="设备统一管理.html">
+          <i class="fa fa-cube"></i>
+          <span>设备统一管理</span>
+          <i class="fa fa-chevron-down jd-sidenav-caret"></i>
+        </a>
+        <div class="jd-sidenav-sub" id="deviceSub">
+          <a class="jd-sidenav-sub-item" href="设备统一管理.html#robot" data-tab="robot">
+            <i class="fa fa-android"></i>
+            <span>机器人设备管理</span>
+          </a>
+          <a class="jd-sidenav-sub-item" href="设备统一管理.html#camera" data-tab="camera">
+            <i class="fa fa-video-camera"></i>
+            <span>固定摄像头管理</span>
+          </a>
+          <a class="jd-sidenav-sub-item" href="设备统一管理.html#capability" data-tab="capability">
+            <i class="fa fa-connectdevelop"></i>
+            <span>设备接入能力中心</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. 地图服务 -->
+      <div class="jd-sidenav-title">地图服务</div>
+      <a class="jd-sidenav-item" href="统一地图服务.html">
+        <i class="fa fa-map"></i>
+        <span>统一地图服务</span>
+      </a>
+
+      <!-- 3. 任务管理 -->
+      <div class="jd-sidenav-title">任务管理</div>
+      <a class="jd-sidenav-item" href="固定任务.html">
+        <i class="fa fa-clipboard"></i>
+        <span>固定任务</span>
+      </a>
+      <a class="jd-sidenav-item" href="临时任务.html">
+        <i class="fa fa-bolt"></i>
+        <span>事件作业模版</span>
+      </a>
+      <a class="jd-sidenav-item" href="固定任务记录.html">
+        <i class="fa fa-list-alt"></i>
+        <span>固定任务记录</span>
+      </a>
+      <a class="jd-sidenav-item" href="临时记录.html">
+        <i class="fa fa-history"></i>
+        <span>临时记录</span>
+      </a>
+
+      <!-- 4. 调度引擎 -->
+      <div class="jd-sidenav-title">识别中心</div>
+      <a class="jd-sidenav-item active" href="识别结果管理.html">
+        <i class="fa fa-eye"></i>
+        <span>识别结果管理</span>
+      </a>
+
+      <!-- 6. AI中心 -->
+    </div>
+
+    <div class="jd-sidenav-foot">
+      <div class="jd-sidenav-avatar">A</div>
+      <div class="jd-sidenav-user">
+        <div class="n">Admin</div>
+        <div class="r">超级管理员</div>
+      </div>
+    </div>
+  </aside>
+<style>[v-cloak]{display:none!important}</style><div id="app" v-cloak>
+    <main class="app-shell flex-1">
+
+        <!-- 顶部导航已移除，统一侧栏替代 -->
+
+        <!-- 页面标题 -->
+        <div class="mb-2 flex items-end justify-between gap-4 flex-wrap">
+          <div>
+            <h1 class="text-2xl font-bold text-dark flex items-center gap-2">
+              <i :class="['fa', alertSource === 'task' ? 'fa-android' : alertSource === 'normal' ? 'fa-video-camera' : 'fa-microchip', 'text-primary']"></i> {{ alertSource === 'task' ? '机器人识别结果' : alertSource === 'normal' ? '固定摄像头识别告警' : '设备本体告警' }}
+            </h1>
+          </div>
+            <!-- 视图切换 (复用设备统一管理) — 本体告警仅表格, 不显示切换 -->
+            <div v-show="alertSource !== 'device'" style="margin-left: auto;" class="view-toggle">
+                <button :class="{ active: viewMode === 'list' }" @click="viewMode = 'list'" title="列表视图">
+                    <i class="fa fa-list-ul"></i>列表
+                </button>
+                <button :class="{ active: viewMode === 'card' }" @click="viewMode = 'card'" title="卡片视图">
+                    <i class="fa fa-th-large"></i>卡片
+                </button>
+            </div>
+        </div>
+
+        <!-- 工具栏: 筛选 (统一筛选栏, 内部按 alertSource 区分字段) + 视图切换 -->
+        <div class="toolbar list-filter-grid recognition-single-line">
+            <!-- 设备名称 (task / normal / device 共用) -->
+            <div class="filter-item">
+                <label>设备名称</label>
+                <select class="filter-input" v-model="filters.deviceName" aria-label="设备名称">
+                    <option value="">全部设备</option>
+                    <option v-if="filters.deviceName && !comboOptions(alertSource,'device').some(o=>o.value===filters.deviceName)" :value="filters.deviceName">{{ filters.deviceName }}</option>
+                    <option v-for="o in comboOptions(alertSource,'device')" :key="o.value" :value="o.value">{{ o.label }}</option>
+                </select>
+            </div>
+            <!-- 算法类型 (task + normal 共用) -->
+            <div class="filter-item" v-if="alertSource !== 'device'">
+                <label>算法类型</label>
+                <select class="filter-input" v-model="filters.alertType" aria-label="算法类型">
+                    <option value="">全部算法</option>
+                    <option v-for="o in comboOptions(alertSource,'algo')" :key="o.value" :value="o.value">{{ o.label }}</option>
+                </select>
+            </div>
+            <div class="filter-item" v-if="alertSource === 'task'"><label>识别结果</label>
+                <select v-model="filters.result" class="filter-input">
+                    <option value="">全部识别结果</option>
+                    <option value="正常">正常</option>
+                    <option value="异常">异常</option>
+                </select>
+            </div>
+            <!-- 关联地图 → 关联语义：三类告警共用的位置级联筛选 -->
+            <div class="filter-item">
+                <label>关联地图</label>
+                <select v-model="filters.map" class="filter-input">
+                    <option value="">全部地图</option>
+                    <option v-for="mapName in mapOptions" :key="mapName" :value="mapName">{{ mapName }}</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label>关联语义</label>
+                <select v-model="filters.semantic" class="filter-input">
+                    <option value="">全部语义</option>
+                    <option v-for="semantic in semanticOptions" :key="semantic" :value="semantic">{{ semantic }}</option>
+                </select>
+            </div>
+            <!-- 任务名称仅属于机器人任务产生的识别告警 -->
+            <div class="filter-item" v-if="alertSource === 'task'">
+                <label>任务名称</label>
+                <select class="filter-input" v-model="filters.taskName" aria-label="任务名称">
+                    <option value="">全部任务</option>
+                    <option v-for="o in comboOptions(alertSource,'task')" :key="o.value" :value="o.value">{{ o.label }}</option>
+                </select>
+            </div>
+            <!-- 与任务结果共用同一日期范围结构和样式。 -->
+            <div class="filter-item result-date-filter recognition-date-filter jd-compact-field jd-compact-date-pair" role="group" aria-label="日期范围筛选">
+                <span class="jd-compact-caption">{{ alertSource === 'device' ? '告警时间' : '识别时间' }}</span>
+                <div class="result-date-range jd-compact-date-row">
+                    <input type="date" v-model="filters.startDate" class="filter-input jd-compact-input" aria-label="开始日期">
+                    <span aria-hidden="true">至</span>
+                    <input type="date" v-model="filters.endDate" class="filter-input jd-compact-input" aria-label="结束日期">
+                </div>
+            </div>
+            <div class="list-filter-actions"><button class="btn btn-primary jd-action-btn jd-action-primary" @click="applyFilters"><i class="fa fa-search"></i> 查询</button>
+            <button class="btn btn-default jd-action-btn jd-action-secondary" @click="resetFilters"><i class="fa fa-refresh"></i> 重置</button></div>
+
+        </div>
+
+        <!-- 数据展示区 -->
+        <div class="content-container">
+
+            <!-- 算法告警 表格 -->
+            <div v-show="alertSource === 'task'" class="data-panel jd-unified-list"><div class="jd-list-head"><span><i class="fa fa-list-ul"></i> 机器人识别结果列表</span></div>
+                <div class="data-scroll">
+                <table v-if="viewMode === 'list'" class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width:170px;">识别ID</th>
+                            <th style="width:90px;">现场抓拍</th>
+                            <th style="width:120px;">识别算法</th>
+                            <th style="width:90px;">识别结果</th>
+                            <th style="width:160px;">关联任务</th>
+                            <th style="width:180px;">关联位置</th>
+                            <th style="width:150px;">识别时间</th>
+                            <th style="width:140px;">识别设备</th>
+                            <th style="width:120px; text-align:center;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="alert in pagedTaskAlerts" :key="alert.id">
+                            <td class="mono" style="font-family:ui-monospace,monospace; font-size:13px; font-weight:600; color:#1f2937; white-space:nowrap;">{{ alert.id }}</td>
+                            <td>
+                                <div class="alert-thumb" @click="openTaskAlertDetails(alert)">
+                                    <img v-if="alert.img" :src="alert.img">
+                                    <div v-else class="no-thumb"><i class="fa fa-image"></i><span>无图</span></div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="algorithm-label">
+                                    {{ getAlgorithmMeta(alert.algorithm)?.name || alert.algorithm || '—' }}
+                                </span>
+                            </td>
+                            <td><span :class="['algo-badge', isAbnormal(alert)?'algo-danger':'algo-success']">{{ resultLabel(alert) }}</span></td>
+                            <td>
+                                {{ alert.taskName || '—' }}
+                            </td>
+                            <td>
+                                <div>{{ alert.map || '—' }}</div>
+                                <div class="semantic-list recognition-semantics"><span v-for="semantic in (alert.semantics || [])" :key="semantic" class="semantic-tag">{{ semantic }}</span><span v-if="!alert.semantics?.length" class="semantic-empty-label">暂无语义</span></div>
+                            </td>
+                            <td class="mono" style="font-family:ui-monospace,monospace; font-size:14px; color:#6b7280;">{{ alert.time }}</td>
+                            <td style="color:#374151;"><i class="fa fa-microchip" style="color:#9ca3af; margin-right:4px;"></i>{{ alert.device }}</td>
+                            <td>
+                                <div class="op-cell">
+                                    <button @click="openTaskAlertDetails(alert)" class="task-op-icon client-text-operation" data-tooltip="查看详情" aria-label="查看详情">查看详情</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="pagedTaskAlerts.length === 0">
+                            <td colspan="9">
+                                <div class="empty-state"><i class="fa fa-inbox"></i><p>暂无符合条件的机器人识别结果</p></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- 卡片视图 -->
+                <div v-else class="card-grid">
+                    <div v-for="alert in pagedTaskAlerts" :key="'c_'+alert.id" class="card-item">
+                        <div class="card-img" @click="openTaskAlertDetails(alert)">
+                            <img v-if="alert.img" :src="alert.img">
+                            <div v-else class="no-image"><i class="fa fa-image"></i><span>暂无图片</span></div>
+                            <span :class="['algo-badge', isAbnormal(alert)?'algo-danger':'algo-success']" style="position:absolute;top:8px;left:8px;">{{ resultLabel(alert) }}</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-title-row">
+                                <span class="algorithm-label">
+                                    {{ getAlgorithmMeta(alert.algorithm)?.name || alert.algorithm || '—' }}
+                                </span>
+                            </div>
+                            <div class="card-meta mono" style="font-size:12px; color:#64748b;">{{ alert.id }}</div>
+                            <div class="card-meta">{{ alert.map }}</div>
+                            <div class="semantic-list recognition-semantics"><span v-for="semantic in (alert.semantics || [])" :key="semantic" class="semantic-tag">{{ semantic }}</span><span v-if="!alert.semantics?.length" class="semantic-empty-label">暂无语义</span></div>
+                            <div class="card-meta mono"><i class="fa fa-clock-o" style="color:#9ca3af;"></i> {{ alert.time }}</div>
+                            <div class="card-meta"><i class="fa fa-microchip" style="color:#9ca3af;"></i> {{ alert.device }}</div>
+                        </div>
+                        <div class="card-bottom">
+                            <button @click="openTaskAlertDetails(alert)" class="op-btn op-btn-default">查看</button>
+                        </div>
+                    </div>
+                    <div v-if="pagedTaskAlerts.length === 0" class="empty-state" style="grid-column:1/-1;">
+                        <i class="fa fa-inbox"></i><p>暂无符合条件的机器人识别结果</p>
+                    </div>
+                </div>
+                </div>
+
+            </div>
+            <div v-show="alertSource === 'task'" class="jd-list-pagination pagination-area recog-pagination" v-html="renderTaskPagination()"></div>
+
+            <!-- 巡检识别 表格 (含正常 + 异常, 只读) -->
+            <div v-show="alertSource === 'normal'" class="data-panel jd-unified-list"><div class="jd-list-head"><span><i class="fa fa-list-ul"></i> 固定摄像头识别告警列表</span></div>
+                <div class="data-scroll">
+                <table v-if="viewMode === 'list'" class="data-table camera-recognition-table">
+                    <thead><tr>
+                            <th style="width:170px;">告警ID</th>
+                            <th style="width:8%;">现场抓拍</th>
+                            <th style="width:12%;">识别算法</th>
+                            
+                            <th style="width:20%;">关联位置</th>
+                            <th style="width:15%;">识别时间</th>
+                            <th style="width:14%;">识别设备</th>
+                            <th style="width:10%;text-align:center;">操作</th>
+                        </tr></thead>
+                    <tbody>
+                        <tr v-for="r in pagedNormalRecords" :key="r.id" :class="['row-alert-strip', 'is-alert']">
+                            <td class="mono" style="font-family:ui-monospace,monospace; font-size:13px; font-weight:600; color:#1f2937; white-space:nowrap;">{{ r.id }}</td>
+                            <td>
+                                <div class="alert-thumb" @click="openTaskAlertDetails(r)">
+                                    <img v-if="r.img" :src="r.img">
+                                    <div v-else class="no-thumb"><i class="fa fa-image"></i><span>无图</span></div>
+                                </div>
+                            </td>
+                            <!-- 识别算法: 仅算法名 (不带子类型) -->
+                            <td>
+                                <span class="algorithm-label">
+                                    {{ getAlgorithmMeta(r.algorithm)?.name || r.algorithm || '—' }}
+                                </span>
+                            </td>
+                            <!-- 识别结果: 二分 (正常 / 异常) — badge 形式 -->
+                            
+                            <td style="color:#374151;"><div><i class="fa fa-map-marker" style="color:#9ca3af; margin-right:4px;"></i>{{ r.map || '—' }}</div>
+                                <div class="semantic-list recognition-semantics"><span v-for="semantic in (r.semantics || [])" :key="semantic" class="semantic-tag">{{ semantic }}</span><span v-if="!r.semantics?.length" class="semantic-empty-label">暂无语义</span></div>
+                            </td>
+                            <td class="mono" style="font-family:ui-monospace,monospace; font-size:14px; color:#6b7280;">{{ r.time }}</td>
+                            <td style="color:#374151;"><i class="fa fa-microchip" style="color:#9ca3af; margin-right:4px;"></i>{{ r.device }}</td>
+                            <td style="text-align:center;">
+                                <div class="op-cell">
+                                    <!-- 所有巡检识别均支持确认 (正常记录也可点误报表示漏报) -->
+                                    <button @click="openTaskAlertDetails(r)" class="task-op-icon client-text-operation" data-tooltip="查看详情" aria-label="查看详情">查看详情</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="pagedNormalRecords.length === 0">
+                            <td colspan="7">
+                                <div class="empty-state"><i class="fa fa-inbox"></i><p>暂无固定摄像头识别告警</p></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div v-else class="card-grid">
+                    <div v-for="r in pagedNormalRecords" :key="'nc_'+r.id" class="card-item">
+                        <div class="card-img" @click="openTaskAlertDetails(r)">
+                            <img v-if="r.img" :src="r.img">
+                            <div v-else class="no-image"><i class="fa fa-image"></i><span>暂无图片</span></div>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-title-row">
+                                <!-- 识别算法: 仅算法名 -->
+                                <span class="algorithm-label">
+                                    {{ getAlgorithmMeta(r.algorithm)?.name || r.algorithm || '—' }}
+                                </span>
+                                <!-- 识别结果: 二分 (正常 / 异常) — badge 形式 -->
+                            </div>
+                            <div class="card-meta mono" style="font-size:12px; color:#64748b;">{{ r.id }}</div>
+                            <div class="card-meta mono"><i class="fa fa-clock-o" style="color:#9ca3af;"></i> {{ r.time }}</div>
+                            <div class="card-meta"><i class="fa fa-microchip" style="color:#9ca3af;"></i> {{ r.device }}</div>
+                            <div class="card-meta"><i class="fa fa-map-marker" style="color:#9ca3af;"></i> {{ r.map || '—' }}</div>
+                            <div class="semantic-list recognition-semantics"><span v-for="semantic in (r.semantics || [])" :key="semantic" class="semantic-tag">{{ semantic }}</span><span v-if="!r.semantics?.length" class="semantic-empty-label">暂无语义</span></div>
+                        </div>
+                        <div class="card-bottom">
+                            <button @click="openTaskAlertDetails(r)" class="op-btn op-btn-default">查看</button>
+                        </div>
+                    </div>
+                    <div v-if="pagedNormalRecords.length === 0" class="empty-state" style="grid-column:1/-1;">
+                        <i class="fa fa-inbox"></i><p>暂无固定摄像头识别告警</p>
+                    </div>
+                </div>
+                </div>
+
+            </div>
+            <div v-show="alertSource === 'normal'" class="jd-list-pagination pagination-area recog-pagination" v-html="renderNormalPagination()"></div>
+
+            <!-- 本体告警 表格 -->
+            <div v-show="alertSource === 'device'" data-list-source="device" class="data-panel jd-unified-list"><div class="jd-list-head"><span><i class="fa fa-list-ul"></i> 设备本体告警列表</span></div>
+                <div class="data-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width:250px;">设备名称</th>
+                            <th style="width:140px;">设备序列号</th>
+                            <th style="width:140px;">错误码</th>
+                            <th style="width:140px;">原始错误码</th>
+                            <th>错误描述</th>
+                            <th style="width:220px;">关联位置</th>
+                            <th style="width:160px;">上报时间</th>
+                            <th style="width:90px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="alert in pagedDeviceAlerts" :key="alert.id">
+                            <td><b class="device-name"><i class="fa fa-android" style="color:#9ca3af; margin-right:6px;"></i>{{ alert.deviceName || alert.device || '—' }}</b></td>
+                            <td style="font-family:ui-monospace,monospace; font-size:14px; color:#6b7280;">{{ alert.serial }}</td>
+                            <td><span class="tag tag-danger" style="font-family:ui-monospace,monospace; font-size:14px;">{{ alert.errorCode }}</span></td>
+                            <td style="font-family:ui-monospace,monospace; font-size:14px; color:#6b7280;">{{ alert.rawErrorCode }}</td>
+                            <td style="font-size:14px; color:#374151; line-height:1.5; word-break:break-all;">{{ alert.desc }}</td>
+                            <td><div>{{ alert.map || '—' }}</div>
+                                <div class="semantic-list recognition-semantics"><span v-for="semantic in (alert.semantics || [])" :key="semantic" class="semantic-tag">{{ semantic }}</span><span v-if="!alert.semantics?.length" class="semantic-empty-label">暂无语义</span></div>
+                            </td>
+                            <td class="mono" style="font-family:ui-monospace,monospace; font-size:14px; color:#6b7280;">{{ alert.time }}</td>
+                            <td><div class="op-cell"><button type="button" class="task-op-icon client-text-operation" data-tooltip="查看详情" aria-label="查看详情" @click="openDeviceAlertDetails(alert)">查看详情</button></div></td>
+                        </tr>
+                        <tr v-if="pagedDeviceAlerts.length === 0">
+                            <td colspan="7">
+                                <div class="empty-state"><i class="fa fa-inbox"></i><p>暂无符合条件的本体告警</p></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+
+            </div>
+            <div v-show="alertSource === 'device'" class="jd-list-pagination pagination-area recog-pagination" v-html="renderDevicePagination()"></div>
+        </div>
+
+    </main>
+
+    <!-- ========== 1. 任务告警大图详情弹窗 ========== -->
+    <transition name="fade">
+        <div v-if="modals.taskDetails.isOpen" class="modal-overlay active" @click.self="modals.taskDetails.isOpen = false">
+            <transition name="scale">
+                <div v-if="modals.taskDetails.isOpen" class="modal modal-wide recognition-detail-layout">
+                    <div class="modal-header">
+                        <h3>
+                            <i :class="modals.taskDetails.data.source === 'normal' ? 'fa fa-check-circle' : 'fa fa-exclamation-triangle'" :style="modals.taskDetails.data.source === 'normal' ? 'color:#E1251B;' : 'color:#ea580c;'"></i>
+                            {{ modals.taskDetails.data.source === 'normal' ? '固定摄像头识别告警详情' : '机器人识别结果详情' }}
+                        </h3>
+                        <i class="fa fa-times close" @click="modals.taskDetails.isOpen = false"></i>
+                    </div>
+                    <div class="modal-body scrollable">
+                        <!-- 告警头部条 -->
+                        <div class="alert-header">
+                            <span class="type-name">{{ getSubTypeLabel(modals.taskDetails.data.subType) || getAlgorithmMeta(modals.taskDetails.data.algorithm)?.name || modals.taskDetails.data.type || '识别记录' }}</span>
+                            <span v-html="getAlgorithmBadge(modals.taskDetails.data)"></span>
+                            <span v-if="modals.taskDetails.data.source === 'task'">
+                                <span :class="['algo-badge', isAbnormal(modals.taskDetails.data) ? 'algo-danger' : 'algo-success']">
+                                    <i :class="isAbnormal(modals.taskDetails.data) ? 'fa fa-exclamation-triangle' : 'fa fa-check-circle'"></i>
+                                    {{ resultLabel(modals.taskDetails.data) }}
+                                </span>
+                            </span>
+                            <span v-if="modals.taskDetails.data.id" style="margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#6b7280; background:#f3f4f6; border:1px solid #e5e7eb; padding:3px 10px; border-radius:6px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">
+                                <span style="font-family:inherit; color:#9ca3af;">{{ modals.taskDetails.data.source === 'normal' ? '告警ID' : '识别ID' }}</span>
+                                <strong style="color:#1f2937; font-weight:600;">{{ modals.taskDetails.data.id }}</strong>
+                            </span>
+                        </div>
+
+                        <div class="detail-grid">
+                            <!-- 左侧: 告警图片 (温度上报支持红外 + 可见光双图展示) -->
+                            <div class="detail-col">
+                                <template v-if="modals.taskDetails.data.infraredImg || modals.taskDetails.data.visibleImg">
+                                    <div class="dual-img-stack">
+                                        <div class="dual-img-preview" data-recognition-photo>
+                                            <span class="dual-img-tag is-infrared"><span class="dot"></span>红外图</span>
+                                            <img v-if="modals.taskDetails.data.infraredImg" :src="modals.taskDetails.data.infraredImg" alt="红外热成像抓拍">
+                                            <div v-else class="no-image-large">
+                                                <i class="fa fa-image"></i>
+                                                <span>暂无红外抓拍图片</span>
+                                            </div>
+                                        </div>
+                                        <div class="dual-img-preview" data-recognition-photo>
+                                            <span class="dual-img-tag is-visible"><span class="dot"></span>可见光图</span>
+                                            <img v-if="modals.taskDetails.data.visibleImg" :src="modals.taskDetails.data.visibleImg" alt="可见光抓拍">
+                                            <div v-else class="no-image-large">
+                                                <i class="fa fa-image"></i>
+                                                <span>暂无可见光抓拍图片</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align:center; font-size:13px; color:#9ca3af;">红外热成像与可见光同步抓拍（支持滚轮缩放与拖拽）</div>
+                                </template>
+                                <template v-else>
+                                    <div class="img-preview" data-recognition-photo>
+                                        <img v-if="modals.taskDetails.data.originalImg || modals.taskDetails.data.img" :src="modals.taskDetails.data.originalImg || modals.taskDetails.data.img">
+                                        <div v-else class="no-image-large">
+                                            <i class="fa fa-image"></i>
+                                            <span>暂无现场抓拍图片</span>
+                                            <span style="font-size:14px; color:#cbd5e1;">摄像头抓拍失败 / 视频截图不可用</span>
+                                        </div>
+                                    </div>
+                                    <div style="text-align:center; font-size:14px; color:#9ca3af;">{{ (modals.taskDetails.data.originalImg || modals.taskDetails.data.img) ? '告警现场高清抓拍' : '该记录暂无可用图片' }}</div>
+                                </template>
+                            </div>
+
+                            <!-- 右侧: 上 = 基本信息(含读数 hero) + 定位地图 -->
+                            <div class="detail-col">
+                                <div class="info-card">
+                                    <div class="info-card-title">
+                                        <i class="fa fa-info-circle" style="color:#E1251B;"></i> 基本信息
+                                    </div>
+                                    <div class="info-grid">
+                                        <div>
+                                            <div class="lbl">识别算法</div>
+                                            <div class="val" style="font-weight:600;">{{ getAlgorithmMeta(modals.taskDetails.data.algorithm)?.name || '—' }}</div>
+                                        </div>
+                                        <div v-if="modals.taskDetails.data.source === 'task'">
+                                            <div class="lbl">识别结果</div>
+                                            <div class="val">
+                                                <span v-if="modals.taskDetails.data.source === 'task'" :class="['algo-badge', isAbnormal(modals.taskDetails.data) ? 'algo-danger' : 'algo-success']">
+                                                    <i :class="isAbnormal(modals.taskDetails.data) ? 'fa fa-exclamation-triangle' : 'fa fa-check-circle'"></i>
+                                                    {{ resultLabel(modals.taskDetails.data) }}
+                                                </span>
+                                                
+                                            </div>
+                                        </div>
+                                        <div v-if="modals.taskDetails.data.maxTemp !== undefined && modals.taskDetails.data.maxTemp !== ''">
+                                            <div class="lbl">最高温度</div>
+                                            <div class="val mono" :style="isAbnormal(modals.taskDetails.data) ? 'font-weight:700; color:#dc2626; font-family:ui-monospace,monospace;' : 'font-weight:600; color:#111827; font-family:ui-monospace,monospace;'">
+                                                {{ modals.taskDetails.data.maxTemp }}
+                                            </div>
+                                        </div>
+                                        <div v-if="modals.taskDetails.data.tempThreshold !== undefined && modals.taskDetails.data.tempThreshold !== ''">
+                                            <div class="lbl">温度阈值</div>
+                                            <div class="val mono" style="font-weight:600; color:#374151; font-family:ui-monospace,monospace;">
+                                                {{ modals.taskDetails.data.tempThreshold }}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="lbl">{{ modals.taskDetails.data.source === 'normal' ? '识别时间' : '发生时间' }}</div>
+                                            <div class="val mono" style="font-family:ui-monospace,monospace;">{{ modals.taskDetails.data.time || '—' }}</div>
+                                        </div>
+                                        <div>
+                                            <div class="lbl">发现设备</div>
+                                            <div class="val" style="font-weight:600;">{{ modals.taskDetails.data.device || '—' }}</div>
+                                        </div>
+                                        <div v-if="modals.taskDetails.data.source !== 'normal'">
+                                            <div class="lbl">关联任务</div>
+                                            <div class="val" style="color:#374151;">
+                                                <span v-if="modals.taskDetails.data.taskName"><i class="fa fa-tasks" style="color:#9ca3af; margin-right:4px;"></i>{{ modals.taskDetails.data.taskName }}</span>
+                                                <span v-else style="color:#9ca3af;">—</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="lbl">关联地图</div>
+                                            <div class="val" style="color:#374151;">
+                                                <span v-if="modals.taskDetails.data.map"><i class="fa fa-map-marker" style="color:#9ca3af; margin-right:4px;"></i>{{ modals.taskDetails.data.map }}</span>
+                                                <span v-else style="color:#9ca3af;">—</span>
+                                            </div>
+                                        <div class="recognition-inline-semantics">
+                                    
+                                    <div v-if="modals.taskDetails.data.semantics && modals.taskDetails.data.semantics.length" class="semantic-list">
+                                        <span v-for="semantic in modals.taskDetails.data.semantics" :key="semantic" class="semantic-tag"><i class="fa fa-map-signs"></i>{{ semantic }}</span>
+                                    </div>
+                                    <div v-else class="semantic-empty">暂无关联语义</div>
+                                </div></div>
+                                        <!-- 读数类算法: 当次读数 + 阈值范围 作为附加字段 (整行) -->
+                                        <template v-if="getAlgorithmMeta(modals.taskDetails.data.algorithm)?.type === 'reading' && modals.taskDetails.data.reading">
+                                            <div style="grid-column: 1 / -1; border-top: 1px dashed #e5e7eb; margin-top: 4px; padding-top: 12px;">
+                                                <div style="display:flex; align-items:baseline; gap: 12px; flex-wrap: wrap;">
+                                                    <span style="font-size:14px; color:#6b7280;">当次读数</span>
+                                                    <span :style="['font-size:20px; font-weight:600; font-family: ui-monospace, monospace;',
+                                                        modals.taskDetails.data.algorithm === 'thermal' ? 'color:#b91c1c;' : 'color:#16a34a;']">
+                                                        {{ modals.taskDetails.data.reading.value }}<span style="font-size:14px; color:#9ca3af; font-weight:400; margin-left:3px;">{{ modals.taskDetails.data.reading.unit }}</span>
+                                                    </span>
+                                                    <span style="font-size:14px; color:#6b7280;">
+                                                        阈值范围
+                                                        <b style="color:#374151; font-family: ui-monospace, monospace;">
+                                                            [{{ modals.taskDetails.data.reading.thresholdMin ?? '—' }} ~ {{ modals.taskDetails.data.reading.thresholdMax ?? '—' }}] {{ modals.taskDetails.data.reading.unit }}
+                                                        </b>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                                <div class="info-card" style="padding:0; overflow:hidden;">
+                                    <div class="info-card-title" style="padding: 12px 16px; margin-bottom: 0; border-bottom: 1px solid #f1f5f9;">
+                                        <i class="fa fa-crosshairs" style="color:#E1251B;"></i> 定位地图
+                                        <span class="info-card-title" style="margin-left:auto; font-size:14px; color:#9ca3af; font-weight:normal; border-bottom:0; padding:0;">{{ modals.taskDetails.data.map }}</span>
+                                    </div>
+                                    <div class="grid-map-bg" style="height: 220px; position: relative;">
+                                        <div class="map-pin" style="left: 50%; top: 50%;"></div>
+                                        
+                                    </div>
+                                </div>
+                                <!-- 定位地图: 放在基本信息卡片下方 -->
+                                
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button @click="modals.taskDetails.isOpen = false" class="btn btn-default">关闭</button>
+                    </div>
+                </div>
+            </transition>
+        </div>
+    </transition>
+
+    <!-- ========== 3. 设备告警详情与位置弹窗 ========== -->
+    <transition name="fade">
+        <div v-if="modals.deviceDetails.isOpen" class="modal-overlay active" @click.self="modals.deviceDetails.isOpen = false">
+            <transition name="scale">
+                <div v-if="modals.deviceDetails.isOpen" class="modal modal-wide">
+                    <div class="modal-header">
+                        <h3><i class="fa fa-microchip" style="color:#dc2626;"></i> 设备本体故障详情</h3>
+                        <i class="fa fa-times close" @click="modals.deviceDetails.isOpen = false"></i>
+                    </div>
+                    <div class="modal-body scrollable">
+                        <div class="alert-header">
+                            <span class="type-name">{{ modals.deviceDetails.data.deviceName }}</span>
+                            <div class="header-tags">
+                                <span v-if="modals.deviceDetails.data.online" class="tag tag-success"><i class="fa fa-circle" style="font-size:7px;"></i> 在线</span>
+                                <span v-else class="tag tag-gray"><i class="fa fa-circle-o" style="font-size:7px;"></i> 离线</span>
+                                
+                            </div>
+                        </div>
+
+                        <div class="detail-grid">
+                            <!-- 左侧: 错误详情 + 设备属性 -->
+                            <div class="detail-col">
+                                <div class="info-card">
+                                    <div class="info-card-title">
+                                        <i class="fa fa-exclamation-circle" style="color:#dc2626;"></i> 错误信息
+                                        <span class="extra" style="font-family:ui-monospace,monospace;">{{ modals.deviceDetails.data.errorCode }}</span>
+                                    </div>
+                                    <div style="font-size: 14px; color: #6b7280; margin-bottom: 4px;">错误详细描述</div>
+                                    <div style="font-size: 15px; color: #111827; line-height: 1.6;">{{ modals.deviceDetails.data.desc }}</div>
+                                </div>
+                                <div class="info-card">
+                                    <div class="info-card-title"><i class="fa fa-info-circle" style="color:#E1251B;"></i> 设备基础信息</div>
+                                    <div class="info-row">
+                                        <span class="lbl">关联设备</span>
+                                        <span class="val" style="font-weight:600;">{{ modals.deviceDetails.data.deviceName }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="lbl">在线状态</span>
+                                        <span class="val">
+                                            <span v-if="modals.deviceDetails.data.online" style="color:#10b981; font-weight:600;"><i class="fa fa-wifi"></i> 当前在线, 可尝试重连</span>
+                                            <span v-else style="color:#9ca3af; font-weight:600;"><i class="fa fa-unlink"></i> 设备已离线</span>
+                                        </span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="lbl">报错时间</span>
+                                        <span class="val mono" style="font-family:ui-monospace,monospace;">{{ modals.deviceDetails.data.time }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="lbl">所在地图</span>
+                                        <span class="val">{{ modals.deviceDetails.data.map || '未知' }}</span>
+                                    </div>
+                                </div>
+                                <div class="info-card semantic-card">
+                                    <div class="info-card-title"><i class="fa fa-tags" style="color:#E1251B;"></i> 关联语义信息</div>
+                                    <div v-if="modals.deviceDetails.data.semantics && modals.deviceDetails.data.semantics.length" class="semantic-list">
+                                        <span v-for="semantic in modals.deviceDetails.data.semantics" :key="semantic" class="semantic-tag"><i class="fa fa-map-signs"></i>{{ semantic }}</span>
+                                    </div>
+                                    <div v-else class="semantic-empty">暂无关联语义</div>
+                                </div>
+                            </div>
+
+                            <!-- 右侧: 地图位置 -->
+                            <div class="detail-col">
+                                <div class="info-card" style="flex:1; display:flex; flex-direction:column; padding:0; overflow:hidden;">
+                                    <div class="info-card-title" style="padding: 12px 16px; margin-bottom: 0; border-bottom: 1px solid #f1f5f9;">
+                                        <i class="fa fa-crosshairs" style="color:#E1251B;"></i> 告警发生时设备位置
+                                        <span class="extra" style="font-family:ui-monospace,monospace;" v-if="modals.deviceDetails.data.coord">X: {{ modals.deviceDetails.data.coord.x }}, Y: {{ modals.deviceDetails.data.coord.y }}</span>
+                                    </div>
+                                    <div class="grid-map-bg" style="flex:1; position:relative; min-height:320px;">
+                                        <div v-if="modals.deviceDetails.data.coord" class="map-pin" :style="{ left: modals.deviceDetails.data.coord.x + '%', top: modals.deviceDetails.data.coord.y + '%' }"></div>
+                                        <div v-else style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#9ca3af; font-size:15px;">暂无位置坐标数据</div>
+                                    </div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                </transition>
+            </div>
+        </transition>
+    </div>
+
+    <script>
+    /* ============================================================
+       Vue 3 识别结果管理 - 逻辑层 (createApp + setup + 全部状态/方法)
+       ============================================================ */
+    const { createApp, ref, reactive, computed, watch, onMounted } = Vue;
+
+    /* ---------- Vue 应用 ---------- */
+    createApp({
+
+        setup() {
+            const sidenav = reactive({ collapsed: false });
+
+            function sourceFromHash(){const key=location.hash.slice(1);return ['task','normal','device'].includes(key)?key:'task'}
+            const alertSource = ref(sourceFromHash());
+            const defaultResult = () => alertSource.value === 'task' ? '异常' : '';
+            const filters = reactive({
+                deviceName: new URLSearchParams(location.search).get('deviceName') || '', alertType: '', level: '', result: defaultResult(),
+                status: '', map: '', semantic: '', taskName: '', startDate: '', endDate: ''
+            });
+
+            const modals = reactive({
+                taskDetails:   { isOpen: false, data: {} },
+                falseAlarm:    { isOpen: false, data: {}, reason: '', reasonError: '' },
+                confirmReal:   { isOpen: false, data: {} },
+                deviceDetails: { isOpen: false, data: {} },workOrder:{isOpen:false,title:'',description:'',priority:'普通',record:null}
+            });
+
+            const syncSourceFromLocation=()=>{alertSource.value=sourceFromHash()};
+            window.addEventListener('hashchange',syncSourceFromLocation);
+            window.addEventListener('popstate',syncSourceFromLocation);
+            const viewMode    = ref('list');
+
+            const algorithmMeta = {
+    "smoking": {
+        "name": "抽烟识别",
+        "type": "safety"
+    },
+    "roadWaste": {
+        "name": "路面垃圾",
+        "type": "safety"
+    },
+    "fire": {
+        "name": "烟火识别",
+        "type": "safety"
+    },
+    "overflow": {
+        "name": "垃圾溢出识别",
+        "type": "safety"
+    },
+    "crowd": {
+        "name": "人群聚集",
+        "type": "safety"
+    },
+    "parking": {
+        "name": "车辆违停",
+        "type": "safety"
+    },
+    "temperature": {
+        "name": "温度上报",
+        "type": "reading"
+    }
+};
+
+            const taskAlerts = ref([
+    {
+        "id": "ROB-20261221-0001",
+        "algorithm": "temperature",
+        "source": "task",
+        "device": "智元 D1 MAX 巡检狗 01",
+        "time": "2026-12-21 10:18:42",
+        "level": "紧急",
+        "img": "camera-card-assets/power-room-infrared.jpg",
+        "infraredImg": "camera-card-assets/power-room-infrared.jpg",
+        "visibleImg": "camera-card-assets/power-room.jpg",
+        "maxTemp": "78.6℃",
+        "tempThreshold": "0℃ ~ 65.0℃",
+        "taskName": "高压配电室红外测温巡检",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "1号配电室",
+            "高压开关柜区"
+        ],
+        "errorCode": "AL-MJQ-TEMP",
+        "rawErrorCode": ""
+    },
+    {
+        "id": "ROB-20261221-0002",
+        "algorithm": "temperature",
+        "source": "task",
+        "device": "智元 D1 MAX 巡检狗 01",
+        "time": "2026-12-21 10:25:16",
+        "level": "正常",
+        "img": "camera-card-assets/power-room.jpg",
+        "infraredImg": "camera-card-assets/power-room-infrared.jpg",
+        "visibleImg": "camera-card-assets/power-room.jpg",
+        "maxTemp": "36.4℃",
+        "tempThreshold": "0℃ ~ 65.0℃",
+        "taskName": "高压配电室红外测温巡检",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "1号配电室",
+            "高压开关柜区"
+        ],
+        "errorCode": "",
+        "rawErrorCode": ""
+    },
+    {
+        "id": "ROB-20261216-0001",
+        "algorithm": "smoking",
+        "source": "task",
+        "device": "智元 D1 MAX 巡检狗 01",
+        "time": "2026-12-16 09:14:27",
+        "level": "警告",
+        "img": "",
+        "taskName": "仓库月台安全巡检",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "月台禁烟区",
+            "物流作业区"
+        ],
+        "errorCode": "AL-MJQ-SMOKING",
+        "rawErrorCode": ""
+    },
+    {
+        "id": "ROB-20261216-0002",
+        "algorithm": "smoking",
+        "source": "task",
+        "device": "智元 D1 MAX 巡检狗 01",
+        "time": "2026-12-16 09:42:09",
+        "level": "正常",
+        "img": "",
+        "taskName": "仓库月台安全巡检",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "月台禁烟区",
+            "物流作业区"
+        ],
+        "errorCode": "",
+        "rawErrorCode": ""
+    },
+    {
+        "id": "ROB-20261216-0003",
+        "algorithm": "roadWaste",
+        "source": "task",
+        "device": "万为巡逻车 01",
+        "time": "2026-12-16 10:37:54",
+        "level": "警告",
+        "img": "",
+        "taskName": "消防通道巡逻",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "消防通道",
+            "物流作业区"
+        ],
+        "errorCode": "AL-MJQ-ROADWASTE",
+        "rawErrorCode": ""
+    },
+    {
+        "id": "ROB-20261216-0004",
+        "algorithm": "roadWaste",
+        "source": "task",
+        "device": "万为巡逻车 01",
+        "time": "2026-12-16 11:05:13",
+        "level": "正常",
+        "img": "",
+        "taskName": "消防通道巡逻",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "消防通道",
+            "物流作业区"
+        ],
+        "errorCode": "",
+        "rawErrorCode": ""
+    },
+    {
+        "id": "ROB-20261215-0003",
+        "algorithm": "fire",
+        "source": "task",
+        "device": "智元 D1 MAX 巡检狗 01",
+        "time": "2026-12-15 15:48:36",
+        "level": "紧急",
+        "img": "",
+        "taskName": "1号仓库消防设施巡检",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "1号仓库",
+            "物流作业区"
+        ],
+        "errorCode": "AL-MJQ-FIRE",
+        "rawErrorCode": ""
+    },
+    {
+        "id": "ROB-20261215-0004",
+        "algorithm": "fire",
+        "source": "task",
+        "device": "智元 D1 MAX 巡检狗 01",
+        "time": "2026-12-15 16:12:04",
+        "level": "正常",
+        "img": "",
+        "taskName": "1号仓库消防设施巡检",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "1号仓库",
+            "物流作业区"
+        ],
+        "errorCode": "",
+        "rawErrorCode": ""
+    },
+    {
+        "id": "ROB-20261215-0001",
+        "algorithm": "overflow",
+        "source": "task",
+        "device": "万为巡逻车 01",
+        "time": "2026-12-15 14:23:51",
+        "level": "警告",
+        "img": "",
+        "taskName": "仓库月台安全巡检",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "垃圾收集区",
+            "物流作业区"
+        ],
+        "errorCode": "AL-MJQ-OVERFLOW",
+        "rawErrorCode": ""
+    },
+    {
+        "id": "ROB-20261215-0002",
+        "algorithm": "overflow",
+        "source": "task",
+        "device": "万为巡逻车 01",
+        "time": "2026-12-15 14:56:19",
+        "level": "正常",
+        "img": "",
+        "taskName": "仓库月台安全巡检",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "垃圾收集区",
+            "物流作业区"
+        ],
+        "errorCode": "",
+        "rawErrorCode": ""
+    }
+]);
+            const normalRecords = ref([
+    {
+        "id": "CAM-20261216-0003",
+        "algorithm": "fire",
+        "source": "normal",
+        "device": "1号月台固定摄像头 05",
+        "time": "2026-12-16 15:24:19",
+        "level": "紧急",
+        "img": "",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "装卸月台",
+            "物流园区"
+        ]
+    },
+    {
+        "id": "CAM-20261216-0002",
+        "algorithm": "smoking",
+        "source": "normal",
+        "device": "北门固定摄像头 01",
+        "time": "2026-12-16 13:47:05",
+        "level": "警告",
+        "img": "",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "北门禁烟区",
+            "物流园区"
+        ]
+    },
+    {
+        "id": "CAM-20261216-0001",
+        "algorithm": "crowd",
+        "source": "normal",
+        "device": "北门固定摄像头 01",
+        "time": "2026-12-16 11:09:44",
+        "level": "警告",
+        "img": "",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "北门缓冲区",
+            "物流园区"
+        ]
+    },
+    {
+        "id": "CAM-20261215-0002",
+        "algorithm": "roadWaste",
+        "source": "normal",
+        "device": "消防通道固定摄像头 03",
+        "time": "2026-12-15 18:33:51",
+        "level": "警告",
+        "img": "",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "消防通道",
+            "物流园区"
+        ]
+    },
+    {
+        "id": "CAM-20261215-0001",
+        "algorithm": "parking",
+        "source": "normal",
+        "device": "货车停车区固定摄像头 02",
+        "time": "2026-12-15 15:16:28",
+        "level": "警告",
+        "img": "",
+        "map": "马驹桥园区·园区总图",
+        "semantics": [
+            "停车区入口",
+            "物流园区"
+        ]
+    }
+]);
+            const alarmMetadata = {
+                'DEV-DOG-2026-014': {serial:'JD-DOG-001',map:'马驹桥园区·园区总图',semantics:['1号仓库','装卸月台']},
+                'DEV-CAR-2026-006': {serial:'JD-WHL-002',map:'马驹桥园区·仓库月台地图',semantics:['消防通道','东侧环路'],coord:{x:65,y:42}},
+                'DEV-RB-2026-001': {serial:'JD-J9-001',map:'马驹桥园区·园区总图',semantics:['北门','应急待命区']}
+            };
+            const deviceAlerts = ref(JDPlatformDevices.read().flatMap(device=>{
+                const meta=alarmMetadata[device.code]||{};
+                return JDDeviceAlerts.records(device).map((record,i)=>({
+                    ...meta,...record,id:record.id||device.code+'-'+i,deviceName:device.name,
+                    serial:record.serial||meta.serial||device.code,online:device.conn==='在线',
+                    level:record.level||'警告',desc:record.message,
+                    errorCode:record.errorCode||'—',rawErrorCode:record.rawErrorCode||'—',
+                    semantics:record.semantics||meta.semantics||[]
+                }));
+            }).sort((a,b)=>b.time.localeCompare(a.time)));
+
+            const feedbackKey='jd-recognition-feedback-v2';
+            function feedbackId(a){return (a.source||'task')+'|'+a.id}
+            function savedFeedback(){try{return JSON.parse(localStorage.getItem(feedbackKey)||'{}')}catch{return {}}}
+            function publishPending(){}
+            function storeFeedback(a){const saved=savedFeedback();saved[feedbackId(a)]={confirmedAt:a.confirmedAt||null,closedReason:a.closedReason||null,feedbackReason:a.feedbackReason||'',feedbackDisposition:a.feedbackDisposition||'',workOrderDraftId:a.workOrderDraftId||null};localStorage.setItem(feedbackKey,JSON.stringify(saved));publishPending()}
+            function restoreFeedback(){const saved=savedFeedback();[...taskAlerts.value,...normalRecords.value].forEach(a=>{if(saved[feedbackId(a)])Object.assign(a,saved[feedbackId(a)])});publishPending()}
+            window.JDRecognitionRefreshPending=publishPending;restoreFeedback();window.addEventListener('storage',e=>{if(e.key===feedbackKey)restoreFeedback()});
+            function feedbackMatches(a){return !filters.status||(filters.status==='待处理'?getAlertStatus(a)==='待处理':filters.status==='正报'?!!a.confirmedAt:a.closedReason==='false_alarm')}
+            function openWorkOrder(){const a=modals.confirmReal.data;modals.workOrder.record={...a};modals.workOrder.title='人工处置：'+(getAlgorithmMeta(a.algorithm)?.name||a.type||'告警');modals.workOrder.description=[a.device,a.map,(a.semantics||[]).join(' / '),a.time].filter(Boolean).join(' · ');modals.workOrder.priority=a.level==='紧急'?'紧急':'普通';modals.confirmReal.isOpen=false;modals.workOrder.isOpen=true}
+            function saveWorkOrder(){if(!modals.workOrder.title.trim())return;let drafts=[];try{drafts=JSON.parse(localStorage.getItem('jd-property-workorder-drafts-v1')||'[]')}catch{}const id='WO-DRAFT-'+Date.now();drafts.push({id,title:modals.workOrder.title.trim(),description:modals.workOrder.description,priority:modals.workOrder.priority,recognitionKey:feedbackId(modals.workOrder.record),status:'草稿'});localStorage.setItem('jd-property-workorder-drafts-v1',JSON.stringify(drafts));modals.confirmReal.data=modals.workOrder.record;submitConfirmReal('dispatch',id);modals.workOrder.isOpen=false}
+
+            // 正常巡检识别归属机器人；摄像头只展示告警。
+            [...taskAlerts.value,...normalRecords.value].forEach(item=>{item.type=algorithmMeta[item.algorithm].name;});
+            const counts = computed(() => ({
+                task:   taskAlerts.value.length,
+                normal: normalRecords.value.length,
+                device: deviceAlerts.value.length
+            }));
+            const activePool = computed(() => alertSource.value === 'task' ? taskAlerts.value : alertSource.value === 'normal' ? normalRecords.value : deviceAlerts.value);
+            const mapOptions = computed(() => [...new Set(activePool.value.map(item => item.map).filter(Boolean))]);
+            const semanticOptions = computed(() => {
+
+                return [...new Set(activePool.value.filter(item => !filters.map || item.map === filters.map).flatMap(item => item.semantics || []))];
+            });
+            function matchesCommon(item) {
+                const deviceName = item.device || item.deviceName || '';
+                const itemDate = (item.time || '').slice(0, 10);
+                return (!filters.deviceName || deviceName === filters.deviceName)
+                    && (!filters.alertType || item.algorithm === filters.alertType)
+                    && (!filters.map || item.map === filters.map)
+                    && (!filters.semantic || (item.semantics || []).includes(filters.semantic))
+                    && (!filters.startDate || itemDate >= filters.startDate)
+                    && (!filters.endDate || itemDate <= filters.endDate);
+            }
+            const pagedTaskAlerts = computed(() => taskAlerts.value.filter(item => matchesCommon(item)
+                 && (!filters.result || resultLabel(item) === filters.result)
+                && (!filters.taskName || item.taskName === filters.taskName)
+                ));
+            const pagedNormalRecords = computed(() => normalRecords.value.filter(item => matchesCommon(item)
+                
+                && (!filters.result || resultLabel(item) === filters.result)));
+            const pagedDeviceAlerts = computed(() => deviceAlerts.value.filter(matchesCommon));
+
+            function applyFilters() { /* 筛选条件由计算属性实时生效 */ }
+            function resetFilters() {
+                Object.keys(filters).forEach(k => { filters[k] = ''; });
+                filters.result = defaultResult();
+            }
+            watch(() => filters.map, () => { if(!semanticOptions.value.includes(filters.semantic)) filters.semantic = ''; });
+            watch(alertSource, resetFilters);
+            function openTaskAlertDetails(alert) {
+                modals.taskDetails.data = { ...alert };
+                modals.taskDetails.isOpen = true;
+            }
+            function openDeviceAlertDetails(alert) {
+                modals.deviceDetails.data = alert;
+                modals.deviceDetails.isOpen = true;
+            }
+            function openConfirmRealModal(alert) {
+                modals.confirmReal.data = { ...alert };
+                modals.confirmReal.isOpen = true;
+            }
+            function openFalseAlarmModal(alert) {
+                modals.falseAlarm.data = { ...alert };
+                modals.falseAlarm.reason = '';
+                modals.falseAlarm.reasonError = '';
+                modals.falseAlarm.isOpen = true;
+            }
+            function submitConfirmReal(disposition='record',draftId=null) {
+                if (modals.confirmReal.data) {
+                    const record=[...taskAlerts.value,...normalRecords.value].find(x=>x.id===modals.confirmReal.data.id);
+                    if(record){record.confirmedAt=new Date().toISOString();record.feedbackDisposition=disposition;record.workOrderDraftId=draftId;storeFeedback(record);Object.assign(modals.confirmReal.data,record);if(modals.taskDetails.data.id===record.id)Object.assign(modals.taskDetails.data,record);}
+                }
+                modals.confirmReal.isOpen = false;
+            }
+            function submitFalseAlarm() {
+                const reason = modals.falseAlarm.reason.trim();
+                if (!reason) {
+                    modals.falseAlarm.reasonError = '请填写误报原因';
+                    document.getElementById('false-alarm-reason')?.focus();
+                    return;
+                }
+                modals.falseAlarm.reason = reason;
+                if (modals.falseAlarm.data) {
+                    const record=[...taskAlerts.value,...normalRecords.value].find(x=>x.id===modals.falseAlarm.data.id);
+                    if(record){record.closedReason='false_alarm';record.feedbackReason=modals.falseAlarm.reason;record.feedbackDisposition='false_alarm';storeFeedback(record);Object.assign(modals.falseAlarm.data,record);if(modals.taskDetails.data.id===record.id)Object.assign(modals.taskDetails.data,record);}
+                }
+                modals.falseAlarm.isOpen = false;
+            }
+
+            function getAlgorithmMeta(algo) { return algorithmMeta[algo] || null; }
+            function getSubTypeLabel(subType) { return subType || ''; }
+            function formatReading(item) {
+                if (!item || !item.reading) return '';
+                return '<span style="color:#E1251B; font-weight:600;">' + item.reading + '</span>';
+            }
+            function cameraAlertLevel(level){return ['紧急','警告','提示'].includes(level)?level:'—'}
+            function getLevelTag(level) {
+                const colors = { '紧急': '#dc2626', '警告': '#ea580c', '提示': '#a16207', '正常': '#16a34a' };
+                const color = colors[level] || '#6b7280';
+                return '<span class="tag" style="background:' + color + '15; color:' + color + '; border:1px solid ' + color + '40;">' + (level || '—') + '</span>';
+            }
+            function getAlertStatus(alert) {
+                if (!alert) return '待处理';
+                if (alert.confirmedAt) return alert.feedbackDisposition==='dispatch'?'已确认 · 工单草稿':'已确认';
+                if (alert.closedReason === 'false_alarm') return '已关闭 · 误报';
+                return '待处理';
+            }
+            function getStatusTag(status) {
+                const colors = { '已确认 · 工单草稿':'#246e49','已关闭 · 误报':'#606b7b','已确认': '#246e49', '已关闭': '#606b7b', '待处理': '#805a1b' };
+                const color = colors[status] || '#6b7280';
+                return '<span class="tag" style="background:' + color + '15; color:' + color + ';">' + status + '</span>';
+            }
+            function getAlgorithmBadge(data) {
+                if (!data) return '';
+                const m = getAlgorithmMeta(data.algorithm);
+                const name = (m && m.name) || data.algorithm || '—';
+                const type = (m && m.type) || 'gray';
+                return '<span class="algorithm-label">' + name + '</span>';
+            }
+            function resultLabel(r) { return isAbnormal(r) ? '异常' : '正常'; }
+            function isAbnormal(record) {
+                if (!record) return false;
+                const result = record.recognitionResult || record.resultLabel;
+                if (result === '异常' || result === 'abnormal') return true;
+                if (result === '正常' || result === 'normal') return false;
+                if (record.source === 'normal' || record.type === 'alert') return true;
+                // Historical samples carry their recognition outcome in this field.
+                return Boolean(record.level && record.level !== '正常');
+            }
+
+            // 复用 设备统一管理 的分页组件样式 (px-6 py-3.5)
+            function paginateHtml(label, total) {
+                return '<div class="pagination-content">' +
+                       '<span class="pagination-total">共 <b>' + total + '</b> 条结果</span>' +
+                       '<div class="flex items-center gap-1">' +
+                       '<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-light-2 text-dark-2 disabled:opacity-40 hover:border-primary hover:text-primary transition-colors" disabled aria-label="上一页"><i class="fa fa-angle-left text-xs"></i></button>' +
+                       '<button class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-white text-sm font-medium shadow-sm">1</button>' +
+                       '<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-light-2 text-dark-2 opacity-40" disabled aria-label="下一页"><i class="fa fa-angle-right text-xs"></i></button>' +
+                       '</div>' +
+                       '</div>';
+            }
+            function renderTaskPagination()   { return paginateHtml('机器人识别结果',     pagedTaskAlerts.value.length); }
+            function renderNormalPagination() { return paginateHtml('固定摄像头识别告警', pagedNormalRecords.value.length); }
+            function renderDevicePagination() { return paginateHtml('设备本体告警', pagedDeviceAlerts.value.length); }
+            function changeTaskPage()   {}
+            function changeNormalPage() {}
+            function changeDevicePage() {}
+            function changePageSize()   {}
+
+            function comboOptions(source, type) {
+                let pool = [];
+                if (source === 'task')   pool = taskAlerts.value;
+                if (source === 'normal') pool = normalRecords.value;
+                if (source === 'device') pool = deviceAlerts.value;
+                if (type === 'device') {
+                    return [...new Set(pool.map(a => a.device || a.deviceName).filter(Boolean))]
+                        .map(v => ({ label: v, value: v }));
+                }
+                if (type === 'task') {
+                    return [...new Set(pool.map(a => a.taskName).filter(Boolean))]
+                        .map(v => ({ label: v, value: v }));
+                }
+                if (type === 'algo') {
+                    return [...new Set(pool.map(a => a.algorithm).filter(Boolean))]
+                        .map(v => ({ label: algorithmMeta[v]?.name || v, value: v }));
+                }
+                return [];
+            }
+
+
+            function applySidenavState(collapsed) {
+                const nav = document.querySelector('.jd-sidenav');
+                if (nav) nav.classList.toggle('collapsed', collapsed);
+                document.body.classList.toggle('sidenav-collapsed', collapsed);
+            }
+            function toggleSidenav() {
+                sidenav.collapsed = !sidenav.collapsed;
+                applySidenavState(sidenav.collapsed);
+                try { localStorage.setItem('jd-sidenav-collapsed', sidenav.collapsed ? '1' : '0'); } catch (e) {}
+            }
+            // 暴露到全局 (品牌行 inline onclick 需要)
+            window.toggleSidenav = toggleSidenav;
+
+            onMounted(() => {
+                try {
+                    if (localStorage.getItem('jd-sidenav-collapsed') === '1') {
+                        sidenav.collapsed = true;
+                        applySidenavState(true);
+                    }
+                } catch (e) {}
+            });
+
+            return {
+                sidenav, filters, modals, alertSource, viewMode, counts,
+                pagedTaskAlerts, pagedNormalRecords, pagedDeviceAlerts, mapOptions, semanticOptions,
+                taskAlerts, normalRecords, deviceAlerts, algorithmMeta,
+                applyFilters, resetFilters,
+                openTaskAlertDetails, openDeviceAlertDetails,
+                openConfirmRealModal, openFalseAlarmModal,
+                submitConfirmReal, submitFalseAlarm, openWorkOrder, saveWorkOrder,
+                getAlgorithmMeta, getSubTypeLabel, formatReading,
+                getLevelTag, cameraAlertLevel, getAlertStatus, getStatusTag,
+                getAlgorithmBadge, resultLabel, isAbnormal,
+                renderTaskPagination, renderNormalPagination, renderDevicePagination,
+                changeTaskPage, changeNormalPage, changeDevicePage, changePageSize,
+                comboOptions,
+                toggleSidenav
+            };
+        }
+    }).mount('#app');
+
+    // ================= 各 group accordion + 自动展开/高亮 =================
+    (function(){
+        var decodedPath = (function(p){try{return decodeURIComponent(p);}catch(e){return p;}})(location.pathname);
+
+        // 路径 → 对应 group 自动展开
+        var groupByFile = {
+            'device':   /设备统一管理\.html$/,
+            'ai':       /AI中心\.html$/,
+            'dispatch': /调度引擎\.html$/,
+            'map':      /统一地图服务\.html$/
+        };
+
+        document.querySelectorAll('.jd-sidenav-group').forEach(function(group){
+            var name = group.getAttribute('data-group');
+            if (!name) return;
+            var parent = group.querySelector('.jd-sidenav-parent');
+            var sub = group.querySelector('.jd-sidenav-sub');
+            if (!parent || !sub) return;
+
+            var rx = groupByFile[name];
+            if (rx && rx.test(decodedPath)) {
+                parent.classList.add('expanded');
+                sub.classList.add('open');
+
+                var hash = (location.hash || '').replace('#','');
+                var viewParam = new URLSearchParams(location.search).get('view');
+                var target = hash || viewParam;
+                if (target) {
+                    var active = sub.querySelector('[data-tab="' + target + '"], [data-view="' + target + '"]');
+                    if (active) active.classList.add('active');
+                }
+            }
+
+            parent.addEventListener('click', function(e){
+                if (e.target.closest('.jd-sidenav-sub-item')) return;
+                e.preventDefault();
+                parent.classList.toggle('expanded');
+                sub.classList.toggle('open');
+            });
+            sub.querySelectorAll('.jd-sidenav-sub-item').forEach(function(a){
+                a.addEventListener('click', function(){
+                    sub.querySelectorAll('.jd-sidenav-sub-item').forEach(function(x){ x.classList.remove('active'); });
+                    this.classList.add('active');
+                    parent.classList.add('expanded');
+                    sub.classList.add('open');
+                });
+            });
+        });
+    })();
+    </script>
+<script src="jd-recognition-photo-zoom.js?v=20261124-photo"></script>
+</body>
+</html>

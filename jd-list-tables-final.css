@@ -1,0 +1,97 @@
+/* 设备、能力中心与识别结果列表统一规范 */
+body.jd-core-pages.temp-result-page,
+body.jd-core-pages.temp-result-page *:not(.fa){
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif!important;
+}
+body.jd-core-pages.temp-result-page .row-id,
+body.jd-core-pages.temp-result-page .font-mono{font-variant-numeric:tabular-nums!important;letter-spacing:0!important}
+
+body.jd-core-pages .cap-page{width:auto!important;max-width:none!important;margin:0!important;padding:24px 28px!important;box-sizing:border-box!important}
+body.jd-core-pages .cap-table-shell,body.jd-core-pages .data-panel,body.jd-core-pages .device-view-shell{
+  border:1px solid #E5E6EB!important;border-radius:12px!important;background:#fff!important;box-shadow:0 1px 3px rgba(29,33,41,.04)!important;
+}
+body.jd-core-pages .cap-table-head,body.jd-core-pages .device-list-header{
+  height:52px!important;min-height:52px!important;padding:0 20px!important;border-bottom:1px solid #E5E6EB!important;color:#4E5969!important;font-size:16px!important;
+}
+body.jd-core-pages .cap-table-head>div{font-size:16px!important}body.jd-core-pages .cap-table-head span,body.jd-core-pages .cap-table-head small{color:#697586!important;font-size:14px!important;line-height:18px!important}
+body.jd-core-pages #listContainer table,body.jd-core-pages .cap-table,body.jd-core-pages .data-table{
+  width:100%!important;border-collapse:collapse!important;color:#1D2129!important;font-size:16px!important;
+}
+body.jd-core-pages #listContainer table thead th,body.jd-core-pages .cap-table thead th,body.jd-core-pages .data-table thead th{
+  height:46px!important;padding:0 16px!important;background:#F7F8FA!important;color:#697586!important;font-size:15px!important;line-height:46px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap!important;border-bottom:1px solid #E5E6EB!important;
+}
+body.jd-core-pages #listContainer table tbody td,body.jd-core-pages .cap-table tbody td,body.jd-core-pages .data-table tbody td{
+  padding:14px 16px!important;border-bottom:1px solid #F0F1F3!important;color:#4E5969!important;font-size:16px!important;line-height:20px!important;vertical-align:middle!important;
+}
+body.jd-core-pages #listContainer table tbody tr:hover,body.jd-core-pages .cap-table tbody tr:hover,body.jd-core-pages .data-table tbody tr:hover{background:#FAFBFC!important}
+body.jd-core-pages .cap-model b,body.jd-core-pages .data-table td b,body.jd-core-pages #listContainer td .font-bold{
+  color:#1D2129!important;font-size:16px!important;line-height:20px!important;font-weight:600!important;
+}
+body.jd-core-pages .cap-model span,body.jd-core-pages .cap-version span,body.jd-core-pages #listContainer .cell-sub,
+body.jd-core-pages .data-table .row-id,body.jd-core-pages .data-table .text-xs{
+  color:#86909C!important;font-size:14px!important;line-height:18px!important;
+}
+body.jd-core-pages .cap-version b{font-size:15px!important;line-height:19px!important}
+body.jd-core-pages .cap-tag,body.jd-core-pages .cap-status{font-size:14px!important;line-height:17px!important;padding:4px 7px!important}
+body.jd-core-pages .cap-table th:last-child,body.jd-core-pages .data-table th:last-child,body.jd-core-pages #listContainer th:last-child{text-align:center!important}
+body.jd-core-pages .cap-table td:last-child,body.jd-core-pages .data-table td:last-child,body.jd-core-pages #listContainer td:last-child{text-align:center!important}
+body.jd-core-pages .cap-table-foot{height:58px!important;min-height:58px!important;padding:0 20px!important;margin-top:12px!important;border:1px solid #E5E6EB!important;border-radius:12px!important;background:#fff!important;color:#4E5969!important;font-size:15px!important;flex-shrink:0!important}
+body.jd-core-pages .cap-table-foot button{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;border:1px solid #E5E6EB!important;border-radius:8px!important;background:#fff!important;color:#4E5969!important;font-size:15px!important}
+body.jd-core-pages .cap-table-foot button.active{border-color:#E1251B!important;background:#E1251B!important;color:#fff!important}
+
+/* 能力中心操作栏同样使用纯图标 */
+body.jd-core-pages .cap-detail-btn{
+  position:relative!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;
+  display:inline-grid!important;place-items:center!important;border:1px solid #E5E6EB!important;border-radius:8px!important;background:#fff!important;color:#4E5969!important;font-size:16px!important;overflow:visible!important;
+}
+body.jd-core-pages .cap-detail-btn:hover{border-color:#E1251B!important;background:#FFF5F5!important;color:#E1251B!important}
+body.jd-core-pages .cap-detail-btn:after{
+  content:attr(data-tooltip);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%) translateY(3px);padding:5px 8px;border-radius:5px;background:#1D2129;color:#fff;font-size:14px!important;line-height:1!important;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:.15s;z-index:80;
+}
+body.jd-core-pages .cap-detail-btn:hover:after,body.jd-core-pages .cap-detail-btn:focus-visible:after{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+
+/* 识别结果切换器固定在筛选栏最右侧 */
+body.jd-core-pages .toolbar>.view-toggle{margin-left:auto!important;flex-shrink:0!important}
+body.jd-core-pages .toolbar>.view-toggle button{height:40px!important;padding:0 12px!important;font-size:15px!important}
+
+/* 两类识别告警的算法列：统一中性标签，不依赖算法名对应的颜色类。 */
+body.jd-core-pages .data-table .algorithm-label{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid #E5E6EB;border-radius:6px;background:#F2F3F5;color:#4E5969;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap}
+
+/* 设备列按可用宽度分配；取消最小表宽造成的横向滚动。 */
+body.jd-core-pages #deviceLedgerPage #listContainer{min-width:0!important;overflow-x:visible!important;overflow-y:auto!important}
+body.jd-core-pages #deviceLedgerPage #listContainer table{min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+body.jd-core-pages #deviceLedgerPage #listContainer th,body.jd-core-pages #deviceLedgerPage #listContainer td{padding-left:10px!important;padding-right:10px!important;min-width:0!important;overflow-wrap:anywhere}
+body.jd-core-pages #deviceLedgerPage #listContainer .device{min-width:0;gap:8px}
+body.jd-core-pages #deviceLedgerPage #listContainer .device>div:last-child{min-width:0}
+body.jd-core-pages #deviceLedgerPage #listContainer .dev-icon{flex-shrink:0}
+body.jd-core-pages #deviceLedgerPage #listContainer .battery-bar{width:42px;flex-shrink:0}
+body.jd-core-pages #deviceLedgerPage #listContainer td:nth-child(7) .tag{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+body.jd-core-pages #deviceLedgerPage #listContainer th:first-child{width:3%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer th:nth-child(2){width:17%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer th:nth-child(3){width:11%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer th:nth-child(4){width:8%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer th:nth-child(5){width:14%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer th:nth-child(6){width:9%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer th:nth-child(7){width:8%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer th:nth-child(8){width:13%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer th:nth-child(9){width:11%!important}
+body.jd-core-pages[data-tab="robot"] #deviceLedgerPage #listContainer th:nth-child(10){width:6%!important}
+body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer th:nth-child(2){width:35%!important}
+body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer th:nth-child(3){width:14%!important}
+body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer th:nth-child(4){width:22%!important}
+body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer th:nth-child(5){width:20%!important}
+body.jd-core-pages[data-tab="camera"] #deviceLedgerPage #listContainer th:nth-child(6){width:6%!important}
+
+/* 所有核心列表统一分页组件。共同类覆盖各页面的历史样式。 */
+body.jd-core-pages main .jd-list-pagination{display:flex;align-items:center!important;justify-content:space-between!important;gap:16px!important;box-sizing:border-box!important;width:100%!important;height:60px!important;min-height:60px!important;flex:0 0 60px!important;margin:12px 0 0!important;padding:0 20px!important;border:1px solid #E5E6EB!important;border-radius:12px!important;background:#fff!important;box-shadow:0 1px 3px rgba(29,33,41,.04)!important;color:#4E5969!important;font-size:15px!important;line-height:20px!important}
+body.jd-core-pages main .jd-list-pagination .pagination-content{display:contents!important}
+body.jd-core-pages main .jd-list-pagination .pagination-controls,body.jd-core-pages main .jd-list-pagination .pages,body.jd-core-pages main .jd-list-pagination .pagination-content>div:last-child{margin-left:auto!important}
+body.jd-core-pages main .jd-list-pagination [hidden]{display:none!important}
+body.jd-core-pages main .jd-list-pagination>div,body.jd-core-pages main .jd-list-pagination .pagination-content>div{display:flex!important;align-items:center!important;gap:6px!important}
+body.jd-core-pages main .jd-list-pagination span,body.jd-core-pages main .jd-list-pagination .text-xs{font-size:15px!important;line-height:20px!important;color:#4E5969!important}
+body.jd-core-pages main .jd-list-pagination b,body.jd-core-pages main .jd-list-pagination .text-primary{color:#E1251B!important;font-weight:600!important}
+body.jd-core-pages main .jd-list-pagination button{display:inline-grid!important;place-items:center!important;box-sizing:border-box!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;margin:0!important;padding:0!important;border:1px solid #E5E6EB!important;border-radius:8px!important;background:#fff!important;color:#4E5969!important;font-size:15px!important;line-height:1!important;box-shadow:none!important;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+body.jd-core-pages main .jd-list-pagination button:is(.current,.on,.active,.bg-primary){border-color:#E1251B!important;background:#E1251B!important;color:#fff!important}
+body.jd-core-pages main .jd-list-pagination button:hover:not(:disabled):not(.current):not(.on):not(.active):not(.bg-primary){border-color:#E1251B!important;color:#E1251B!important;background:#FFF5F5!important}
+body.jd-core-pages main .jd-list-pagination button:disabled{border-color:#E5E6EB!important;background:#F7F8FA!important;color:#C9CDD4!important;opacity:1!important;cursor:not-allowed}
+body.jd-core-pages main .jd-list-pagination button:focus-visible{outline:2px solid #E1251B;outline-offset:2px}

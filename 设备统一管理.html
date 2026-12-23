@@ -1,0 +1,2065 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="stylesheet" href="jd-operation-text.css?v=20261117-quiet-actions">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>设备统一接入 · 机器人设备管理</title>
+  <script src="assets/tailwind-3.4.17.js"></script>
+  <link rel="stylesheet" href="assets/font-awesome/css/font-awesome.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E1251B',
+            secondary: '#36CFC9',
+            success: '#52C41A',
+            warning: '#FAAD14',
+            danger: '#FF4D4F',
+            info: '#40A9FF',
+            dark: '#1D2129',
+            'dark-2': '#4E5969',
+            'light-1': '#F2F3F5',
+            'light-2': '#E5E6EB',
+            'light-3': '#C9CDD4'
+          },
+          fontFamily: { inter: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .scrollbar-thin { scrollbar-width: thin; }
+      .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+      .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #E5E6EB; border-radius: 3px; }
+      .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: #C9CDD4; }
+
+      .table-row-hover { transition: background-color 0.15s; }
+      .table-row-hover:hover { background-color: rgba(225, 37, 27, 0.025); }
+
+      .form-label { @apply block text-xs font-semibold text-dark-2 mb-1.5; }
+      .form-input { @apply w-full px-3 py-1.5 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm h-9 bg-white; }
+      .form-select { @apply w-full pl-3 pr-8 py-1.5 border border-light-2 rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm h-9 bg-white; }
+
+      .pill { @apply inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border gap-1 whitespace-nowrap; }
+      .pill-success   { @apply bg-success/10  border-success/30  text-success; }
+      .pill-warning   { @apply bg-warning/10  border-warning/30  text-warning; }
+      .pill-primary   { @apply bg-primary/10  border-primary/30  text-primary; }
+      .pill-danger    { @apply bg-danger/10   border-danger/30   text-danger; }
+      .pill-secondary { @apply bg-secondary/10 border-secondary/30 text-secondary; }
+      .pill-neutral   { @apply bg-light-1     border-light-2     text-dark-2; }
+    }
+  </style>
+
+  <!-- ============== 统一侧边导航栏 ============== -->
+  <style>
+    body.jd-sidenav-active { padding-left: 256px; }
+
+    .jd-sidenav {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: 256px;
+      background: #0F172A;
+      color: #CBD5E1;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Inter", sans-serif;
+      z-index: 50;
+      display: flex; flex-direction: column;
+    }
+    .jd-sidenav::-webkit-scrollbar { width: 4px; }
+    .jd-sidenav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    .jd-sidenav::-webkit-scrollbar-track { background: transparent; }
+
+    .jd-sidenav-brand {
+      height: 64px;
+      display: flex; align-items: center; gap: 14px;
+      padding: 0 24px;
+      border-bottom: 1px solid #1E293B;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .jd-sidenav-collapse-handle {
+      margin-left: auto;
+      color: #94A3B8;
+      font-size: 15px;
+      opacity: 0.6;
+      transition: opacity 0.15s, color 0.15s;
+    }
+    .jd-sidenav-brand:hover .jd-sidenav-collapse-handle { opacity: 1; color: #FFFFFF; }
+    .jd-sidenav.collapsed .jd-sidenav-collapse-handle { display: none; }
+    .jd-sidenav-brand-mark {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: #E1251B;
+      display: grid; place-items: center; flex-shrink: 0;
+      color: #FFFFFF;
+      font-size: 20px; font-weight: 800; letter-spacing: 0.5px;
+    }
+    .jd-sidenav-brand-text {
+      font-size: 20px; font-weight: 700;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .jd-sidenav-menu {
+      flex: 1; overflow-y: auto; padding: 8px 14px 16px;
+    }
+    .jd-sidenav-menu::-webkit-scrollbar { width: 4px; }
+    .jd-sidenav-menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    .jd-sidenav-menu::-webkit-scrollbar-track { background: transparent; }
+
+    .jd-sidenav-title {
+      padding: 20px 14px 8px;
+      font-size: 14px;
+      color: #64748B;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+    .jd-sidenav-title:first-child { padding-top: 8px; }
+
+    .jd-sidenav-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 11px 14px;
+      margin: 4px 0;
+      font-size: 18px;
+      color: #CBD5E1;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .jd-sidenav-item i {
+      width: 20px; flex-shrink: 0; font-weight: 900;
+      font-size: 20px;
+      text-align: center;
+    }
+    .jd-sidenav-item:hover { background: #1E293B; color: #FFFFFF; }
+    .jd-sidenav-item.active {
+      background: #E1251B;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(225,37,27,0.35);
+    }
+    .jd-sidenav-item.active i { color: #FFFFFF; }
+
+    /* ====== 设备管理 accordion 子tab ====== */
+    .jd-sidenav-group { margin: 4px 0; }
+    .jd-sidenav-parent { position: relative; }
+    .jd-sidenav-caret {
+      margin-left: auto;
+      font-size: 14px !important;
+      width: 12px !important;
+      transition: transform 0.2s ease;
+      opacity: 0.6;
+    }
+    .jd-sidenav-parent.expanded .jd-sidenav-caret { transform: rotate(180deg); }
+    .jd-sidenav-sub { display: none; padding: 2px 0 4px 14px; }
+    .jd-sidenav-sub.open { display: block; }
+    .jd-sidenav-sub-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 14px 8px 28px;
+      font-size: 16px;
+      color: #94A3B8;
+      text-decoration: none;
+      border-radius: 6px;
+      transition: background 0.18s ease, color 0.18s ease;
+      margin: 2px 0;
+    }
+    .jd-sidenav-sub-item:hover { background: #1E293B; color: #FFFFFF; }
+    .jd-sidenav-sub-item.active {
+      background: rgba(225, 37, 27, 0.18);
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+    .jd-sidenav-sub-item i { font-size: 16px; width: 16px; flex-shrink: 0; font-weight: 900; }
+    .jd-sidenav.collapsed .jd-sidenav-sub { display: none !important; }
+
+    .jd-sidenav-foot {
+      border-top: 1px solid #1E293B;
+      padding: 16px 22px;
+      display: flex; align-items: center; gap: 14px;
+      flex-shrink: 0;
+    }
+    .jd-sidenav-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E1251B, #F04438);
+      display: grid; place-items: center;
+      color: #FFFFFF; font-weight: 700; font-size: 17px;
+      flex-shrink: 0;
+    }
+    .jd-sidenav-user { line-height: 1.3; }
+    .jd-sidenav-user .n { font-size: 17px; color: #FFFFFF; font-weight: 600; }
+    .jd-sidenav-user .r { font-size: 15px; color: #64748B; margin-top: 3px; }
+
+    /* ====== 侧边栏折叠状态 (复用任务模版管理样式) ====== */
+    .jd-sidenav { transition: width 0.25s ease; overflow: hidden; }
+    .jd-sidenav.collapsed { width: 64px; }
+    .jd-sidenav.collapsed .jd-sidenav-brand-text,
+    .jd-sidenav.collapsed .jd-sidenav-title,
+    .jd-sidenav.collapsed .jd-sidenav-item span,
+    .jd-sidenav.collapsed .jd-sidenav-user { display: none; }
+    .jd-sidenav.collapsed .jd-sidenav-brand { justify-content: center; padding: 0; gap: 0; }
+    .jd-sidenav.collapsed .jd-sidenav-item { justify-content: center; padding: 11px 0; gap: 0; }
+    .jd-sidenav.collapsed .jd-sidenav-item i { margin: 0; }
+    .jd-sidenav.collapsed .jd-sidenav-foot { padding: 16px 0; justify-content: center; }
+    body.jd-sidenav-active { transition: padding-left 0.25s ease; }
+    body.jd-sidenav-active.sidenav-collapsed { padding-left: 64px !important; }
+
+    /* 折叠按钮已迁移到品牌区 (jd-sidenav-brand 上的 .jd-sidenav-collapse-handle 图标)
+       折叠态点击 JD 图标展开, 展开态点击 angle-double-left 折叠 */
+
+    @media (max-width: 768px) {
+      body.jd-sidenav-active { padding-left: 0; }
+      .jd-sidenav { transform: translateX(-100%); transition: transform 0.25s ease; }
+      .jd-sidenav.jd-sidenav-open { transform: translateX(0); }
+    }
+  </style>
+
+  <!-- ============== 设备页专属样式 (drawer/modal/标签 等) ============== -->
+  <style>
+    :root {
+      --accent: #E1251B;
+      --ok: #389E0D;
+      --warn: #D48806;
+      --danger: #CF1322;
+      --ink: #1D2129;
+      --ink2: #4E5969;
+      --muted: #697586;
+      --bg2: #F2F3F5;
+      --line2: #F2F3F5;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+    /* ===== Btn ===== */
+    .btn { height: 36px; padding: 0 14px; border-radius: 7px; border: 1px solid #E5E6EB; background: #fff; color: #1D2129; transition: 0.18s; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 15px; font-family: inherit; }
+    .btn:hover { border-color: #E1251B; color: #E1251B; }
+    .btn.primary { background: linear-gradient(135deg, #E1251B, #F04438); border-color: #E1251B; color: #fff; box-shadow: 0 2px 6px rgba(225, 37, 27, 0.25); }
+    .btn.primary:hover { background: linear-gradient(135deg, #F04438, #E1251B); color: #fff; box-shadow: 0 4px 10px rgba(225, 37, 27, 0.3); }
+    .btn.danger { color: #FF4D4F; border-color: #FFA39E; background: #FFF1F0; }
+    .btn.danger:hover { background: rgba(255, 77, 79, 0.1); border-color: #FF4D4F; }
+    .btn.sm { height: 30px; padding: 0 11px; font-size: 14px; border-radius: 6px; }
+    .btn .bad { background: #FF4D4F; color: #fff; font-size: 14px; padding: 1px 6px; border-radius: 9px; margin-left: 2px; font-weight: 700; }
+
+    /* ===== Device Icons ===== */
+    .device { display: flex; gap: 12px; align-items: center; }
+    .dev-icon {
+      width: 42px; height: 42px;
+      border-radius: 9px;
+      background: rgba(225, 37, 27, 0.1);
+      color: #E1251B;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 18px;
+      flex-shrink: 0;
+    }
+    .dev-icon.type-robot { background: linear-gradient(135deg, #e8efff, #c5d8ee); color: #E1251B; }
+    .dev-icon.type-dog { background: linear-gradient(135deg, #fff7e6, #ffd591); color: #d48806; }
+    .dev-icon.type-car { background: linear-gradient(135deg, #e6f7ff, #91d5ff); color: #1890ff; }
+    .dev-icon.type-clean { background: linear-gradient(135deg, #f6ffed, #b7eb8f); color: #389e0d; }
+    .dev-icon.type-camera { background: linear-gradient(135deg, #fff0f6, #ffadd2); color: #c41d7f; }
+
+    /* ===== Tags ===== */
+    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 11px; background: #F2F3F5; color: #4E5969; font-size: 14px; white-space: nowrap; font-weight: 500; }
+    .tag.green { background: rgba(82, 196, 26, 0.1); color: #389E0D; }
+    .tag.red { background: rgba(255, 77, 79, 0.1); color: #CF1322; }
+    .tag.amber { background: rgba(250, 173, 20, 0.15); color: #D48806; }
+    .tag.blue { background: rgba(225, 37, 27, 0.1); color: #E1251B; }
+    .tag.gray { background: #F2F3F5; color: #4E5969; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+    .cell-sub { font-size: 14px; color: #4E5969; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* ===== Battery ===== */
+    .battery { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .battery-bar { width: 60px; height: 6px; background: #E5E6EB; border-radius: 4px; overflow: hidden; position: relative; }
+    .battery-bar i { display: block; height: 100%; background: #52C41A; border-radius: 4px; transition: width 0.3s; }
+    .battery-bar i.low { background: #FAAD14; }
+    .battery-bar i.empty { background: #FF4D4F; }
+
+    /* ===== State Select ===== */
+    .state-select { height: 30px; border: 1px solid #E5E6EB; border-radius: 6px; background: #fff; padding: 0 22px 0 9px; font-size: 14px; color: #1D2129; cursor: pointer; transition: 0.15s; font-weight: 500; appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path d='M2 4l3 3 3-3' stroke='%23697586' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>"); background-repeat: no-repeat; background-position: right 8px center; }
+    .state-select:hover { border-color: #E1251B; }
+    .state-select:focus { outline: none; border-color: #E1251B; box-shadow: 0 0 0 3px rgba(225,37,27,0.1); }
+
+    /* ===== Row Actions ===== */
+    .row-actions { display: flex; gap: 0; white-space: nowrap; align-items: center; }
+    .link { color: #E1251B; border: 0; background: none; padding: 4px 8px; font-size: 14px; font-weight: 500; border-radius: 4px; transition: 0.15s; cursor: pointer; font-family: inherit; }
+    .link:hover { background: rgba(225, 37, 27, 0.08); color: #0E54DD; }
+
+    /* ===== Drawer ===== */
+    .drawer-mask { position: fixed; inset: 0; background: rgba(15,27,25,.55); z-index: 30; backdrop-filter: blur(2px); animation: fadeIn 0.2s ease; }
+    .modal-mask { position: fixed; inset: 0; background: rgba(15,27,25,.55); z-index: 40; backdrop-filter: blur(2px); animation: fadeIn 0.2s ease; }
+    .drawer { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); height: min(90vh, 860px); width: min(1180px, 94vw); background: #fff; z-index: 31; border-radius: 14px; box-shadow: 0 30px 80px rgba(15,27,25,.32); display: flex; flex-direction: column; overflow: hidden; animation: scaleIn 0.25s ease; }
+    .drawer.drawer-compact { height: auto; min-height: 0; max-height: min(80vh, 540px); width: min(720px, 92vw); }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes scaleIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+    .drawer-head { background: linear-gradient(135deg, #f7faff 0%, #fff 100%); border-bottom: 1px solid #E5E6EB; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; }
+    .drawer-title { display: flex; align-items: center; gap: 14px; }
+    .drawer-title .dev-icon { width: 48px; height: 48px; font-size: 20px; border-radius: 11px; }
+    .drawer-title h2 { font-size: 22px; margin: 0 0 4px; font-weight: 700; letter-spacing: -.3px; }
+    .meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .meta-row .code { margin: 0; font-size: 14px; color: #4E5969; }
+    .close { border: 0; background: none; font-size: 24px; color: #697586; width: 32px; height: 32px; border-radius: 6px; transition: 0.15s; display: grid; place-items: center; cursor: pointer; }
+    .close:hover { background: rgba(255, 77, 79, 0.08); color: #FF4D4F; }
+
+    .tabs { display: none; }
+    .drawer-body { padding: 0; overflow: auto; background: linear-gradient(180deg, #fafbfc 0%, #fff 100%); }
+    .section { background: #fff; border: 1px solid #E5E6EB; border-radius: 11px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(24,39,37,.04); overflow: hidden; }
+    .section-head { padding: 14px 18px 12px; border-bottom: 1px solid #F2F3F5; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(180deg, #fafcfb, #fff); }
+    .section-head h3 { font-size: 16px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; color: #1D2129; }
+    .section-head h3 i { color: #E1251B; font-size: 15px; opacity: 0.7; }
+    .section-body { padding: 16px 18px; }
+
+    /* ===== KV ===== */
+    .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 24px; }
+    .kv.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .kv > div { padding: 10px 12px; border-radius: 7px; background: #FAFAFB; border: 1px solid #F2F3F5; }
+    .kv dt { font-size: 14px; color: #697586; margin-bottom: 4px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; }
+    .kv dd { margin: 0; color: #1D2129; font-size: 15px; font-weight: 500; }
+
+    .health { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: linear-gradient(90deg, #fafbfc 0%, #f4f7fb 50%, #fafbfc 100%); border-bottom: 1px solid #E5E6EB; padding: 4px; }
+    .health > div { padding: 16px 20px; position: relative; }
+    .health > div + div::before { content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; width: 1px; background: linear-gradient(180deg, transparent, #E5E6EB, transparent); }
+    .health .lab { display: block; color: #697586; font-size: 14px; margin-bottom: 6px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; }
+    .health b { font-size: 20px; color: #1D2129; font-weight: 700; letter-spacing: -.3px; }
+    .health .cell-sub { margin-top: 6px; }
+
+    .cap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .cap { border: 1px solid #E5E6EB; padding: 12px; border-radius: 8px; background: linear-gradient(180deg, #fff, #fafcfb); transition: 0.15s; }
+    .cap:hover { border-color: #E1251B; box-shadow: 0 4px 10px rgba(225, 37, 27, 0.08); transform: translateY(-1px); }
+    .cap strong { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 15px; }
+    .reason { font-size: 14px; color: #697586; line-height: 1.6; }
+
+    .detail-status { position: sticky; top: 0; z-index: 2; background: linear-gradient(90deg, #fafbfc 0%, #f4f7fb 50%, #fafbfc 100%); box-shadow: 0 2px 8px rgba(24,39,37,.06); }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 22px; }
+    .detail-grid-single { grid-template-columns: 1fr; max-width: 760px; }
+    .detail-grid .full { grid-column: 1/-1; }
+    .detail-grid .section { margin-bottom: 0; }
+    .detail-grid .section-head { padding: 10px 16px; }
+    .detail-grid .section-body { padding: 12px 16px; }
+    .detail-grid .section-head h3 { font-size: 15.5px; }
+    .detail-grid .kv { gap: 8px 14px; }
+    .detail-grid .kv > div { padding: 8px 11px; }
+    .detail-grid .comp-grid { gap: 8px; }
+    .detail-grid .comp-card { padding: 12px; }
+    .detail-grid .kv dt { font-size: 14px; margin-bottom: 3px; }
+    .detail-grid .kv dd { font-size: 14.5px; }
+    .detail-grid .logs tbody td { padding: 8px 11px; font-size: 14px; }
+    .detail-grid .logs thead th { height: 30px; font-size: 14px; }
+
+    /* ===== Current Task Top Bar ===== */
+    .current-task { display: flex; align-items: center; gap: 12px; padding: 10px 22px; background: linear-gradient(135deg, #e6f7ff 0%, #bae0ff 100%); border-bottom: 1px solid #E5E6EB; font-size: 14.5px; color: #4E5969; }
+    .current-task .icon { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #E1251B, #F04438); color: #fff; display: grid; place-items: center; font-size: 15px; flex-shrink: 0; }
+    .current-task .icon.idle { background: linear-gradient(135deg, #cdd6d2, #a4adb6); color: #fff; }
+    .current-task .label { color: #697586; font-size: 14px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; flex-shrink: 0; }
+    .current-task .task-name { color: #1D2129; font-weight: 700; }
+    .current-task .progress-bar { flex: 1; max-width: 180px; height: 5px; background: #c5d8ee; border-radius: 4px; overflow: hidden; }
+    .current-task .progress-bar i { display: block; height: 100%; background: linear-gradient(90deg, #E1251B, #69B1FF); border-radius: 4px; }
+    .current-task .spacer { flex: 1; }
+    .detail-head { position: sticky; top: 0; z-index: 5; background: #fff; box-shadow: 0 2px 8px rgba(24,39,37,.06); }
+    .detail-head .health { border-bottom: 1px solid #E5E6EB; }
+
+    .drawer-tabs { display: flex; background: #fff; padding: 0 22px; gap: 0; border-bottom: 1px solid #E5E6EB; }
+    .drawer-tab { padding: 13px 18px; border: none; background: none; font-size: 15.5px; color: #697586; font-weight: 500; cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px; letter-spacing: .2px; }
+    .drawer-tab:hover { color: #1D2129; }
+    .drawer-tab.active { color: #E1251B; border-bottom-color: #E1251B; font-weight: 700; }
+    .drawer-tab .count { margin-left: 6px; font-size: 14px; color: #697586; font-weight: 600; background: #F2F3F5; padding: 1px 6px; border-radius: 8px; }
+    .drawer-tab.active .count { background: rgba(225, 37, 27, 0.1); color: #E1251B; }
+
+    /* ===== Component Cards ===== */
+    .comp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .comp-card { border: 1px solid #E5E6EB; padding: 14px; border-radius: 10px; background: linear-gradient(180deg, #fff, #fafcfb); position: relative; transition: 0.18s; overflow: hidden; }
+    .comp-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #E5E6EB; }
+    .comp-card.ok::before { background: linear-gradient(180deg, #52C41A, #73D13D); }
+    .comp-card.bad::before { background: linear-gradient(180deg, #FF4D4F, #FF7875); }
+    .comp-card:hover { border-color: #C9CDD4; box-shadow: 0 4px 12px rgba(24,39,37,.06); transform: translateY(-1px); }
+    .comp-card .head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 6px; }
+    .comp-card .head b { font-size: 15px; color: #1D2129; font-weight: 700; line-height: 1.4; }
+    .comp-card .head .avail { font-size: 14px; font-weight: 600; padding: 2px 7px; border-radius: 8px; flex-shrink: 0; white-space: nowrap; }
+    .comp-card .avail.ok { background: rgba(82, 196, 26, 0.1); color: #389E0D; }
+    .comp-card .avail.bad { background: rgba(255, 77, 79, 0.1); color: #CF1322; }
+    .comp-card .model { font-size: 14px; color: #697586; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 8px; }
+    .comp-card .caps { display: flex; flex-wrap: wrap; gap: 4px; }
+    .comp-card .cap-tag { font-size: 14px; background: #F2F3F5; color: #4E5969; padding: 2px 7px; border-radius: 5px; font-weight: 500; }
+
+    /* ====== 设备能力胶囊 (详情 - 设备组成 - 设备能力子区块) ====== */
+    .caps-cloud {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, #fafcfb, #fff);
+      border: 1px solid #F2F3F5;
+      border-radius: 8px;
+    }
+    .cap-chip {
+      display: inline-flex; align-items: center;
+      padding: 5px 11px;
+      border-radius: 14px;
+      background: rgba(225, 37, 27, 0.08);
+      color: #E1251B;
+      font-size: 14.5px;
+      font-weight: 500;
+      border: 1px solid rgba(225, 37, 27, 0.18);
+    }
+
+    /* ===== Task Now ===== */
+    .task-now { padding: 16px; border-radius: 10px; background: linear-gradient(135deg, #e6f7ff, #bae0ff); border: 1px solid #91d5ff; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+    .task-now .icon { width: 46px; height: 46px; border-radius: 10px; background: linear-gradient(135deg, #E1251B, #F04438); color: #fff; display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+    .task-now .body b { font-size: 16px; color: #0E54DD; font-weight: 700; }
+    .task-now .body .meta { font-size: 14px; color: #4E5969; margin-top: 4px; }
+    .task-now .progress { height: 6px; background: #c5d8ee; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+    .task-now .progress i { display: block; height: 100%; background: linear-gradient(90deg, #E1251B, #69B1FF); border-radius: 4px; }
+    .task-empty { padding: 24px; border-radius: 10px; background: #FAFAFB; border: 1px dashed #E5E6EB; text-align: center; color: #697586; }
+    .task-empty .icon { font-size: 26px; margin-bottom: 6px; opacity: 0.5; }
+    .task-empty .title { font-size: 15px; font-weight: 600; color: #4E5969; }
+
+    /* ===== Stepbar / Multi-step Modal ===== */
+    .stepbar { display: flex; align-items: center; gap: 0; margin-bottom: 22px; background: linear-gradient(90deg, #f4f7fb, #fff); padding: 14px 18px; border-radius: 10px; border: 1px solid #F2F3F5; }
+    .step { display: flex; align-items: center; gap: 9px; color: #697586; font-size: 15px; font-weight: 500; flex: 1; }
+    .step b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid #E5E6EB; color: #697586; font-size: 15px; font-weight: 700; transition: 0.2s; }
+    .step.active { color: #E1251B; font-weight: 700; }
+    .step.active b { background: linear-gradient(135deg, #E1251B, #F04438); color: #fff; border-color: transparent; box-shadow: 0 4px 10px rgba(225, 37, 27, 0.30); }
+    .step.done b { background: #52C41A; color: #fff; border-color: transparent; }
+    .step.done i { font-style: normal; display: none; }
+    .step span.step-label { flex: 1; }
+    .step .step-desc { font-size: 14px; color: #C9CDD4; font-weight: 400; margin-left: auto; }
+    .step.active .step-desc { color: #E1251B; }
+    .step-divider { flex: 0 0 24px; height: 2px; background: linear-gradient(90deg, #E5E6EB 50%, transparent 50%); background-size: 6px 2px; margin: 0 4px; align-self: center; }
+
+    /* ===== Modal ===== */
+    @media(prefers-reduced-motion:reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+    .modal { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(820px, 94vw); max-height: 88vh; overflow: auto; background: #fff; border-radius: 14px; z-index: 41; box-shadow: 0 30px 80px rgba(15,27,25,.30); display: flex; flex-direction: column; animation: scaleIn 0.25s ease; }
+    .modal-mask { z-index: 40; }
+    .modal-head { padding: 18px 22px; border-bottom: 1px solid #E5E6EB; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #f7faff 0%, #fff 100%); border-radius: 14px 14px 0 0; }
+    .modal-head .modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .modal-head .modal-icon { width: 36px; height: 36px; border-radius: 9px; background: rgba(225, 37, 27, 0.1); color: #E1251B; display: grid; place-items: center; font-size: 16px; }
+    .modal-head h2 { font-size: 19px; margin: 0; font-weight: 700; letter-spacing: -.2px; }
+    .modal-head .modal-sub { font-size: 14px; color: #697586; margin-top: 2px; }
+    .modal-body { padding: 20px 22px; overflow: auto; }
+    .modal-foot { padding: 14px 22px; border-top: 1px solid #E5E6EB; display: flex; justify-content: flex-end; gap: 8px; background: #FAFAFB; border-radius: 0 0 14px 14px; }
+
+    /* ===== Form ===== */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .form-grid .wide { grid-column: 1/-1; }
+    .form-section { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px dashed #F2F3F5; }
+    .form-section:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+    .form-section-title { font-size: 14px; font-weight: 700; color: #4E5969; margin-bottom: 12px; letter-spacing: .5px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+    .form-section-title::before { content: ""; width: 3px; height: 14px; background: linear-gradient(180deg, #E1251B, #F04438); border-radius: 2px; }
+    .lab { display: block; color: #4E5969; font-size: 14px; margin-bottom: 6px; font-weight: 600; letter-spacing: .3px; }
+    .field { width: 100%; height: 36px; border: 1px solid #E5E6EB; border-radius: 7px; background: #fff; padding: 0 11px; color: #1D2129; transition: 0.15s; font-size: 15px; font-family: inherit; }
+    .field:hover { border-color: #C9CDD4; }
+    .field:focus { border-color: #E1251B; box-shadow: 0 0 0 3px rgba(225, 37, 27, 0.10); outline: none; }
+    .field:disabled, .field[disabled] { background: #F2F3F5; cursor: not-allowed; color: #697586; }
+    select.field { padding-right: 28px; cursor: pointer; }
+    textarea.field { height: auto; padding-top: 9px; }
+    .switchline { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #F2F3F5, #FAFAFB); padding: 14px 16px; border-radius: 9px; border: 1px solid #F2F3F5; }
+    .switch { width: 42px; height: 23px; border-radius: 20px; background: #C9CDD4; position: relative; cursor: pointer; transition: 0.2s; display: inline-block; }
+    .switch:after { content: ""; width: 18px; height: 18px; background: #fff; position: absolute; left: 2px; top: 2px; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+    input[type=checkbox].switch-input { display: none; }
+    input[type=checkbox].switch-input:checked + .switch { background: linear-gradient(135deg, #E1251B, #F04438); }
+    input[type=checkbox].switch-input:checked + .switch:after { left: 22px; }
+    .checkrow { display: flex; flex-wrap: wrap; gap: 8px; }
+    .checkrow label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #E5E6EB; border-radius: 7px; background: #fff; font-size: 14px; cursor: pointer; transition: 0.15s; user-select: none; }
+    .checkrow label:hover { border-color: #E1251B; background: rgba(225, 37, 27, 0.05); }
+    .checkrow input { margin: 0; accent-color: #E1251B; }
+
+    /* ===== Identify Result ===== */
+    .identify { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    .identified { background: linear-gradient(135deg, #e6f7ff, #bae0ff); border: 1px solid #91d5ff; padding: 18px; border-radius: 11px; margin-top: 16px; box-shadow: 0 2px 8px rgba(225, 37, 27, 0.08); }
+    .identified .identify-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px dashed #91d5ff; }
+    .identified .identify-head b { font-size: 16px; color: #0E54DD; display: flex; align-items: center; gap: 8px; }
+    .identified .identify-head b::before { content: "✓"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #E1251B, #F04438); color: #fff; font-size: 14px; font-weight: 700; }
+    .config-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; padding: 11px 0; border-bottom: 1px solid #F2F3F5; }
+
+    /* ===== Logs / Inner Tables ===== */
+    .logs { width: 100%; min-width: 0; border-collapse: separate; border-spacing: 0; }
+    .logs thead th { height: 36px; background: #FAFAFB; color: #4E5969; font-size: 14px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; padding: 0 12px; border-bottom: 1px solid #E5E6EB; text-align: left; }
+    .logs tbody td { padding: 10px 12px; border-bottom: 1px solid #F2F3F5; font-size: 14.5px; }
+    .logs tbody tr:last-child td { border-bottom: 0; }
+    .logs tbody tr:hover { background: #FAFAFB; }
+
+    /* ===== Timeline ===== */
+    .timeline { border-left: 2px solid #c5d8ee; margin-left: 10px; padding-left: 20px; position: relative; }
+    .event { position: relative; margin-bottom: 18px; padding-left: 4px; }
+    .event:last-child { margin-bottom: 0; }
+    .event:before { content: ""; position: absolute; left: -26px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #E1251B; box-shadow: 0 0 0 4px #fff, 0 0 0 5px rgba(225, 37, 27, 0.15); }
+    .event time { font-size: 14px; color: #697586; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-left: 6px; }
+    .event b { font-size: 15px; color: #1D2129; font-weight: 600; }
+
+    /* ===== Toast ===== */
+    .toast { position: fixed; right: 24px; bottom: 22px; background: linear-gradient(135deg, #E1251B, #F04438); color: #fff; padding: 12px 18px; border-radius: 9px; z-index: 60; box-shadow: 0 12px 32px rgba(225, 37, 27, 0.25); font-weight: 500; font-size: 15px; border-left: 3px solid #69B1FF; animation: toastIn 0.3s ease; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ===== Modal Banner ===== */
+    .modal-banner { background: linear-gradient(135deg, #E1251B 0%, #F04438 60%, #69B1FF 100%); border-radius: 11px; padding: 18px 20px; margin-bottom: 18px; color: #fff; display: flex; align-items: center; gap: 14px; box-shadow: 0 6px 18px rgba(225, 37, 27, 0.20); }
+    .modal-banner .banner-icon { width: 42px; height: 42px; border-radius: 10px; background: rgba(255,255,255,.15); display: grid; place-items: center; font-size: 20px; flex-shrink: 0; backdrop-filter: blur(4px); }
+    .modal-banner h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -.2px; }
+    .modal-banner p { margin: 0; font-size: 14px; color: rgba(255,255,255,.85); line-height: 1.6; }
+
+    /* ===== Empty State ===== */
+    .empty-state { padding: 40px 20px; text-align: center; color: #697586; }
+    .empty-state i { font-size: 38px; color: #C9CDD4; margin-bottom: 8px; display: block; }
+    .empty-state .empty-title { font-size: 16px; font-weight: 600; color: #1D2129; margin-bottom: 4px; }
+
+    .hidden { display: none !important; }
+
+    @media(max-width:1100px) {
+      .kv { grid-template-columns: repeat(2, 1fr); }
+      .detail-grid { grid-template-columns: 1fr; }
+      .cap-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ====== 视图切换按钮 ====== */
+    .view-toggle { display: inline-flex; gap: 2px; padding: 3px; background: #F2F3F5; border-radius: 8px; border: 1px solid #E5E6EB; }
+    .view-toggle button { padding: 6px 12px; border-radius: 6px; font-size: 14px; color: #4E5969; background: transparent; display: inline-flex; align-items: center; gap: 4px; transition: all .15s; font-weight: 500; }
+    .view-toggle button:hover { color: #E1251B; }
+    .view-toggle button.active { background: #fff; color: #E1251B; box-shadow: 0 1px 2px rgba(0,0,0,.06); font-weight: 600; }
+
+    /* ====== 卡片视图 ====== */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 14px; padding: 16px; }
+    .card-item { background: #fff; border: 1px solid #E5E6EB; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.04); transition: all .2s; cursor: pointer; display: flex; flex-direction: column; }
+    .card-item:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.08); border-color: #93c5fd; }
+    .card-thumb { width: 100%; height: 150px; background: linear-gradient(135deg, #f6f8fb, #eef2f7); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+    .card-item:hover .card-thumb img { transform: scale(1.04); }
+    .card-thumb svg { width: 72px; height: 72px; opacity: .45; }
+    .card-thumb .access-badge { position: absolute; top: 8px; left: 8px; }
+    .card-thumb .conn-badge { position: absolute; top: 8px; right: 8px; }
+    .card-body { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title b { font-size: 16px; color: #1D2129; font-weight: 600; line-height: 1.4; display: block; }
+    .card-meta { font-size: 14px; color: #4E5969; display: flex; align-items: center; gap: 5px; line-height: 1.5; }
+    .card-meta .label { color: #86909C; }
+    .card-bottom { padding: 10px 14px; border-top: 1px solid #F2F3F5; display: flex; gap: 6px; background: #FAFBFC; }
+    .card-bottom button { flex: 1; }
+
+    /* ====== 操作按钮(op-btn 风格用于卡片底部) ====== */
+    .op-btn { padding: 5px 10px; border-radius: 5px; font-size: 14px; cursor: pointer; border: 1px solid transparent; font-weight: 500; transition: all .15s; background: transparent; }
+    .op-btn-default { background: #F2F3F5; color: #4E5969; border-color: #E5E6EB; }
+    .op-btn-default:hover { background: #E5E6EB; }
+    .op-btn-blue { background: #FFF1F0; color: #E1251B; border-color: #BFDBFE; }
+    .op-btn-blue:hover { background: #BFDBFE; }
+
+    /* ====== 纳管摄像头列表中的设备行 ====== */
+    .camera-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #F2F3F5; cursor: pointer; font-size: 16px; color: var(--ink); transition: background .15s; }
+    .camera-row:last-child { border-bottom: 0; }
+    .camera-row:hover { background: #F7F8FA; }
+    .camera-row.adopted { opacity: .55; background: #F7F8FA; cursor: not-allowed; }
+    .camera-row .cam-name { font-weight: 500; }
+
+    /* ====== 子tab 感知:摄像头 tab 隐藏机器人专属筛选器 ====== */
+    body[data-tab="camera"] [data-tab-filter="robot"] { display: none; }
+
+    /* ============== 固定摄像头地图视图 ============== */
+    .cam-map-wrap {
+      position: relative; flex: 1; min-height: 0; height: 100%;
+      background: linear-gradient(180deg, #FAFBFC 0%, #F4F7FB 100%);
+      border-radius: 12px; overflow: hidden;
+      display: flex; flex-direction: row;
+    }
+    .cam-map-stage {
+      flex: 1; min-height: 0; min-width: 0; position: relative;
+      background:
+        repeating-linear-gradient(0deg, transparent 0, transparent 49px, rgba(225,37,27,.05) 49px, rgba(225,37,27,.05) 50px),
+        repeating-linear-gradient(90deg, transparent 0, transparent 49px, rgba(225,37,27,.05) 49px, rgba(225,37,27,.05) 50px),
+        radial-gradient(circle at 50% 50%, #EEF2F7 0%, #E2E8F0 100%);
+    }
+    body[data-tab="camera"][data-view="map"] .device-filter-panel,
+    body[data-tab="camera"][data-view="map"] .device-list-header,
+    body[data-tab="camera"][data-view="map"] .device-pagination { display: none !important; }
+    body[data-tab="camera"][data-view="map"] { height: 100vh; overflow: hidden; }
+    body[data-tab="camera"][data-view="map"] main { height: 100vh; min-height: 0; overflow: hidden; }
+    body[data-tab="camera"][data-view="map"] .device-view-shell { min-height: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; overflow: hidden !important; }
+    body[data-tab="camera"][data-view="map"] #mapContainer { height: 100% !important; min-height: 0 !important; border: 0 !important; border-radius: 12px !important; box-shadow: 0 1px 3px rgba(15,23,42,.08) !important; }
+    .cam-map-filter { position:absolute; top:14px; left:14px; z-index:7; display:flex; align-items:center; gap:8px; max-width:calc(100% - 28px); padding:7px; border:1px solid rgba(229,230,235,.95); border-radius:10px; background:rgba(255,255,255,.96); box-shadow:0 5px 18px rgba(15,23,42,.10); backdrop-filter:blur(10px); }
+    .cam-map-filter .cam-search { position:relative; width:220px; }
+    .cam-map-filter .cam-search i { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:#86909C; font-size:14px; }
+    .cam-map-filter input,.cam-map-filter select { height:32px; border:1px solid #E5E6EB; border-radius:7px; background:#fff; color:#1D2129; font-size:14px; outline:none; transition:.15s; }
+    .cam-map-filter input { width:100%; padding:0 10px 0 30px; }
+    .cam-map-filter select { min-width:112px; padding:0 28px 0 9px; }
+    .cam-map-filter input:focus,.cam-map-filter select:focus { border-color:#E1251B; box-shadow:0 0 0 2px rgba(225,37,27,.10); }
+    .cam-map-filter-reset { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:7px; background:#F2F3F5; color:#4E5969; }
+    .cam-map-filter-reset:hover { background:#FFF1F0; color:#E1251B; }
+    .cam-map-empty { position:absolute; left:50%; top:50%; z-index:4; transform:translate(-50%,-50%); display:none; padding:12px 18px; border:1px solid #E5E6EB; border-radius:9px; background:rgba(255,255,255,.96); color:#86909C; font-size:14px; box-shadow:0 6px 20px rgba(15,23,42,.08); }
+    .cam-map-stage svg { width: 100%; height: 100%; display: block; cursor: grab; user-select: none; }
+    .cam-map-stage svg.dragging { cursor: grabbing; }
+    .cam-map-region { fill: #fff; stroke: #BFDBFE; stroke-width: 1.4; filter: drop-shadow(0 2px 4px rgba(225,37,27,.08)); }
+    .cam-map-region[data-region="北门"]   { fill: #EAF1FE; }
+    .cam-map-region[data-region="库区"]   { fill: #FFF5F5; }
+    .cam-map-region[data-region="仓库"]   { fill: #FFF6E6; }
+    .cam-map-region[data-region="充电区"] { fill: #E6F7EF; }
+    .cam-map-region[data-region="主通道"] { fill: #F5F3FF; }
+    .cam-map-region[data-region="物流区"] { fill: #FFF1F0; }
+    .cam-map-region-label { font-size: 16px; font-weight: 600; fill: #4E5969; text-anchor: middle; pointer-events: none; }
+    .cam-map-road { stroke: #fff; stroke-width: 24; fill: none; }
+    .cam-map-road-edge { stroke: #BFDBFE; stroke-width: 26; fill: none; stroke-linecap: round; }
+    .cam-map-road-lane { stroke: #DBE6F3; stroke-width: 1; stroke-dasharray: 6 8; fill: none; }
+
+    .cam-map-pin { cursor: pointer; }
+    .cam-map-pin .cam-map-pin-circle,.cam-map-pin .cam-map-pin-glyph { transition:stroke-width .15s,fill .15s,filter .15s; }
+    .cam-map-pin:hover .cam-map-pin-circle { stroke-width:4; fill:#FFF1F0; filter:drop-shadow(0 4px 10px rgba(225,37,27,.38)); }
+    .cam-map-pin:hover .cam-map-pin-glyph { fill:#0E54DD; }
+    .cam-map-pin.selected .cam-map-pin-circle { fill:#FFF1F0; stroke-width:3.5; }
+    .cam-map-pin-circle { fill: #fff; stroke-width: 2.5; filter: drop-shadow(0 3px 8px rgba(15,23,42,.25)); }
+    .cam-map-pin-circle.online { stroke: #E1251B; }
+    .cam-map-pin-circle.offline { stroke: #94A3B8; }
+    .cam-map-pin-glyph { fill: #E1251B; stroke: none; pointer-events: none; }
+    .cam-map-pin.offline .cam-map-pin-glyph { fill: #94A3B8; }
+    .cam-map-pin-tooltip{opacity:0;transition:opacity .15s;pointer-events:none}
+    .cam-map-pin:hover .cam-map-pin-tooltip{opacity:1}
+    .cam-map-pin-tooltip rect{fill:rgba(29,33,41,.92);stroke:rgba(255,255,255,.18);stroke-width:1}
+    .cam-map-pin-tooltip text{fill:#fff;font-size:14px;font-weight:600;text-anchor:middle}
+    .cam-map-pin-pulse { fill: rgba(225,37,27,.25); pointer-events: none; animation: cam-pin-pulse 2.2s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+    .cam-map-pin.offline .cam-map-pin-pulse { fill: rgba(148,163,184,.25); animation: none; }
+    @keyframes cam-pin-pulse { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(2.2); opacity: 0; } }
+
+    .cam-map-toolbar { position: absolute; top: 68px; left: 14px; z-index: 5; display: flex; flex-direction:column; gap: 3px; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); padding: 4px; border-radius: 9px; border: 1px solid #E5E6EB; box-shadow: 0 4px 14px rgba(15,23,42,.08); }
+    .cam-map-tool { width: 32px; height: 32px; border: 0; background: transparent; border-radius: 7px; color: #4E5969; cursor: pointer; font-size: 15px; display: grid; place-items: center; transition: .13s; }
+    .cam-map-tool:hover { background: #F2F5FF; color: #E1251B; }
+    .cam-map-tool.active { background: #EAF1FE; color: #E1251B; }
+
+    .cam-map-legend { position: absolute; bottom: 14px; right: 14px; z-index: 5; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border: 1px solid #E5E6EB; border-radius: 10px; padding: 12px 14px; font-size: 14px; color: #4E5969; box-shadow: 0 4px 14px rgba(15,23,42,.08); min-width: 152px; }
+    .cam-map-legend h4 { margin: 0 0 8px; font-size: 14px; color: #1D2129; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .cam-map-legend-item { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+    .cam-map-legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .cam-map-legend-dot.online { background: #E1251B; }
+    .cam-map-legend-dot.offline { background: #94A3B8; opacity: .55; }
+
+    .cam-map-stat { position: absolute; bottom: 14px; left: 14px; z-index: 5; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border: 1px solid #E5E6EB; border-radius: 10px; padding: 10px 14px; font-size: 14px; color: #4E5969; box-shadow: 0 4px 14px rgba(15,23,42,.08); display: flex; gap: 14px; align-items: center; }
+    .cam-map-stat b { color: #E1251B; font-weight: 700; font-size: 16px; margin-right: 3px; }
+    .cam-map-stat .dot-online { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #E1251B; margin-right: 4px; vertical-align: middle; }
+    .cam-map-stat .dot-offline { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #94A3B8; margin-right: 4px; vertical-align: middle; opacity: .7; }
+
+    .cam-map-detail { display:none!important; }
+    .cam-map-detail-empty { height: 100%; min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94A3B8; gap: 10px; padding: 40px 20px; text-align: center; }
+    .cam-map-detail-empty i { font-size: 38px; color: #CBD5E1; }
+    .cam-map-detail-thumb { width: 100%; aspect-ratio: 16/9; border-radius: 8px; background: linear-gradient(135deg, #1E293B, #0F172A); position: relative; overflow: hidden; margin-bottom: 12px; cursor: pointer; }
+    .cam-map-detail-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+    .cam-map-detail-thumb:hover img { transform: scale(1.04); }
+    .cam-map-detail-thumb .live-dot { position: absolute; top: 8px; left: 8px; background: rgba(255,77,79,.92); color: #fff; font-size: 14px; font-weight: 700; padding: 3px 8px; border-radius: 4px; display: flex; align-items: center; gap: 4px; }
+    .cam-map-detail-thumb .live-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: live-blink 1.4s ease-in-out infinite; }
+    @keyframes live-blink { 50% { opacity: .3; } }
+    .cam-map-detail-thumb .play-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.18); }
+    .cam-map-detail-thumb .play-overlay i { font-size: 40px; color: #fff; opacity: .9; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+
+    /* ============== 实时视频弹窗(LIVE) ============== */
+    .live-wrap { display: none; }
+    .live-wrap.show { display: flex; align-items: center; justify-content: center; position: fixed; inset: 0; z-index: 60; background: rgba(15,23,42,.6); backdrop-filter: blur(4px); }
+    .live-modal { width: min(1080px, 96vw); height: min(640px, 90vh); background: #0F172A; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.5); display: flex; flex-direction: column; overflow: hidden; color: #fff; }
+    .live-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: rgba(0,0,0,.3); border-bottom: 1px solid rgba(255,255,255,.1); }
+    .live-head h3 { margin: 0; font-size: 17px; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .live-head .live-status { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; padding: 3px 9px; border-radius: 4px; background: rgba(255,77,79,.18); color: #FF7875; font-weight: 700; }
+    .live-head .live-status::before { content:""; width: 6px; height: 6px; border-radius: 50%; background: #FF7875; animation: live-blink 1.4s infinite; }
+    .live-head .live-close { border: 0; background: transparent; color: rgba(255,255,255,.7); font-size: 18px; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+    .live-head .live-close:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .live-content{display:block;flex:1;min-height:0}
+    .live-screen { height:100%; min-height: 0; position: relative; overflow: hidden; background: linear-gradient(135deg, #0a0f1c, #1a2336); display: flex; align-items: center; justify-content: center; }
+    .live-screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .live-screen .live-overlay { position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; }
+    .live-screen .live-overlay span { background: rgba(0,0,0,.5); color: #fff; font-size: 14px; padding: 4px 10px; border-radius: 6px; backdrop-filter: blur(4px); }
+    .live-screen .live-overlay-right { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
+    #liveMeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+    .live-head-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid rgba(255,255,255,.1);border-radius:5px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.78);font-size:14px;white-space:nowrap}
+    .live-head-chip.online:before{content:"";width:6px;height:6px;border-radius:50%;background:#36C98F}
+    .live-info-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
+    .live-info-row span:first-child{color:#7E8DA8;flex:none}.live-info-row span:last-child{color:#E6ECF5;text-align:right;overflow-wrap:anywhere}
+    .live-info-state{display:inline-flex!important;align-items:center;gap:5px;color:#8DE2B3!important}.live-info-state:before{content:"";width:6px;height:6px;border-radius:50%;background:#36C98F}
+    .live-foot { display: flex; gap: 10px; padding: 12px 18px; background: rgba(0,0,0,.3); border-top: 1px solid rgba(255,255,255,.1); font-size: 14px; color: rgba(255,255,255,.75); align-items: center; flex-wrap: wrap; }
+    .live-foot .meta-pill { background: rgba(255,255,255,.08); padding: 4px 10px; border-radius: 6px; }
+    .live-foot .meta-pill b { color: #fff; margin-right: 4px; font-weight: 600; }
+    .live-foot .live-actions { margin-left: auto; display: flex; gap: 8px; }
+    .live-foot .live-actions button { border: 0; background: rgba(255,255,255,.1); color: #fff; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; transition: .13s; }
+    .live-foot .live-actions button:hover { background: rgba(255,255,255,.2); }
+    .live-foot .live-actions button.danger { background: rgba(255,77,79,.85); }
+    .live-foot .live-actions button.recording{background:#E5484D;color:#fff}
+    .camera-simple-card .card-body{padding-bottom:14px}
+    .camera-simple-card .card-meta{min-height:32px}
+
+    /* ====== 地图视图按钮:仅 camera tab 显示 ====== */
+    .view-toggle #viewMapBtn { display: none; }
+    body[data-tab="camera"] .view-toggle #viewMapBtn { display: inline-flex; }
+    body[data-tab="capability"]{height:100vh;overflow:hidden}.cap-page{flex:1;min-width:0;height:100vh;overflow:hidden;padding:24px;display:flex;flex-direction:column;background:#F5F6F8}.cap-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:16px}.cap-kicker{font-size:14px;font-weight:700;color:#E1251B;letter-spacing:.06em;margin-bottom:6px}.cap-page-head h1{margin:0;color:#1D2129;font-size:26px;line-height:1.2;letter-spacing:-.02em}.cap-page-head p{margin:7px 0 0;color:#697586;font-size:14px}.cap-head-note{display:flex;align-items:center;gap:10px;padding:10px 13px;background:#FFF7F6;border:1px solid #FFCCC7;border-radius:9px;color:#E1251B}.cap-head-note>i{font-size:18px}.cap-head-note span,.cap-head-note b,.cap-head-note small{display:block}.cap-head-note b{font-size:14px}.cap-head-note small{color:#86909C;font-size:14px;margin-top:3px}.cap-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.cap-stats article{min-height:78px;background:#fff;border:1px solid #E5E6EB;border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:13px}.cap-stat-icon{width:40px;height:40px;border-radius:9px;background:#FFF1F0;color:#E1251B;display:grid;place-items:center;font-size:19px}.cap-stats small,.cap-stats b,.cap-stats em{display:block}.cap-stats small{color:#697586;font-size:14px}.cap-stats b{display:inline-block;font-size:24px;line-height:1;margin-top:5px;color:#1D2129;font-variant-numeric:tabular-nums}.cap-stats em{font-size:14px;color:#86909C;font-style:normal;margin-top:4px}.cap-filter{display:grid;grid-template-columns:minmax(240px,1fr) 150px 160px 170px auto;gap:10px;align-items:center;background:#fff;border:1px solid #E5E6EB;border-radius:10px;padding:13px;margin-bottom:14px}.cap-filter select,.cap-search{height:38px;border:1px solid #E5E6EB;background:#F7F8FA;border-radius:7px;color:#4E5969;font-size:14px;outline:none}.cap-filter select{padding:0 10px}.cap-filter select:focus,.cap-search:focus-within{border-color:#E1251B;box-shadow:0 0 0 3px rgba(225,37,27,.08)}.cap-search{display:flex;align-items:center;gap:8px;padding:0 11px}.cap-search i{color:#86909C}.cap-search input{border:0;background:transparent;outline:0;min-width:0;width:100%;font-size:14px}.cap-reset{height:38px;padding:0 15px;border:1px solid #E5E6EB;background:#fff;color:#4E5969;border-radius:7px;cursor:pointer}.cap-reset:hover{border-color:#E1251B;color:#E1251B}.cap-table-shell{min-height:0;flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #E5E6EB;border-radius:11px;overflow:hidden}.cap-table-head{height:52px;padding:0 18px;border-bottom:1px solid #E5E6EB;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}.cap-table-head>div{display:flex;align-items:center;gap:9px;font-size:14px}.cap-table-head>div>i{color:#E1251B}.cap-table-head span{color:#86909C;font-size:14px}.cap-table-head strong{color:#E1251B}.cap-table-head small{color:#697586;font-size:14px}.cap-table-head small i{font-size:7px;color:#52C41A;margin-right:5px}.cap-table-scroll{flex:1;overflow:auto}.cap-table{width:100%;border-collapse:collapse;table-layout:fixed}.cap-table th{height:42px;padding:0 14px;background:#F7F8FA;color:#697586;text-align:left;font-size:14px;font-weight:600;position:sticky;top:0;z-index:2}.cap-table th:nth-child(1){width:22%}.cap-table th:nth-child(2){width:11%}.cap-table th:nth-child(3){width:10%}.cap-table th:nth-child(4){width:12%}.cap-table th:nth-child(5){width:28%}.cap-table th:nth-child(6){width:9%}.cap-table th:nth-child(7){width:8%;text-align:center}.cap-table td{padding:16px 14px;border-bottom:1px solid #F0F1F2;color:#1D2129;font-size:14px;vertical-align:middle}.cap-table tbody tr:hover{background:#FFF9F8}.cap-model{display:flex;align-items:center;gap:11px}.cap-model-mark{width:40px;height:40px;border-radius:9px;background:#1D2129;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;letter-spacing:-.02em}.cap-model b,.cap-model span{display:block}.cap-model b{font-size:14px}.cap-model span{font-size:14px;color:#86909C;margin-top:4px}.cap-status{display:inline-flex;align-items:center;gap:5px;color:#16845B;background:#E8F7F0;border-radius:5px;padding:4px 7px;font-size:14px;font-weight:700}.cap-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#36C98F}.cap-version b,.cap-version span{display:block}.cap-version b{font-size:14px}.cap-version span{font-size:14px;color:#86909C;margin-top:4px}.cap-tags{display:flex;gap:5px;flex-wrap:wrap}.cap-tag{display:inline-flex;padding:3px 6px;border-radius:4px;background:#F2F3F5;color:#4E5969;font-size:14px;white-space:nowrap}.cap-tag.more{background:#FFF1F0;color:#E1251B}.cap-detail-btn{border:0;background:transparent;color:#E1251B;font-size:14px;font-weight:700;cursor:pointer;padding:7px 6px;border-radius:6px}.cap-detail-btn:hover{background:#FFF1F0}.cap-empty{text-align:center!important;color:#86909C!important;padding:56px!important}.cap-table-foot{height:50px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #E5E6EB;color:#86909C;font-size:14px;flex-shrink:0}.cap-table-foot div{display:flex;gap:5px}.cap-table-foot button{width:28px;height:28px;border:1px solid #E5E6EB;background:#fff;border-radius:6px;color:#697586}.cap-table-foot button.active{background:#E1251B;border-color:#E1251B;color:#fff}.cap-drawer-wrap{position:fixed;inset:0;z-index:800;display:none}.cap-drawer-wrap.open{display:block}.cap-drawer-mask{position:absolute;inset:0;background:rgba(17,24,39,.42);backdrop-filter:blur(2px)}.cap-drawer{position:absolute;top:0;right:0;width:min(760px,84vw);height:100%;background:#F7F8FA;box-shadow:-12px 0 36px rgba(29,33,41,.16);display:flex;flex-direction:column}.cap-drawer-head{height:86px;padding:0 22px;background:#fff;border-bottom:1px solid #E5E6EB;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}.cap-detail-identity{display:flex;align-items:center;gap:13px}.cap-detail-identity>span{width:46px;height:46px;border-radius:10px;background:#1D2129;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}.cap-detail-identity small{color:#E1251B;font-size:14px;font-weight:700}.cap-detail-identity h2{font-size:19px;margin:3px 0 0}.cap-detail-identity p{font-size:14px;color:#697586;margin:4px 0 0}.cap-drawer-head>button{width:34px;height:34px;border:0;background:#F2F3F5;border-radius:8px;color:#697586;cursor:pointer}.cap-drawer-body{padding:18px 22px 26px;overflow:auto}.cap-section{background:#fff;border:1px solid #E5E6EB;border-radius:10px;margin-bottom:13px;overflow:hidden}.cap-section-title{height:45px;padding:0 14px;border-bottom:1px solid #E5E6EB;display:flex;align-items:center;justify-content:space-between}.cap-section-title b{font-size:14px}.cap-section-title span{font-size:14px;color:#86909C}.cap-matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:13px}.cap-cell{min-height:78px;background:#F7F8FA;border:1px solid #ECEEF0;border-radius:8px;padding:10px}.cap-cell-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.cap-cell-head b{font-size:14px}.cap-support{font-size:14px;font-weight:700;color:#16845B}.cap-support.partial{color:#D46B08}.cap-cell p{font-size:14px;color:#86909C;line-height:1.55;margin:7px 0 0}.cap-docs{padding:0 13px}.cap-doc{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #F0F1F2}.cap-doc:last-child{border:0}.cap-doc>i{width:36px;height:36px;border-radius:8px;background:#FFF1F0;color:#E1251B;display:grid;place-items:center}.cap-doc b,.cap-doc span{display:block}.cap-doc b{font-size:14px}.cap-doc span{font-size:14px;color:#86909C;margin-top:4px}.cap-doc button{height:30px;padding:0 10px;border:1px solid #FFCCC7;background:#fff;color:#E1251B;border-radius:6px;font-size:14px;cursor:pointer}.cap-doc button:hover{background:#FFF1F0}.cap-footnote{display:flex;gap:8px;padding:11px 12px;background:#FFFBE6;border:1px solid #FFE58F;border-radius:8px;color:#8C6D1F;font-size:14px;line-height:1.55}
+    /* 能力中心：与其他列表页统一的标题、筛选和居中详情弹窗 */
+    .cap-page{max-width:1536px;margin:0 auto;padding:24px}.cap-page-head{min-height:36px;margin:0 0 20px;align-items:center}.cap-page-head h1{font-size:26px;line-height:36px;font-weight:700;letter-spacing:0;display:flex;align-items:center;gap:10px}.cap-page-head h1 i{color:#E1251B;font-size:23px}.cap-filter{min-height:94px;grid-template-columns:minmax(260px,1fr) 180px 180px 190px auto;align-items:end;padding:20px;margin-bottom:20px;border-radius:12px;box-shadow:0 1px 3px rgba(29,33,41,.04)}.cap-field{min-width:0}.cap-field label{display:block;margin-bottom:6px;color:#4E5969;font-size:14px;font-weight:600}.cap-filter select,.cap-search{width:100%;height:36px;border-radius:8px;background:#fff;font-size:15px}.cap-reset{height:36px;padding:0 15px;border-radius:8px;font-size:15px}.cap-table-shell{border-radius:12px;box-shadow:0 1px 3px rgba(29,33,41,.05)}.cap-table-head{height:49px;padding:0 24px}.cap-table-head>div{font-size:16px}.cap-table th{height:44px;padding:0 18px;font-size:14px}.cap-table td{padding:15px 18px;font-size:14.5px}.cap-model b{font-size:15px}.cap-model span,.cap-version span{font-size:14px}.cap-version b{font-size:14px}.cap-tag{font-size:14px;padding:4px 7px}.cap-status{font-size:14px;padding:5px 8px}.cap-detail-btn{font-size:14px}.cap-table-foot{height:49px;padding:0 24px;font-size:14px;background:#FAFBFC}.cap-drawer-wrap.open{display:flex;align-items:center;justify-content:center;padding:28px}.cap-drawer-mask{z-index:0}.cap-drawer{position:relative;z-index:1;top:auto;right:auto;width:min(860px,92vw);height:auto;max-height:88vh;border:1px solid #E5E6EB;border-radius:14px;box-shadow:0 20px 60px rgba(29,33,41,.22);overflow:hidden}.cap-drawer-head{height:78px}.cap-drawer-body{max-height:calc(88vh - 78px);padding:18px 22px 22px}.cap-matrix{grid-template-columns:repeat(3,1fr)}
+    @media(max-width:1100px){.cam-map-filter{right:14px;max-width:none;flex-wrap:wrap}.cam-map-filter .cam-search{width:190px}.cap-filter{grid-template-columns:1fr 1fr}.cap-reset{align-self:end}.cap-matrix{grid-template-columns:1fr 1fr}}
+  </style>
+  <link rel="stylesheet" href="jd-unified-theme.css">
+  <script defer src="jd-user-management-data.js?v=20261016-polish3"></script><script defer src="jd-user-access.js?v=20261020-camera-tree1"></script><script defer src="jd-user-identity.js?v=20261016-polish3"></script>
+<script defer src="jd-unified-nav.js?v=20261105-no-counts-fixed-nav"></script>
+<link rel="stylesheet" href="jd-core-pages-ui.css">
+<link rel="stylesheet" href="jd-device-management.css?v=20261215-health">
+<link rel="stylesheet" href="jd-readable-type.css?v=20261012"><link rel="stylesheet" href="jd-business-lists.css?v=20261012-3"><link rel="stylesheet" href="jd-controls-layout.css?v=20261012-4"><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-range3"><script defer src="jd-compact-filters.js?v=20261015-range3"></script><script src="jd-platform-devices.js?v=20261223-fixcam"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261019-alerts1"><script defer src="jd-operation-tooltip.js?v=20261019-alerts1"></script><link rel="stylesheet" href="jd-device-model-images.css?v=20261019-1"><link rel="stylesheet" href="jd-device-alerts.css?v=20261215-health"><script defer src="jd-device-model-images.js?v=20261019-2"></script><script defer src="jd-device-alerts.js?v=20261215-health"></script><link rel="stylesheet" href="jd-device-directory.css?v=20261020-cards2"><script defer src="jd-task-map-catalog.js?v=20261028-online-dog"></script><script defer src="jd-device-maps.js?v=20261112-single-map"></script><link rel="stylesheet" href="jd-device-maps.css?v=20261028-inline-relocation"><script defer src="jd-device-task-preview.js?v=20261215-health"></script><link rel="stylesheet" href="jd-device-task-preview.css?v=20261215-health"><style>
+.camera-preview-trigger{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #e0e7ef;border-radius:8px;background:#f3f6fa;color:#49637d;cursor:pointer}
+.camera-preview-trigger:hover,.camera-preview-trigger:focus-visible{background:#e8eff7;color:#264b73}
+.camera-row-group{margin-top:3px;font-size:11px;color:#64748b}
+#cameraFramePreview{position:fixed;z-index:9999;width:min(248px,calc(100vw - 16px));overflow:hidden;pointer-events:none;border:1px solid #dce3ed;border-radius:10px;background:white;box-shadow:0 8px 24px #1e293b26}
+.camera-preview-frame{position:relative;display:grid;place-items:center;aspect-ratio:16/9;background:#edf1f6;color:#56677b;font-size:12px}
+.camera-preview-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camera-preview-caption{display:grid;gap:3px;padding:9px 12px;font-size:12px;color:#53657a}
+.camera-preview-caption b{color:#24354a}
+</style>
+<style>
+html body.jd-core-pages .device-card-photo .device-card-art.camera-default-art{background:#fff!important}
+html body.jd-core-pages .device-card-photo .device-card-art img.camera-default-cover{object-fit:contain!important;box-sizing:border-box;padding:32px;transform:scale(.8);background:#fff!important}
+.camera-nvr-product{width:100%;height:100%;min-height:0;object-fit:contain;background:#fff}
+.camera-card-frame-label{position:absolute;bottom:8px;left:8px;padding:3px 6px;border-radius:4px;background:#162030c9;color:#fff;font-size:11px;line-height:1.25}
+.camera-nvr-cover-status,.camera-nvr-cover-badge{z-index:1}
+</style>
+<style>
+</style><link rel="stylesheet" href="jd-filter-wrap.css"></head>
+
+<body data-ledger-ui class="font-inter bg-light-1 text-dark min-h-screen flex flex-col jd-sidenav-active jd-core-pages jd-consistent-lists">
+
+  <!-- ============== 统一侧边导航栏 ============== -->
+  <aside class="jd-sidenav" aria-label="统一侧边导航">
+    <div class="jd-sidenav-brand" onclick="toggleSidenav()" title="折叠/展开侧边栏" aria-label="折叠或展开侧边栏">
+      <div class="jd-sidenav-brand-mark">JD</div>
+      <div class="jd-sidenav-brand-text">Robo-IFM平台</div>
+      <i class="fa fa-angle-double-left jd-sidenav-collapse-handle"></i>
+    </div>
+
+    <div class="jd-sidenav-menu">
+      <!-- 1. 设备管理 -->
+      <div class="jd-sidenav-title">设备管理</div>
+      <div class="jd-sidenav-group" data-group="device">
+        <a class="jd-sidenav-item jd-sidenav-parent" href="设备统一管理.html">
+          <i class="fa fa-cube"></i>
+          <span>设备统一管理</span>
+          <i class="fa fa-chevron-down jd-sidenav-caret"></i>
+        </a>
+        <div class="jd-sidenav-sub" id="deviceSub">
+          <a class="jd-sidenav-sub-item" href="设备统一管理.html#robot" data-tab="robot">
+            <i class="fa fa-android"></i>
+            <span>机器人设备管理</span>
+          </a>
+          <a class="jd-sidenav-sub-item" href="设备统一管理.html#camera" data-tab="camera">
+            <i class="fa fa-video-camera"></i>
+            <span>固定摄像头管理</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. 地图服务 -->
+      <div class="jd-sidenav-title">地图服务</div>
+      <a class="jd-sidenav-item" href="统一地图服务.html">
+        <i class="fa fa-map"></i>
+        <span>统一地图服务</span>
+      </a>
+
+      <!-- 3. 任务管理 -->
+      <div class="jd-sidenav-title">任务管理</div>
+      <a class="jd-sidenav-item" href="固定任务.html">
+        <i class="fa fa-clipboard"></i>
+        <span>固定任务</span>
+      </a>
+      <a class="jd-sidenav-item" href="临时任务.html">
+        <i class="fa fa-bolt"></i>
+        <span>事件作业模版</span>
+      </a>
+      <a class="jd-sidenav-item" href="固定任务记录.html">
+        <i class="fa fa-list-alt"></i>
+        <span>固定任务结果</span>
+      </a>
+      <a class="jd-sidenav-item" href="临时记录.html">
+        <i class="fa fa-history"></i>
+        <span>事件处置结果</span>
+      </a>
+
+      <!-- 4. 调度引擎 -->
+      <div class="jd-sidenav-title">识别中心</div>
+      <a class="jd-sidenav-item" href="识别结果管理.html">
+        <i class="fa fa-eye"></i>
+        <span>识别结果管理</span>
+      </a>
+
+      <!-- 6. AI中心 -->
+    </div>
+
+    <div class="jd-sidenav-foot">
+      <div class="jd-sidenav-avatar">A</div>
+      <div class="jd-sidenav-user">
+        <div class="n">Admin</div>
+        <div class="r">超级管理员</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============== 主内容 ============== -->
+  <main id="deviceLedgerPage" class="flex-1 container mx-auto px-6 py-6 flex flex-col min-h-0">
+
+    <!-- 页面标题 -->
+    <div class="mb-5 flex items-end justify-between gap-4 flex-wrap">
+      <div>
+        <h1 class="text-2xl font-bold text-dark flex items-center gap-2">
+          <i id="devicePageTitleIcon" class="fa fa-android text-primary"></i> <span id="devicePageTitle">机器人设备管理</span>
+        </h1>
+      </div>
+      <div class="flex gap-3 items-center flex-wrap">
+        <button class="btn" data-tab-filter="robot" onclick="openDeviceTypeManager()"><i class="fa fa-picture-o" aria-hidden="true"></i>设备图片配置</button>
+        <div class="view-toggle">
+          <button id="viewListBtn" onclick="switchView('list')" title="列表视图"><i class="fa fa-list-ul"></i>列表</button>
+          <button id="viewCardBtn" onclick="switchView('card')" title="卡片视图"><i class="fa fa-th-large"></i>卡片</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="device-ledger-layout">
+      <aside id="cameraOrgPanel" class="camera-org-panel" aria-label="摄像头组织架构">
+        <div class="camera-org-title">组织架构</div>
+        <label class="camera-org-search"><i class="fa fa-search" aria-hidden="true"></i><input id="cameraOrgSearch" placeholder="搜索组织或分组" aria-label="搜索组织或分组" oninput="renderCameraOrgTree()"></label>
+        <div id="cameraOrgTree" class="camera-org-tree" aria-label="摄像头分组"></div>
+      </aside>
+      <section class="device-ledger-content">
+      <nav id="cameraLevelNav" class="camera-level-nav" aria-label="摄像头浏览路径" hidden></nav>
+    <!-- 筛选 -->
+    <div class="bg-white rounded-xl shadow-sm border border-light-2 p-5 mb-5 device-filter-panel">
+      <div class="flex flex-wrap items-end gap-3 list-filter-grid">
+        <div class="w-44">
+          <label class="form-label">设备名称或编码</label>
+          <input class="form-input" id="q" placeholder="输入名称 / 设备编码">
+        </div>
+        <div class="w-32" data-tab-filter="robot"><label class="form-label" for="deviceTypeFilter">设备类型</label><select class="form-select" id="deviceTypeFilter" onchange="updateModelFilter()"><option value="">全部设备类型</option><option>无人车</option><option>巡逻车</option><option>清洁车</option><option>巡检狗</option></select></div>
+        <div class="w-36" data-tab-filter="robot">
+          <label class="form-label">厂商</label>
+          <select class="form-select" id="vendorFilter" onchange="updateModelFilter()">
+            <option value="">全部厂商</option>
+            <option>智元</option><option>万为</option><option>九识</option><option>有鹿</option>
+          </select>
+        </div>
+        <div class="w-36" data-tab-filter="robot">
+          <label class="form-label">型号</label>
+          <select class="form-select" id="modelFilter"><option value="">全部型号</option></select>
+        </div>
+        <div class="w-32" data-tab-filter="all">
+          <label class="form-label">连接状态</label>
+          <select class="form-select" id="onlineFilter">
+            <option value="全部">全部连接状态</option>
+            <option>在线</option>
+            <option>离线</option>
+          </select>
+        </div>
+        <div class="w-32" data-tab-filter="robot">
+          <label class="form-label">设备状态</label>
+          <select class="form-select" id="workFilter">
+            <option value="设备状态">全部设备状态</option>
+            <option>空闲</option>
+            <option>任务中</option>
+            <option>充电中</option>
+          </select>
+        </div>
+        <div data-tab-filter="robot"><label class="form-label" for="capPick">设备能力</label><select id="capPick" class="form-select" aria-label="设备能力" multiple data-empty="全部能力"></select></div>
+        <div class="ml-1 flex items-center gap-2 list-filter-actions">
+          <button class="px-4 py-1.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all text-sm font-medium shadow-sm h-9 flex items-center justify-center jd-action-btn jd-action-primary" onclick="filterRows()">
+            <i class="fa fa-search"></i> 查询
+          </button>
+          <button onclick="resetRows()" class="px-4 py-1.5 bg-white border border-light-2 text-dark-2 rounded-lg hover:text-primary hover:border-primary transition-all text-sm font-medium h-9 flex items-center justify-center jd-action-btn jd-action-secondary">
+            <i class="fa fa-refresh"></i> 重置
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 表格 / 卡片视图 容器 -->
+    <div class="bg-white rounded-xl shadow-sm border border-light-2 flex flex-col flex-1 overflow-hidden device-view-shell jd-unified-list">
+      <!-- 表头说明栏 -->
+      <div class="jd-list-head"><span id="viewTitle">设备列表</span><span class="list-bar-count">共 <b id="deviceCount">0</b> 条结果</span></div>
+
+      <!-- 列表视图 -->
+      <div id="listContainer" class="overflow-x-auto scrollbar-thin flex-1" style="display:none">
+        <table class="w-full text-sm text-left border-collapse min-w-[1200px]">
+          <thead class="bg-light-1/60 text-dark-2 sticky top-0 z-10">
+            <tr class="text-xs uppercase tracking-wide" id="deviceTableHeadRow">
+              
+              <th class="px-4 py-3.5 font-semibold whitespace-nowrap">设备信息</th>
+              <th class="px-4 py-3.5 font-semibold whitespace-nowrap">类型</th>
+              <th class="px-4 py-3.5 font-semibold whitespace-nowrap">连接状态</th>
+              <th class="px-4 py-3.5 font-semibold whitespace-nowrap">设备状态 / 作业</th><th class="ledger-stat">剩余电量</th><th class="ledger-stat">健康状态</th>
+              
+              
+              <th class="px-4 py-3.5 font-semibold whitespace-nowrap">能力</th>
+              <th class="px-4 py-3.5 font-semibold whitespace-nowrap">最近在线</th>
+              <th class="px-4 py-3.5 font-semibold whitespace-nowrap w-[140px] text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-2" id="rows"></tbody>
+        </table>
+      </div>
+
+      <!-- 卡片视图 -->
+      <div id="cardContainer" class="flex-1 overflow-y-auto" style="display:block">
+        <div id="cards" class="card-grid"></div>
+      </div>
+
+      <!-- 摄像头地图视图 -->
+      <div id="mapContainer" class="bg-white rounded-xl shadow-sm border border-light-2 flex-1 overflow-hidden" style="display:none">
+        <div class="cam-map-wrap">
+          <div class="cam-map-stage" id="camMapStage">
+            <div class="cam-map-filter" aria-label="地图摄像头筛选">
+              <div class="cam-search"><i class="fa fa-search"></i><input id="camMapSearch" placeholder="搜索摄像头名称或编码" oninput="renderCamMap()"></div>
+              <select id="camMapStatusFilter" onchange="renderCamMap()"><option value="">全部状态</option><option value="在线">在线</option><option value="离线">离线</option></select>
+              <select id="camMapRegionFilter" onchange="renderCamMap()"><option value="">全部区域</option><option value="北门">北门</option><option value="库区">库区</option><option value="仓库">仓库</option><option value="主通道">主通道</option><option value="充电区">充电区</option><option value="物流区">物流区</option></select>
+              <button class="cam-map-filter-reset" type="button" onclick="resetCamMapFilter()" title="重置筛选"><i class="fa fa-refresh"></i></button>
+            </div>
+            <!-- 工具条 -->
+            <div class="cam-map-toolbar">
+              <button class="cam-map-tool" id="camMapZoomInBtn" onclick="camMapZoom('in')" title="放大"><i class="fa fa-plus"></i></button>
+              <button class="cam-map-tool" id="camMapZoomOutBtn" onclick="camMapZoom('out')" title="缩小"><i class="fa fa-minus"></i></button>
+              <button class="cam-map-tool" id="camMapZoomFitBtn" onclick="camMapZoom('fit')" title="重置视图"><i class="fa fa-expand"></i></button>
+            </div>
+            <!-- 图例 -->
+            <div class="cam-map-legend">
+              <h4><i class="fa fa-info-circle text-primary"></i> 摄像头图例</h4>
+              <div class="cam-map-legend-item"><span class="cam-map-legend-dot online"></span> 在线摄像头</div>
+              <div class="cam-map-legend-item"><span class="cam-map-legend-dot offline"></span> 离线 / 断连</div>
+              <div class="cam-map-legend-item" style="margin-top:6px;padding-top:6px;border-top:1px dashed #E5E6EB;color:#94A3B8;font-size:14px">
+                <i class="fa fa-hand-pointer-o"></i> 点击摄像头查看实时视频
+              </div>
+            </div>
+            <!-- 统计 -->
+            <div class="cam-map-stat" id="camMapStat">
+              共 <b id="camMapTotal">0</b> 台摄像头
+              <span style="color:#E5E6EB">|</span>
+              <span style="color:#E1251B"><span class="dot-online"></span><b id="camMapOnline">0</b> 在线</span>
+              <span style="color:#94A3B8"><span class="dot-offline"></span><b id="camMapOffline">0</b> 离线</span>
+            </div>
+            <div class="cam-map-empty" id="camMapEmpty"><i class="fa fa-search mr-1"></i>没有符合条件的摄像头</div>
+            <!-- SVG 地图 -->
+            <svg id="camMapSvg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet">
+              <g id="camMapBase">
+                <!-- 简化园区底图:6 个区域块 + 主干道 + 区域标签 -->
+                <rect class="cam-map-road-edge" x="60" y="50" width="880" height="540" rx="14"/>
+                <rect class="cam-map-road"     x="70" y="60" width="860" height="520" rx="10"/>
+                <line class="cam-map-road-lane" x1="500" y1="60" x2="500" y2="580"/>
+                <line class="cam-map-road-lane" x1="70" y1="320" x2="930" y2="320"/>
+
+                <!-- 北门区 (左上) -->
+                <rect class="cam-map-region" data-region="北门" x="90" y="80" width="240" height="120" rx="10"/>
+                <text class="cam-map-region-label" x="210" y="148">园区北门</text>
+
+                <!-- 库区 (右上) -->
+                <rect class="cam-map-region" data-region="库区" x="650" y="100" width="270" height="160" rx="10"/>
+                <text class="cam-map-region-label" x="785" y="185">一层库区</text>
+
+                <!-- 仓库 (中下,左) -->
+                <rect class="cam-map-region" data-region="仓库" x="90" y="370" width="370" height="200" rx="10"/>
+                <text class="cam-map-region-label" x="275" y="475">二号仓库</text>
+
+                <!-- 主通道 (中) -->
+                <rect class="cam-map-region" data-region="主通道" x="340" y="220" width="300" height="90" rx="10"/>
+                <text class="cam-map-region-label" x="490" y="270">员工主通道</text>
+
+                <!-- 充电区 (右下) -->
+                <rect class="cam-map-region" data-region="充电区" x="650" y="430" width="270" height="140" rx="10"/>
+                <text class="cam-map-region-label" x="785" y="505">2 号充电点</text>
+
+                <!-- 物流区 (中右) -->
+                <rect class="cam-map-region" data-region="物流区" x="650" y="280" width="270" height="130" rx="10"/>
+                <text class="cam-map-region-label" x="785" y="350">物流区</text>
+              </g>
+              <!-- 摄像头 pin 由 JS 动态插入到 #camMapPins -->
+              <g id="camMapPins"></g>
+            </svg>
+          </div>
+          <!-- 右侧选中详情面板 -->
+          <aside class="cam-map-detail" id="camMapDetail">
+            <div class="cam-map-detail-empty">
+              <i class="fa fa-video-camera"></i>
+              <div style="font-size:15px;font-weight:600">点击地图上的摄像头</div>
+              <div style="font-size:14px;line-height:1.6">查看实时视频流与设备详情</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+      <!-- 分页 -->
+      <div class="jd-list-pagination px-6 py-3.5 border border-light-2 rounded-xl flex items-center justify-between bg-white flex-shrink-0 device-pagination">
+        <div class="text-xs text-dark-2 flex items-center gap-3">
+          <span>共 <span class="text-primary font-bold" id="deviceCountFoot">5</span> 条结果</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-light-2 text-dark-2 disabled:opacity-40 hover:border-primary hover:text-primary transition-colors" disabled aria-label="上一页"><i class="fa fa-angle-left text-xs"></i></button>
+          <button class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-white text-sm font-medium shadow-sm">1</button>
+          <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-light-2 text-dark-2 opacity-40" disabled aria-label="下一页"><i class="fa fa-angle-right text-xs"></i></button>
+        </div>
+      </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- ============== 设备接入能力中心 ============== -->
+  <main id="capabilityCenterPage" class="cap-page" style="display:none">
+    <header class="cap-page-head">
+      <h1><i class="fa fa-connectdevelop"></i> 设备接入能力中心</h1>
+    </header>
+
+    <section class="cap-filter">
+      <div class="cap-field cap-field-search"><label for="capKeyword">厂商或设备型号</label><input class="form-input" id="capKeyword" placeholder="输入厂商 / 型号" onkeydown="if(event.key==='Enter')renderCapabilityModels()"></div>
+      <div class="cap-field"><label>设备厂商</label><select id="capVendor" ><option value="">全部厂商</option><option>智元</option><option>万为</option><option>九识</option></select></div>
+      <div class="cap-field"><label>设备类型</label><select id="capType" ><option value="">全部设备类型</option><option>巡检狗</option><option>巡逻车</option><option>无人车</option></select></div>
+      <div class="cap-field"><label>标准能力</label><select id="capAbility" ><option value="">全部标准能力</option><option>云台 PTZ 控制</option><option>云台拍照</option><option>云台录像</option><option>双向对讲</option><option>语音播报</option><option>红蓝灯警示</option><option>爆闪</option><option>照明</option><option>车辆双闪</option><option>靠边停车</option><option>清洁</option></select></div>
+      <div class="cap-filter-actions">
+        <button class="btn primary jd-action-btn jd-action-primary" onclick="renderCapabilityModels()"><i class="fa fa-search"></i> 查询</button>
+        <button class="btn jd-action-btn jd-action-secondary" onclick="resetCapabilityFilter()"><i class="fa fa-refresh"></i> 重置</button>
+      </div>
+    </section>
+
+    <section class="cap-table-shell jd-unified-list">
+      <div class="jd-list-head"><span>兼容型号列表</span><span class="list-bar-count">共 <b id="capModelCount">3</b> 条结果</span></div>
+      <div class="cap-table-scroll">
+        <table class="cap-table">
+          <thead><tr><th>厂商 / 设备型号</th><th>设备类型</th><th>适配状态</th><th>接入版本</th><th>标准能力</th><th>最近更新</th><th>操作</th></tr></thead>
+          <tbody id="capModelRows"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer class="jd-list-pagination cap-table-foot"><span>共 <b id="capModelFootCount">3</b> 条结果</span><div><button disabled aria-label="上一页"><i class="fa fa-angle-left"></i></button><button class="active">1</button><button disabled aria-label="下一页"><i class="fa fa-angle-right"></i></button></div></footer>
+  </main>
+
+  <div class="cap-drawer-wrap" id="capDrawerWrap" aria-hidden="true">
+    <div class="cap-drawer-mask" onclick="closeCapabilityDetail()"></div>
+    <aside class="cap-drawer" role="dialog" aria-modal="true" aria-labelledby="capDetailName">
+      <header class="cap-drawer-head"><div class="cap-detail-identity"><span id="capDetailMark">D1</span><div><small id="capDetailVendor">智元</small><h2 id="capDetailName">D1 MAX</h2><p id="capDetailMeta">巡检狗 · 已适配</p></div></div><button onclick="closeCapabilityDetail()" aria-label="关闭"><i class="fa fa-times"></i></button></header>
+      <div class="cap-drawer-body" id="capDrawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- ============== Drawer ============== -->
+  <div id="drawerWrap" class="hidden">
+    <div class="drawer-mask" onclick="closeDrawer()"></div>
+    <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="dName">
+      <div class="drawer-head">
+        <div class="drawer-title">
+          <div class="dev-icon" id="dIcon">机</div>
+          <div>
+            <h2 id="dName">设备详情</h2>
+            <div class="meta-row">
+              <div class="code" id="dCode"></div>
+              <span class="cell-sub" id="dExtra"></span>
+            </div>
+            <div class="device-header-status" id="deviceHeaderStatus"></div>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn primary" onclick="openCockpit()">进入远程控制与视频驾驶舱 ↗</button>
+          <button class="close" aria-label="关闭设备详情" onclick="closeDrawer()">×</button>
+        </div>
+      </div>
+      <div class="tabs hidden" id="tabs"></div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </section>
+  </div>
+
+  <!-- ============== Modal ============== -->
+  <div id="modalWrap" class="hidden">
+    <div class="modal-mask" onclick="closeModal()"></div>
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <h2 id="modalTitle"></h2>
+        </div>
+        <button class="close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal()">取消</button>
+        <button class="btn primary" onclick="saveModal()">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== 实时视频弹窗(LIVE) ============== -->
+  <div class="live-wrap" id="liveWrap" onclick="if(event.target===this)closeLive()">
+    <div class="live-modal" role="dialog" aria-modal="true" aria-labelledby="liveTitle">
+      <div class="live-head">
+        <span class="live-status">LIVE</span>
+        <h3 id="liveTitle">实时视频</h3>
+        <span style="font-size:14px;color:rgba(255,255,255,.5)" id="liveMeta"></span>
+        <button class="live-close" onclick="closeLive()" aria-label="关闭"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="live-content">
+        <div class="live-screen" id="liveScreen"><!-- 占位视频图 + LIVE 角标由 JS 注入 --></div>
+      </div>
+      <div class="live-foot">
+        <div class="live-actions">
+          <button onclick="toast('已截图保存到本地相册')"><i class="fa fa-camera"></i> 截图</button>
+          <button id="liveRecordBtn" onclick="toggleLiveRecording(this)"><i class="fa fa-circle"></i> 录屏</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== Toast ============== -->
+  <div id="toast" class="toast hidden"></div>
+
+<script>
+// ============== 设备装载物品常量(可编辑下拉用) ==============
+const LOADABLE_ITEMS = [
+  {id:'extinguisher', name:'灭火器',     defaultNote:'干粉 4kg'},
+  {id:'first_aid',    name:'医疗急救包', defaultNote:'—'},
+  {id:'clean_tool',   name:'清洁工具组', defaultNote:'尘推 / 抹布'},
+  {id:'cargo',        name:'载货',       defaultNote:'—'},
+  {id:'detector',     name:'气体检测仪', defaultNote:'—'},
+  {id:'signage',      name:'警示标识牌', defaultNote:'—'},
+  {id:'speaker_ext',  name:'外置喊话器', defaultNote:'—'},
+  {id:'light_ext',    name:'辅助照明灯', defaultNote:'—'},
+  {id:'sprayer',      name:'消毒喷雾器', defaultNote:'—'},
+  {id:'other',        name:'其他物品',   defaultNote:'—'}
+];
+
+// ============== 任务状态辅助 ==============
+function statusTag(s){
+  const m={ '待执行':'amber', '执行中':'blue', '已完成':'green', '已取消':'gray', '回充中':'amber' };
+  return `<span class="tag ${m[s]||'blue'}"><i class="dot"></i>${s}</span>`;
+}
+
+// ============== 视频汇聚平台摄像头池(模拟从汇聚平台拉取) ==============
+// x / y: 地图视图下的 pin 坐标(viewBox 1000×640); region: 所属园区区域,用于详情过滤
+const CAMERA_POOL = [
+  {name:'北门西侧摄像头',    code:'CAM-101', area:'园区北门',  conn:'在线', channel:'通道 01', vendor:'海康威视', model:'DS-2CD7A',  streamUrl:'rtsp://10.0.1.101/ch01', x:170, y:118, region:'北门'},
+  {name:'库区东门摄像头',    code:'CAM-102', area:'一层库区',  conn:'在线', channel:'通道 02', vendor:'海康威视', model:'DS-2CD7A',  streamUrl:'rtsp://10.0.1.102/ch01', x:800, y:175, region:'库区'},
+  {name:'二号仓库外侧',      code:'CAM-103', area:'二号仓库',  conn:'在线', channel:'通道 03', vendor:'大华',     model:'DH-IPC',    streamUrl:'rtsp://10.0.1.103/ch01', x:215, y:455, region:'仓库'},
+  {name:'充电桩区',          code:'CAM-104', area:'2号充电点', conn:'在线', channel:'通道 04', vendor:'海康威视', model:'DS-2CD7A',  streamUrl:'rtsp://10.0.1.104/ch01', x:765, y:495, region:'充电区'},
+  {name:'员工通道',          code:'CAM-105', area:'主通道',    conn:'在线', channel:'通道 05', vendor:'海康威视', model:'DS-2CD7A',  streamUrl:'rtsp://10.0.1.105/ch01', x:480, y:295, region:'主通道'},
+  {name:'物流入口',          code:'CAM-106', area:'物流区',    conn:'在线', channel:'通道 06', vendor:'宇视',     model:'UNV-IPC',   streamUrl:'rtsp://10.0.1.106/ch01', x:830, y:355, region:'物流区'}
+];
+
+// ============== 设备占位图(按 type 返回 SVG 字符串) ==============
+function placeholderImg(type){
+  const svg={
+    '巡逻机器人':  '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="14" width="24" height="32" rx="4" stroke="#E1251B" stroke-width="2"/><circle cx="32" cy="26" r="4" fill="#E1251B"/><rect x="24" y="36" width="16" height="4" rx="1" fill="#E1251B"/><circle cx="26" cy="50" r="4" stroke="#E1251B" stroke-width="2"/><circle cx="38" cy="50" r="4" stroke="#E1251B" stroke-width="2"/><rect x="28" y="10" width="8" height="4" rx="1" fill="#E1251B"/></svg>',
+    '巡检狗':  '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="22" y="20" width="20" height="20" rx="3" stroke="#52C41A" stroke-width="2"/><circle cx="32" cy="30" r="3" fill="#52C41A"/><rect x="18" y="42" width="6" height="14" rx="1" stroke="#52C41A" stroke-width="2"/><rect x="40" y="42" width="6" height="14" rx="1" stroke="#52C41A" stroke-width="2"/></svg>',
+    '巡逻车':      '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="26" width="40" height="18" rx="3" stroke="#FAAD14" stroke-width="2"/><rect x="18" y="20" width="28" height="10" rx="2" stroke="#FAAD14" stroke-width="2"/><circle cx="22" cy="48" r="4" stroke="#FAAD14" stroke-width="2"/><circle cx="42" cy="48" r="4" stroke="#FAAD14" stroke-width="2"/></svg>',
+    '清洁车':  '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="16" y="20" width="32" height="28" rx="4" stroke="#722ED1" stroke-width="2"/><circle cx="32" cy="34" r="6" stroke="#722ED1" stroke-width="2"/><rect x="20" y="48" width="24" height="4" rx="1" fill="#722ED1"/></svg>',
+    '固定摄像头':  '<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="22" width="32" height="20" rx="3" stroke="#36CFC9" stroke-width="2"/><circle cx="44" cy="32" r="8" stroke="#36CFC9" stroke-width="2"/><circle cx="44" cy="32" r="4" fill="#36CFC9"/><rect x="10" y="42" width="20" height="2" rx="1" fill="#36CFC9"/></svg>'
+  };
+  return svg[type]||(type==='无人车'?svg['巡逻车']:svg['巡检狗']);
+}
+
+const devices=window.JDPlatformDevices.read();
+let current=devices[0],pendingState=null,viewMode='list';
+const deviceViews={robot:'list',camera:'card'};
+let selectedCameraGroup='',collapsedCameraGroups=new Set();
+const cameraNvrs=window.JDPlatformDevices.nvrs();
+let selectedCameraNvr='',cameraParentFilters=null;
+function badge(text){let c=text==='在线'||text==='正常'||text==='启用'?'green':text==='离线'||text==='禁用'?'red':text==='任务中'||text==='充电中'||text==='监控中'?'blue':'gray';return `<span class="tag ${c}"><i class="dot"></i>${text}</span>`}
+function switchView(mode){
+  if(mode==='map')mode='card';
+  deviceViews[document.body.dataset.tab||'robot']=mode;
+  viewMode=mode;
+  document.body.dataset.view=mode;
+  ['viewListBtn','viewCardBtn','viewMapBtn'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.classList.remove('active');
+  });
+  const mapBtn={
+    list:document.getElementById('viewListBtn'),
+    card:document.getElementById('viewCardBtn'),
+    map: document.getElementById('viewMapBtn')
+  }[mode];
+  if(mapBtn) mapBtn.classList.add('active');
+  const list=document.getElementById('listContainer');
+  const card=document.getElementById('cardContainer');
+  const map =document.getElementById('mapContainer');
+  if(list) list.style.display=(mode==='list')?'':'none';
+  if(card) card.style.display=(mode==='card')?'':'none';
+  if(map)  map.style.display =(mode==='map') ?'flex':'none';
+  // 视图标题与统计
+  const t=document.getElementById('viewTitle');
+  if(t) t.textContent= mode==='map' ? '摄像头地图视图' : '设备列表';
+  const countEl=document.getElementById('deviceCount');
+  if(countEl){
+    const filtered=(typeof tabFilteredDevices==='function')?tabFilteredDevices():devices;
+    countEl.textContent=filtered.length;
+  }
+  if(mode==='map'){ renderCamMap(); }
+  else if(mode==='list'){ renderRows(); }
+  else if(mode==='card'){ renderRows(); }
+}
+
+// ============== 摄像头地图视图 ==============
+const CAM_MAP_VIEW={x:0,y:0,s:1};
+let camMapDrag=null;
+function camMapZoom(op){
+  const svg=document.getElementById('camMapSvg'); if(!svg) return;
+  if(op==='in')  CAM_MAP_VIEW.s=Math.min(2.5,CAM_MAP_VIEW.s*1.2);
+  if(op==='out') CAM_MAP_VIEW.s=Math.max(0.5,CAM_MAP_VIEW.s/1.2);
+  if(op==='fit'){ CAM_MAP_VIEW.x=0; CAM_MAP_VIEW.y=0; CAM_MAP_VIEW.s=1; }
+  const base=document.getElementById('camMapBase');
+  if(base) base.setAttribute('transform',`translate(${CAM_MAP_VIEW.x} ${CAM_MAP_VIEW.y}) scale(${CAM_MAP_VIEW.s})`);
+}
+
+function renderCamMap(){
+  const q=(document.getElementById('camMapSearch')?.value||'').trim().toLowerCase();
+  const status=document.getElementById('camMapStatusFilter')?.value||'';
+  const region=document.getElementById('camMapRegionFilter')?.value||'';
+  const cams=getAllMapCameras().filter(c=>(!q||`${c.name} ${c.code}`.toLowerCase().includes(q))&&(!status||c.conn===status)&&(!region||c.region===region));
+  const svg=document.getElementById('camMapSvg');
+  const stage=document.getElementById('camMapStage');
+  if(!svg||!stage) return;
+
+  const pins=cams.map(c=>{
+    const online=c.conn==='在线';
+    const safeName=String(c.name||'固定摄像头').replace(/[<>&"']/g,ch=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[ch]));
+    const tipWidth=Math.min(160,Math.max(76,String(c.name||'').length*13+20));
+    const cx=typeof c.x==='number'?c.x:500, cy=typeof c.y==='number'?c.y:300;
+    return `
+      <g class="cam-map-pin${online?'':' offline'}" data-cam-id="${c.id}" onclick="openCamFromMap(${c.id})" transform="translate(${cx} ${cy})">
+        <circle class="cam-map-pin-pulse" r="10"></circle>
+        <circle class="cam-map-pin-circle ${online?'online':'offline'}" r="9"></circle>
+        <path class="cam-map-pin-glyph" d="M-3.5,-3.2 L3.5,-3.2 Q4.6,-3.2 4.6,-2.1 L4.6,2.1 Q4.6,3.2 3.5,3.2 L-3.5,3.2 Q-4.6,3.2 -4.6,2.1 L-4.6,-2.1 Q-4.6,-3.2 -3.5,-3.2 Z M4.6,-1 L7,-1.5 Q7.5,-1.5 7.5,-1 L7.5,1 Q7.5,1.5 7,1.5 L4.6,1 Z"/>
+        <g class="cam-map-pin-tooltip" transform="translate(0 -31)"><rect x="${-tipWidth/2}" y="-13" width="${tipWidth}" height="24" rx="6"></rect><text y="3">${safeName}</text></g>
+      </g>`;
+  }).join('');
+  const pinsG=document.getElementById('camMapPins');
+  if(pinsG) pinsG.innerHTML=pins;
+
+  const totalEl=document.getElementById('camMapTotal');
+  const onlineEl=document.getElementById('camMapOnline');
+  const offlineEl=document.getElementById('camMapOffline');
+  if(totalEl)   totalEl.textContent=cams.length;
+  if(onlineEl)  onlineEl.textContent=cams.filter(c=>c.conn==='在线').length;
+  if(offlineEl) offlineEl.textContent=cams.filter(c=>c.conn!=='在线').length;
+  const empty=document.getElementById('camMapEmpty');if(empty)empty.style.display=cams.length?'none':'block';
+
+  // 拖拽地图(简单 pan)
+  svg.onmousedown=e=>{
+    if(e.target.closest('.cam-map-pin')) return;
+    camMapDrag={x:e.clientX,y:e.clientY,ox:CAM_MAP_VIEW.x,oy:CAM_MAP_VIEW.y};
+    svg.classList.add('dragging');
+  };
+  svg.onmousemove=e=>{
+    if(!camMapDrag) return;
+    CAM_MAP_VIEW.x=camMapDrag.ox+(e.clientX-camMapDrag.x);
+    CAM_MAP_VIEW.y=camMapDrag.oy+(e.clientY-camMapDrag.y);
+    const base=document.getElementById('camMapBase');
+    if(base) base.setAttribute('transform',`translate(${CAM_MAP_VIEW.x} ${CAM_MAP_VIEW.y}) scale(${CAM_MAP_VIEW.s})`);
+  };
+  const endDrag=()=>{ camMapDrag=null; svg.classList.remove('dragging'); };
+  svg.onmouseup=endDrag; svg.onmouseleave=endDrag;
+  // 滚轮缩放
+  svg.onwheel=e=>{ e.preventDefault(); camMapZoom(e.deltaY<0?'in':'out'); };
+  // 工具条 active 状态重置
+  ['camMapZoomInBtn','camMapZoomOutBtn','camMapZoomFitBtn'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.classList.remove('active');
+  });
+}
+
+function getAllMapCameras(){
+  const pool=CAMERA_POOL.map((c,index)=>({id:1000+index,name:c.name,code:c.code,short:'摄',type:'固定摄像头',vendor:c.vendor,model:c.model,conn:c.conn,biz:c.conn==='在线'?'监控中':'离线',health:c.conn==='在线'?'正常':'通信异常',access:'视频汇聚平台',last:c.conn==='在线'?'刚刚':'12 分钟前',pos:c.area+' · 固定',area:c.area,region:c.region,x:c.x,y:c.y,streamUrl:c.streamUrl,channels:[c.channel],resolution:'1920×1080 · 25fps',storageDays:30,thumb:`https://picsum.photos/seed/${encodeURIComponent(c.code)}/640/360`}));
+  const managed=devices.filter(d=>d.type==='固定摄像头'&&!pool.some(c=>c.code===d.code));
+  return [...managed,...pool];
+}
+function findCameraById(id){return getAllMapCameras().find(c=>String(c.id)===String(id));}
+function resetCamMapFilter(){document.getElementById('camMapSearch').value='';document.getElementById('camMapStatusFilter').value='';document.getElementById('camMapRegionFilter').value='';renderCamMap();}
+function openCamFromMap(id){selectCamOnMap(id);openLive(id);}
+
+function selectCamOnMap(id){
+  const c=findCameraById(id);
+  if(!c) return;
+  const isManaged=devices.some(item=>String(item.id)===String(c.id));
+  const detail=document.getElementById('camMapDetail');
+  if(!detail) return;
+  const esc=s=>(s==null?'—':String(s).replace(/[<>&"']/g,ch=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[ch])));
+  const channels=(c.channels&&c.channels.length)?c.channels.join(' · '):'—';
+  const resolution=c.resolution||'1920×1080 · 25fps';
+  const storage=c.storageDays?`${c.storageDays} 天`:'—';
+  const vendorModel=`${c.vendor||''} ${c.model||''}`.trim()||'—';
+  const area=c.area||c.pos||'—';
+  const stream=c.streamUrl||'—';
+  const thumb=`https://picsum.photos/seed/${encodeURIComponent(c.code)}/640/360`;
+  detail.innerHTML=`
+    <div class="cam-map-detail-thumb" onclick="openLive(${c.id})" title="点击查看实时视频">
+      <div class="live-dot">LIVE</div>
+      <img src="${thumb}" alt="${esc(c.name)}" onerror="this.style.opacity=.4">
+      <div class="play-overlay"><i class="fa fa-play-circle"></i></div>
+    </div>
+    <h3 style="margin:0 0 4px;font-size:17px;font-weight:700;color:#1D2129">${esc(c.name)}</h3>
+    <div style="font-size:14px;color:#94A3B8;margin-bottom:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="mono" style="background:#F2F3F5;padding:2px 6px;border-radius:4px">${esc(c.code)}</span>
+      <span>·</span>
+      <span><i class="fa fa-map-marker" style="color:#E1251B"></i> ${esc(area)}</span>
+      ${c.region?`<span>·</span><span style="color:#E1251B">${esc(c.region)}</span>`:''}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px;font-size:14.5px">
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #F0F1F3">
+        <span style="color:#86909C">厂商 / 型号</span><span style="color:#1D2129;font-weight:500">${esc(vendorModel)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #F0F1F3">
+        <span style="color:#86909C">通道</span><span style="color:#1D2129;font-weight:500">${esc(channels)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #F0F1F3">
+        <span style="color:#86909C">状态</span><span class="tag ${c.conn==='在线'?'green':'gray'}"><i class="dot"></i>${esc(c.conn||'—')}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #F0F1F3">
+        <span style="color:#86909C">健康度</span><span style="color:#1D2129;font-weight:500">${esc(c.health||'—')}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #F0F1F3">
+        <span style="color:#86909C">分辨率</span><span style="color:#1D2129;font-weight:500">${esc(resolution)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #F0F1F3">
+        <span style="color:#86909C">录像存储</span><span style="color:#1D2129;font-weight:500">${esc(storage)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0">
+        <span style="color:#86909C">流地址</span><span class="mono" style="font-size:14px;color:#E1251B;background:#F2F5FF;padding:2px 6px;border-radius:4px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(stream)}">${esc(stream)}</span>
+      </div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:8px">
+      <button class="btn primary sm flex-1" onclick="openLive(${c.id})">
+        <i class="fa fa-play-circle"></i> 观看实时视频
+      </button>
+      ${isManaged?`<button class="btn sm" onclick="openDrawer(${c.id})" title="查看完整档案"><i class="fa fa-list-alt"></i></button>`:''}
+    </div>
+  `;
+}
+
+// ============== 实时视频弹窗控制 ==============
+let liveTimer=null, liveSec=0;
+function openLive(id){
+  const c=findCameraById(id)||devices.find(x=>x.id===id);
+  if(!c){ toast('未找到该摄像头'); return; }
+  const esc=s=>String(s==null?'':s).replace(/[<>&"']/g,ch=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[ch]));
+  const liveImg=`https://picsum.photos/seed/${encodeURIComponent(c.code)}/1280/720`;
+  document.getElementById('liveTitle').textContent=c.name||'实时视频';
+  document.getElementById('liveMeta').innerHTML=`<span class="live-head-chip online">${esc(c.conn||'—')}</span><span class="live-head-chip"><i class="fa fa-map-marker"></i>${esc(c.area||c.region||c.pos||'—')}</span><span class="live-head-chip"><i class="fa fa-building"></i>${esc(cameraGroupName(c))}</span>`;
+  document.getElementById('liveScreen').innerHTML=`
+    <img src="${liveImg}" alt="实时视频" onerror="this.style.opacity=.4">
+    <div class="live-overlay">
+      <span>● LIVE · ${esc(c.name)}</span>
+      <span>${new Date().toLocaleDateString('zh-CN')}</span>
+    </div>
+    <div class="live-overlay-right">
+      <span>${esc(c.code)}</span>
+    </div>
+  `;
+  document.getElementById('liveWrap').classList.add('show');
+  // 计时器
+  liveSec=0;
+  if(liveTimer) clearInterval(liveTimer);
+  const recordBtn=document.getElementById('liveRecordBtn');if(recordBtn){recordBtn.classList.remove('recording');recordBtn.innerHTML='<i class="fa fa-circle"></i> 录屏';}
+  toast(`已连接 ${c.name} 的实时视频流`);
+}
+function toggleLiveRecording(button){const recording=button.classList.toggle('recording');button.innerHTML=recording?'<i class="fa fa-stop"></i> 停止录屏':'<i class="fa fa-circle"></i> 录屏';toast(recording?'已开始录屏':'录屏已保存');}
+function closeLive(){
+  const wrap=document.getElementById('liveWrap');
+  if(wrap) wrap.classList.remove('show');
+  if(liveTimer){ clearInterval(liveTimer); liveTimer=null; }
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && document.getElementById('liveWrap')?.classList.contains('show')) closeLive();
+});
+function section(title,body,action=''){return `<section class="section"><div class="section-head"><h3>${title}</h3>${action}</div><div class="section-body">${body}</div></section>`}
+function kv(items,cols){return `<dl class="kv${cols?' '+cols:''}">${items.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`}
+function openReason(s,n){
+  let body=`<p style="margin:0 0 12px">将对 <b>${n}</b> 台设备执行 "<b style="color:var(--accent)">${s}</b>"。设备档案将继续保留。</p>
+  <label class="lab">${s}原因 <span style="color:var(--danger)">*</span></label>
+  <textarea id="reasonInput" class="field" style="height:88px;padding-top:9px" placeholder="请输入原因，操作人和时间将自动记录"></textarea>
+  <p class="reason" style="margin-top:10px"><span style="color:var(--accent);font-weight:700">ⓘ</span> 当前操作人：李明 · 时间：${new Date().toLocaleString('zh-CN',{hour12:false})}</p>`;
+  openModal(`${s}设备`,body,'⚠',`操作将记录到设备异常消息和操作记录`);
+}
+function openModal(title,body,icon,sub,footer){
+  // 修复：替换整个 .modal-head，避免关闭按钮累积
+  const head=document.querySelector('#modalWrap .modal-head');
+  let iconHtml=icon?`<div class="modal-icon">${icon}</div>`:'';
+  let subHtml=sub?`<div class="modal-sub">${sub}</div>`:'';
+  head.innerHTML=`<div class="modal-title-wrap">${iconHtml}<div><h2 id="modalTitle">${title}</h2>${subHtml}</div></div><button class="close" aria-label="关闭弹窗" onclick="closeModal()">×</button>`;
+  document.getElementById('modalBody').innerHTML=body;
+  const foot=document.querySelector('#modalWrap .modal-foot');
+  if(footer===false){foot.classList.add('hidden');foot.innerHTML=''}
+  else if(typeof footer==='string'){foot.classList.remove('hidden');foot.innerHTML=footer}
+  else{foot.classList.remove('hidden');foot.innerHTML=`<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveModal()">确认</button>`}
+  document.getElementById('modalWrap').classList.remove('hidden');
+  // ESC 关闭
+  document._escHandler&&document.removeEventListener('keydown',document._escHandler);
+  document._escHandler=e=>{if(e.key==='Escape')closeModal()};
+  document.addEventListener('keydown',document._escHandler);
+}
+function closeModal(){
+  document.getElementById('modalWrap').classList.add('hidden');
+  if(document._escHandler){document.removeEventListener('keydown',document._escHandler);document._escHandler=null}
+  pendingState=null; // 取消状态变更
+  editItemState=null; // 取消装载物品编辑
+}
+function saveModal(){closeModal();toast('操作已保存，相关记录已更新')}
+function cmd(x){toast(`${x}：设备已接收并返回成功`)}function toast(x){let e=document.getElementById('toast');e.textContent=x;e.classList.remove('hidden');clearTimeout(window.tt);window.tt=setTimeout(()=>e.classList.add('hidden'),2600)}
+
+function renderRows(list){
+  renderCameraOrgTree();
+  renderCameraLevelNav();
+  // 不传 list 时,按当前 tab 限定数据范围(机器人 tab 只看机器人,摄像头 tab 只看摄像头)
+  if(!list) list = filteredDevices();
+  hideCameraPreview();
+  const cameraList=document.body.dataset.tab==='camera'&&!selectedCameraNvr&&viewMode==='list';
+  const cameraGroupColumn=cameraList&&(!selectedCameraGroup||cameraDirectoryPaths().some(path=>path.startsWith(selectedCameraGroup+'/')));
+  const showCameraGroup=document.body.dataset.tab==='camera'&&!selectedCameraNvr&&new Set(list.map(d=>cameraGroupSegments(d).join('/'))).size>1;
+  const typeMap={ '无人车':'car','巡检狗':'dog','巡逻车':'car','清洁车':'clean','固定摄像头':'camera' };
+  // 头部计数
+  const totalEl=document.getElementById('deviceCount');
+  const totalFootEl=document.getElementById('deviceCountFoot');
+  if(totalEl)totalEl.textContent=list.length;
+  if(totalFootEl)totalFootEl.textContent=list.length;
+  // 视图分发
+  const listEl=document.getElementById('listContainer');
+  const cardEl=document.getElementById('cardContainer');
+  renderDeviceTableHead(cameraGroupColumn);
+  if(viewMode==='list'){
+    listEl.style.display='';cardEl.style.display='none';
+    document.getElementById('viewTitle').textContent=document.body.dataset.tab==='camera'&&selectedCameraNvr?'摄像头列表':'设备列表';
+    document.getElementById('rows').innerHTML=list.map(d=>rowHtml(d,showCameraGroup&&!cameraGroupColumn,cameraGroupColumn)).join('')||'<tr><td colspan="'+(document.body.dataset.tab==='camera'?(cameraGroupColumn?5:4):10)+'" class="device-list-empty">'+(document.body.dataset.tab==='camera'?(selectedCameraNvr?'此 NVR 下暂无匹配的摄像头':'当前分组暂无匹配的设备'):'暂无匹配的设备')+'</td></tr>';
+  } else {
+    listEl.style.display='none';cardEl.style.display='';
+    document.getElementById('viewTitle').textContent=document.body.dataset.tab==='camera'&&selectedCameraNvr?'摄像头卡片':'设备卡片';
+    document.getElementById('cards').innerHTML=list.map(d=>cardHtml(d,showCameraGroup)).join('')||'<div class="device-card-empty-state">暂无匹配的设备</div>';
+  }
+}
+function renderDeviceTableHead(cameraGroupColumn){
+  const head=document.getElementById('deviceTableHeadRow');if(!head)return;
+  const camera=document.body.dataset.tab==='camera';
+  head.innerHTML=camera?`<th class="px-4 py-3.5 font-semibold whitespace-nowrap">${selectedCameraNvr?'摄像头信息':'设备信息'}</th><th class="px-4 py-3.5 font-semibold whitespace-nowrap">连接状态</th><th class="px-4 py-3.5 font-semibold whitespace-nowrap">所属区域</th>${cameraGroupColumn?'<th class="px-4 py-3.5 font-semibold whitespace-nowrap">分组</th>':''}<th class="px-4 py-3.5 font-semibold whitespace-nowrap w-[140px] text-center">操作</th>`:`<th class="px-4 py-3.5 font-semibold whitespace-nowrap">设备信息</th><th class="px-4 py-3.5 font-semibold whitespace-nowrap">设备类型</th><th class="px-4 py-3.5 font-semibold whitespace-nowrap">厂商 / 型号</th><th class="px-4 py-3.5 font-semibold whitespace-nowrap">连接状态</th><th class="px-4 py-3.5 font-semibold whitespace-nowrap">设备状态 / 作业</th><th class="ledger-stat">剩余电量</th><th class="ledger-stat">健康状态</th><th class="px-4 py-3.5 font-semibold whitespace-nowrap">能力</th><th class="px-4 py-3.5 font-semibold whitespace-nowrap">最近在线</th><th class="px-4 py-3.5 font-semibold whitespace-nowrap w-[140px] text-center">操作</th>`;
+}
+const capabilities=new Set();
+function displayCaps(d){return (d.caps||[]).map(value=>value==='云台PTZ控制'?'云台 PTZ 控制':value)}
+function setupCapabilities(){
+ const menu=document.getElementById('capPick');
+ const names=new Set(devices.filter(d=>!['固定摄像头','NVR'].includes(d.type)).flatMap(displayCaps));
+ menu.replaceChildren(...Array.from(names,name=>new Option(name,name)));
+ menu.onchange=()=>{
+   capabilities.clear();
+   for(const option of menu.selectedOptions)capabilities.add(option.value);
+   renderRows(filteredDevices());
+ };
+}
+document.addEventListener('DOMContentLoaded',setupCapabilities);
+function power(d){
+ const n=d.battery==null?null:Math.max(0,Math.min(100,Number(d.battery)));
+ if(n===null||!Number.isFinite(n))return '<span class="ledger-missing" title="设备未上报电量">—</span>';
+ const charging=d.biz==='充电中';
+ return `<span class="ledger-power" data-level="${n<=20?'low':n<=50?'mid':'high'}" title="${charging?'充电中 · ':''}${n}%">
+   <svg viewBox="0 0 26 14" width="24" height="14" fill="none" aria-hidden="true">
+    <rect x=".7" y="1" width="21.5" height="12" rx="2.5" stroke="currentColor" stroke-width="1.3"/>
+    <rect x="23.5" y="4.5" width="2" height="5" rx="1" fill="currentColor"/>
+    <rect x="2.6" y="3" width="${17.7*n/100}" height="8" rx="1" fill="currentColor"/>
+   </svg><span>${n}%</span>${charging?'<i class="fa fa-bolt" aria-label="充电中"></i>':''}</span>`;
+}
+function health(d){
+ const alerts=window.JDDeviceAlerts;
+ const count=alerts?.records(d).filter(alerts.active).length||0;
+ const abnormal=alerts?.isAlarm(d);
+ if(!abnormal){
+  return `<span class="ledger-alert is-normal"><span class="tag green"><i class="dot"></i>正常</span></span>`;
+ }
+ const text='异常'+(count?' ('+count+')':'');
+ return `<button type="button" class="ledger-alert" data-health-id="${escapeAttr(String(d.id))}" aria-label="${escapeAttr(d.name)}，${text}，查看最近告警" aria-expanded="false" onclick="event.stopPropagation()"><span class="tag red"><i class="dot"></i>${text}</span></button>`;
+}
+function taskOverview(t){
+ if(!t)return '';
+ const n=t.progress==null?null:Math.max(0,Math.min(100,Number(t.progress)));
+ return `<div class="device-current-task ledger-task"><div><span>当前任务</span><b>${escapeAttr(t.name)}</b>${statusTag(t.status)}</div><div><span>开始时间</span><b>${escapeAttr(t.startTime||'—')}</b></div><div><span>执行进度</span>${n==null?'—':`<progress max="100" value="${n}" aria-label="执行进度"></progress><b>${n}%</b>`}</div></div>`;
+}
+function robotTaskName(d){return d.currentTask?.name||(d.biz==='充电中'?'自动回充中':'待下发任务')}
+function cameraGroupLabel(d,visible){
+  return visible?`<div class="camera-row-group">${escapeAttr(cameraGroupSegments(d).join(' / '))}</div>`:'';
+}
+function hideCameraPreview(){document.getElementById('cameraFramePreview')?.remove()}
+function showCameraPreview(button){
+  hideCameraPreview();
+  const camera=devices.find(d=>String(d.id)===button.dataset.cameraPreview);
+  if(!camera)return;
+  const popup=document.createElement('div');
+  popup.id='cameraFramePreview';
+  popup.setAttribute('role','tooltip');
+  popup.innerHTML=`<div class="camera-preview-frame"><span>暂无画面</span>${camera.thumb?`<img src="${escapeAttr(camera.thumb)}" alt="" onerror="this.remove()">`:''}</div><div class="camera-preview-caption"><b>${escapeAttr(camera.name)}</b><span>${camera.snapshotAt?escapeAttr((camera.conn==='离线'?'最后画面 · ':'抓拍于 ')+camera.snapshotAt):'点击查看视频'}</span></div>`;
+  document.body.append(popup);
+  const rect=button.getBoundingClientRect();
+  popup.style.left=Math.max(8,Math.min(rect.right+10,innerWidth-popup.offsetWidth-8))+'px';
+  popup.style.top=Math.max(8,Math.min(rect.top,innerHeight-popup.offsetHeight-8))+'px';
+}
+const cameraPreviewRows=document.getElementById('rows');
+for(const [enter,leave] of [['pointerover','pointerout'],['focusin','focusout']]){
+  cameraPreviewRows.addEventListener(enter,e=>{
+    const button=e.target.closest('[data-camera-preview]');
+    if(button&&!button.contains(e.relatedTarget))showCameraPreview(button);
+  });
+  cameraPreviewRows.addEventListener(leave,e=>{
+    const button=e.target.closest('[data-camera-preview]');
+    if(button&&!button.contains(e.relatedTarget))hideCameraPreview();
+  });
+}
+document.addEventListener('scroll',hideCameraPreview,true);
+window.addEventListener('resize',hideCameraPreview);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCameraPreview()});
+function rowHtml(d,showCameraGroup,cameraGroupColumn){
+  const groupCell=cameraGroupColumn?`<td>${escapeAttr(cameraGroupSegments(d).join("-"))}</td>`:'';
+  if(d.type==='NVR')return `<tr class="table-row-hover camera-nvr-row"><td><div class="device"><div class="dev-icon type-camera"><i class="fa fa-server" aria-hidden="true"></i></div><div><button class="camera-nvr-link" data-nvr-id="${escapeAttr(d.id)}" onclick="openCameraNvr(this.dataset.nvrId)">${escapeAttr(d.name)}<i class="fa fa-angle-right" aria-hidden="true"></i></button><div class="camera-device-meta"><span class="camera-nvr-tag">NVR</span><span>${nvrChannels(d.id).length} 个摄像头</span><span>${escapeAttr(d.code)}</span></div>${cameraGroupLabel(d,showCameraGroup)}</div></div></td><td>${badge(d.conn)}</td><td><span class="camera-area-unavailable">—</span></td>${groupCell}<td><div class="row-actions"><button class="task-op-icon client-text-operation" data-nvr-id="${escapeAttr(d.id)}" data-tooltip="查看摄像头" aria-label="查看摄像头" onclick="openCameraNvr(this.dataset.nvrId)">查看摄像头</button></div></td></tr>`;
+
+  if(d.type==='固定摄像头')return `<tr class="table-row-hover"><td><div class="device"><button type="button" class="camera-preview-trigger" data-camera-preview="${d.id}" aria-label="预览${escapeAttr(d.name)}" onclick="hideCameraPreview();openLive(${d.id})"><i class="fa fa-video-camera" aria-hidden="true"></i></button><div><div class="font-bold text-dark text-[13.5px]">${escapeAttr(d.name)}</div><div class="text-[11px] text-dark-2 mt-0.5 font-mono">${escapeAttr(d.code)}${selectedCameraNvr?' · '+escapeAttr((d.channels||[])[0]||'—'):''}</div>${cameraGroupLabel(d,showCameraGroup)}</div></div></td><td>${badge(d.conn)}</td><td><span class="font-semibold text-dark">${escapeAttr(d.area||d.region||d.pos||'—')}</span></td>${groupCell}<td><div class="row-actions"><button class="task-op-icon client-text-operation" data-tooltip="查看视频" aria-label="查看视频" onclick="openLive(${d.id})">查看视频</button></div></td></tr>`;
+  const typeMap={ '无人车':'car','巡检狗':'dog','巡逻车':'car','清洁车':'clean','固定摄像头':'camera' };
+  const iconClass=typeMap[d.type]||'robot';
+  return `<tr class="table-row-hover">
+<td><div class="device"><span class="device-list-image"><img src="${escapeAttr(window.JDDeviceModelImages?.image(d)||'jd-default-device.svg')}" alt="" onerror="this.onerror=null;this.src='jd-default-device.svg'"></span><div><div class="font-bold text-dark text-[13.5px]">${d.name}</div><div class="text-[11px] text-dark-2 mt-0.5 font-mono">${d.code}</div></div></div></td>
+<td><span class="device-type-label">${escapeAttr(d.type||'—')}</span></td><td><div class="font-semibold text-dark">${escapeAttr(d.vendor||'—')}</div><div class="cell-sub">${escapeAttr(d.model||'—')}</div></td>
+<td>${badge(d.conn)}</td>
+<td>${badge(d.biz)}<div class="cell-sub">作业：${escapeAttr(robotTaskName(d))}</div></td>
+
+
+<td class="ledger-stat">${power(d)}</td><td class="ledger-stat">${health(d)}</td><td><div class="cap-tags" style="flex-wrap:nowrap;align-items:center" title="共 ${d.caps.length} 项能力">${capabilityTags(displayCaps(d),1)||'<span class="device-card-empty">暂无能力</span>'}</div></td>
+<td><span class="font-mono text-[12px] text-dark-2">${d.last}</span></td>
+<td><div class="row-actions"><button class="task-op-icon client-text-operation" data-tooltip="查看详情" aria-label="查看详情" onclick="openDrawer(${d.id})">查看详情</button><button class="task-op-icon client-text-operation" data-tooltip="进入驾驶舱" aria-label="进入驾驶舱" onclick="openCockpit(${d.id})">驾驶舱</button></div></td></tr>`;
+}
+function capabilityTags(values,limit=values.length){
+  const caps=[...new Set(values||[])];
+  return caps.slice(0,limit).map(x=>`<span class="cap-tag">${escapeAttr(x)}</span>`).join('')+(caps.length>limit?`<span class="cap-tag more" title="在详情中查看全部能力">+${caps.length-limit}</span>`:'');
+}
+function cardHtml(d,showCameraGroup){
+  if(d.type==='NVR'){const channels=nvrChannels(d.id);return `<article class="card-item device-card camera-simple-card camera-nvr-card"><button class="camera-nvr-card-cover" data-nvr-id="${escapeAttr(d.id)}" onclick="openCameraNvr(this.dataset.nvrId)" aria-label="查看${escapeAttr(d.name)}下的摄像头"><img class="camera-nvr-product" src="camera-card-assets/nvr.jpg" alt=""><span class="camera-nvr-cover-status">${badge(d.conn)}</span><span class="camera-nvr-cover-badge">NVR</span></button><div class="device-card-head"><div class="device-card-identity"><h2>${escapeAttr(d.name)}</h2><p>${escapeAttr(d.code)}</p>${cameraGroupLabel(d,showCameraGroup)}</div></div><dl class="device-card-specs"><div><dt>摄像头</dt><dd>共 ${channels.length} 路 · ${channels.filter(c=>c.conn==='在线').length} 路在线</dd></div></dl><footer class="device-card-footer"><button class="device-card-action primary client-text-operation" data-nvr-id="${escapeAttr(d.id)}" onclick="openCameraNvr(this.dataset.nvrId)">查看摄像头</button></footer></article>`;}
+
+  const camera=d.type==='固定摄像头',open=camera?`openLive(${d.id})`:`openDrawer(${d.id})`;
+  const snapshot=camera&&d.snapshotAt&&d.thumb;
+  const imageSrc=camera?(snapshot||'camera-card-assets/camera-default.png'):(window.JDDeviceModelImages?.image(d)||'jd-default-device.svg');
+  const art=placeholderImg(d.type)+(imageSrc?`<img class="${camera?(snapshot?'':'camera-default-cover'):'is-model-image'}" src="${escapeAttr(imageSrc)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.remove()">`:'');
+  const header=`<div class="device-card-photo"><div class="device-card-art${camera&&!snapshot?' camera-default-art':''}" aria-hidden="true">${art}</div><div class="device-card-topline">${camera?badge(d.conn):''}<span>${escapeAttr(d.type)}</span></div>${camera&&(!snapshot||d.conn==='离线')?'<span class="camera-card-frame-label">'+(snapshot?'最后画面':'暂无画面')+'</span>':''}</div><div class="device-card-head"><div class="device-card-identity"><h2>${escapeAttr(d.name)}</h2><p>${escapeAttr(d.code)}</p>${camera?cameraGroupLabel(d,showCameraGroup):''}</div></div>`;
+  const specs=`<dl class="device-card-specs">${camera?'':`<div><dt>厂商</dt><dd>${escapeAttr(d.vendor||'—')}</dd></div>`}<div><dt>${camera?'所属区域':'型号'}</dt><dd>${escapeAttr(camera?(d.area||d.region||d.pos||'—'):(d.model||'—'))}</dd></div>${camera?'':`<div><dt>剩余电量</dt><dd>${power(d)}</dd></div><div><dt>健康状态</dt><dd>${health(d)}</dd></div>`}</dl>`;
+  const task=robotTaskName(d);
+  const running=camera?'':`<div class="device-card-task"><span>作业</span><b title="${escapeAttr(task)}">${escapeAttr(task)}</b>${badge(d.biz)}</div><div class="device-card-caps"><span>设备能力</span><div><div class="cap-tags">${capabilityTags(displayCaps(d),1)||'<span class="device-card-empty">暂无能力</span>'}</div><div class="device-card-cap-count">共 ${(d.caps||[]).length} 项能力</div></div></div>`;
+  const actions=`<button class="device-card-action client-text-operation" onclick="event.stopPropagation();openDrawer(${d.id})">查看详情</button><button class="device-card-action primary client-text-operation" onclick="event.stopPropagation();openCockpit(${d.id})">进入驾驶舱</button>`;
+  return `<article class="card-item device-card ${camera?'camera-simple-card':''}" tabindex="0" aria-label="${escapeAttr(d.name)}，${camera?'查看实时视频':'查看设备详情'}" onclick="${open}" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();${open}}">${header}${specs}${running}${camera?'':`<footer class="device-card-footer">${actions}</footer>`}</article>`;
+}
+
+function changeDeviceState(select,id){
+  let state=select.value;
+  let prev=select.dataset.cur||'启用';
+  pendingState={select,id,prev,next:state};
+  openReason(state,1);
+}
+function tabFilteredDevices(){
+  // 根据 body.dataset.tab 限定数据范围
+  const tab = document.body.dataset.tab || 'robot';
+  return tab === 'camera'
+    ? (selectedCameraNvr?nvrChannels(selectedCameraNvr):[...devices.filter(d => d.type === '固定摄像头'&&!d.nvrId),...cameraNvrs])
+    : devices.filter(d => d.type !== '固定摄像头');
+}
+function filterRows(){
+  renderRows(filteredDevices());
+  toast('查询条件已生效');
+}
+function filteredDevices(){
+  const q=document.getElementById('q').value.trim(),vendor=document.getElementById('vendorFilter').value,model=document.getElementById('modelFilter').value,online=document.getElementById('onlineFilter').value,work=document.getElementById('workFilter').value;
+  const robot=document.body.dataset.tab!=='camera',type=document.getElementById('deviceTypeFilter').value;
+  return tabFilteredDevices().filter(d=>(!robot||[...capabilities].every(c=>displayCaps(d).includes(c)))&&(robot||selectedCameraNvr||matchesCameraGroup(d))&&(!robot||!type||d.type===type)&&(!q||(d.name+d.code).includes(q))&&(!robot||!vendor||d.vendor===vendor)&&(!robot||!model||d.model===model)&&(online==='全部'||d.conn===online)&&(!robot||(work==='全部状态'||work==='设备状态')||d.biz===work));
+}
+function updateModelFilter(){
+  const vendor=document.getElementById('vendorFilter').value,select=document.getElementById('modelFilter'),current=select.value;
+  const models=[...new Set(devices.filter(d=>d.type!=='固定摄像头'&&(!vendor||d.vendor===vendor)&&(!document.getElementById('deviceTypeFilter').value||d.type===document.getElementById('deviceTypeFilter').value)).map(d=>d.model).filter(Boolean))];
+  select.innerHTML='<option value="">全部型号</option>'+models.map(model=>`<option value="${escapeAttr(model)}">${escapeAttr(model)}</option>`).join('');
+  select.value=models.includes(current)?current:'';
+}
+function resetRows(){capabilities.clear();document.getElementById('capPick').selectedIndex=-1;document.getElementById('deviceTypeFilter').value='';document.getElementById('q').value='';document.getElementById('vendorFilter').value='';updateModelFilter();document.getElementById('modelFilter').value='';document.getElementById('onlineFilter').selectedIndex=0;document.getElementById('workFilter').selectedIndex=0;renderRows();toast('筛选条件已重置')}
+function openDrawer(id){
+ window.JDDeviceTaskPreview?.reset();
+ archiveEditId=null;editItemState=null;
+  current=devices.find(x=>x.id===id);
+  const typeMap={ '无人车':'car','巡检狗':'dog','巡逻车':'car','清洁车':'clean','固定摄像头':'camera' };
+  const iconClass=typeMap[current.type]||'robot';
+  const drawerEl=document.querySelector('#drawerWrap .drawer');
+  if(drawerEl){ drawerEl.classList.toggle('drawer-compact', current.type==='固定摄像头');drawerEl.classList.toggle('dog-detail-dialog',current.type==='巡检狗'); }
+  document.getElementById('drawerWrap').classList.remove('hidden');
+  document.getElementById('dName').textContent=current.name;
+  document.getElementById('dCode').textContent=current.code;
+  document.getElementById('dIcon').textContent=current.short;
+  document.getElementById('dIcon').className='dev-icon type-'+iconClass;
+  document.getElementById('dExtra').textContent=current.type==='固定摄像头'?'· 分组：'+cameraGroupName(current):`· ${current.type} · ${current.vendor} / ${current.model}`;
+  document.getElementById('deviceHeaderStatus').innerHTML=deviceHeaderStatus(current);
+  document.getElementById('drawerBody').innerHTML=detailPage(current);
+  window.JDDeviceMaps?.bind(()=>current);
+  document.getElementById('drawerBody').scrollTop=0;
+}
+function closeDrawer(){window.JDDeviceAlerts?.hide();window.JDDeviceTaskPreview?.reset();window.JDDeviceMaps?.close();archiveEditId=null;editItemState=null;document.getElementById('drawerWrap').classList.add('hidden')}function deviceHeaderStatus(d){
+ const camera=d.type==='固定摄像头';
+ const online=d.conn==='在线';
+ return `<span class="device-status-online ${online?'online':'offline'}"><i></i>${escapeAttr(d.conn)}</span>${camera?'':`<span class="device-status-item"><span>作业</span><b>${escapeAttr(d.biz==='监控中'?'空闲':d.biz)}</b></span>
+   <span class="device-status-item"><span>剩余电量</span>${power(d)}</span>
+   <span class="device-status-item"><span>健康状态</span>${health(d)}</span>`}`;
+}
+function detailPage(d){
+ if(d.type==='巡检狗')return detailBody(d);
+ const cur=d.type==='固定摄像头'?null:d.currentTask;
+ const task=taskOverview(cur);
+ return task+`<div class="detail-body">${detailBody(d)}</div>`;
+}
+
+function detailBody(d){
+ const onLine=d.conn==='在线';
+ const items=d.loadedItems||[];
+ const isCamera=d.type==='固定摄像头';
+
+ // --- 平台标准设备能力 ---
+ const uniqueCaps=[...new Set(displayCaps(d))];
+ const capabilitiesHtml=uniqueCaps.length===0
+   ? `<div class="task-empty" style="padding:20px"><div class="icon">⚙️</div><div class="title">该设备暂无上报能力</div></div>`
+   : `<div class="caps-cloud">${capabilityTags(uniqueCaps)}</div>`;
+
+ // ========== 固定摄像头详情 ==========
+ if(isCamera){
+   // 摄像头详情仅展示设备档案,采用单列紧凑布局避免大片空白
+   return `<div class="detail-grid detail-grid-single" style="padding:18px 22px">
+   ${archiveSection(d)}
+   </div>`;
+ }
+
+ // ========== 机器人设备详情 ==========
+ // --- 无人车装载物品 ---
+ const itemsHtml=items.length===0
+   ? `<div class="task-empty" style="padding:20px"><div class="icon">📦</div><div class="title">尚未登记装载物品</div><div style="font-size:14px;margin-top:6px">点击右上角「编辑装载清单」添加灭火器、医疗包等外置物品</div></div>`
+   : `<div style="display:flex;flex-direction:column;gap:8px">${items.map(i=>`<div style="background:#fff;border:1px solid #E5E6EB;border-radius:8px;padding:10px 12px;border-left:3px solid #E1251B;display:flex;align-items:center;gap:12px"><i class="fa fa-cube text-primary" style="font-size:16px"></i><div style="flex:1"><b style="font-size:15px;color:var(--ink)">${i.name}</b><span class="cell-sub" style="margin-left:8px">× ${i.qty}</span>${i.note&&i.note!=='—'?`<span class="cell-sub" style="margin-left:8px">· ${i.note}</span>`:''}</div></div>`).join('')}</div>`;
+ // --- 即将执行任务 ---
+ const upcomingSection=window.JDDeviceTaskPreview.upcomingSection(d);
+
+ if(d.type==='巡检狗'){
+  const currentTask=taskOverview(d.currentTask);
+  return `<div class="dog-detail-shell"><nav class="dog-detail-tabs" role="tablist" aria-label="巡检狗详情"><button type="button" id="dogTabMaps" data-dog-detail-tab="maps" role="tab" aria-controls="dogPanelMaps" aria-selected="true">地图管理</button><button type="button" id="dogTabInfo" data-dog-detail-tab="info" role="tab" aria-controls="dogPanelInfo" aria-selected="false">设备信息</button></nav><div id="dogPanelMaps" data-dog-detail-panel="maps" role="tabpanel" aria-labelledby="dogTabMaps">${window.JDDeviceMaps?.section(d)||''}</div><div id="dogPanelInfo" data-dog-detail-panel="info" role="tabpanel" aria-labelledby="dogTabInfo" hidden><div class="dog-info-grid">${archiveSection(d)}<section class="section"><div class="section-head"><h3>设备能力</h3><span class="cap-count-meta">共 ${d.caps.length} 项</span></div><div class="section-body">${capabilitiesHtml}</div></section></div><div class="dog-info-tasks">${currentTask}${upcomingSection}</div></div></div>`;
+ }
+ // 设备档案、能力、无人车装载清单和任务记录
+ return `<div class="detail-grid robot-detail-grid">
+ ${window.JDDeviceMaps?.section(d)||''}
+ ${archiveSection(d)}
+
+ <section class="section">
+   <div class="section-head"><h3><span style="color:var(--accent);font-weight:700">●</span>设备能力</h3><span class="cap-count-meta">共 ${d.caps.length} 项</span></div>
+   <div class="section-body">${capabilitiesHtml}</div>
+ </section>
+ ${d.type==='无人车'? `<section id="deviceItemsSection" class="section full">
+   <div class="section-head">
+     <h3><span style="color:var(--accent);font-weight:700">●</span>装载物品</h3>
+     <button class="btn sm" onclick="openEditItemsModal(${d.id})"><i class="fa fa-pencil"></i> 编辑装载清单</button>
+   </div>
+   <div class="section-body">${itemsHtml}</div>
+ </section>` : ''}
+
+ ${upcomingSection}
+ </div>`;
+}
+
+
+// ============== 编辑设备装载物品(可编辑下拉) ==============
+let editItemState=null;
+
+function openEditItemsModal(id){
+ const d=devices.find(x=>x.id===id);
+ if(!d||d.type!=='无人车')return;
+ if(archiveEditId!==null)return toast('请先保存或取消档案修改');
+ editItemState={deviceId:id,items:JSON.parse(JSON.stringify(d.loadedItems||[]))};
+ renderEditItemsModal();
+}
+
+function renderEditItemsModal(){
+ const d=devices.find(x=>x.id===editItemState?.deviceId),section=document.getElementById('deviceItemsSection');
+ if(!d||!section)return;
+ section.innerHTML=`<div class="section-head"><h3>编辑装载清单</h3><span class="inline-edit-hint">修改后保存生效</span></div><div class="section-body inline-device-editor"><div class="inline-item-list">${editItemState.items.map((it,i)=>`<div class="inline-item-row"><strong><i class="fa fa-cube" aria-hidden="true"></i>${escapeAttr(it.name)}</strong><label>数量<input class="field" aria-label="${escapeAttr(it.name)}数量" type="number" min="1" step="1" value="${escapeAttr(it.qty)}" oninput="updateItemRow(${i},'qty',this.value)"></label><label>备注<input class="field" aria-label="${escapeAttr(it.name)}备注" value="${escapeAttr(it.note||'')}" oninput="updateItemRow(${i},'note',this.value)"></label><button class="inline-remove-item" aria-label="删除${escapeAttr(it.name)}" onclick="removeItemRow(${i})"><i class="fa fa-trash-o" aria-hidden="true"></i></button></div>`).join('')||'<p class="inline-edit-hint">尚无装载物品，请在下方添加。</p>'}</div><div class="inline-item-add"><label for="newItemName">添加物品</label><input id="newItemName" class="field" list="loadableItemList" placeholder="选择常用物品或输入名称"><datalist id="loadableItemList">${LOADABLE_ITEMS.map(t=>`<option value="${escapeAttr(t.name)}"></option>`).join('')}</datalist><button class="btn sm" onclick="addItemRow()"><i class="fa fa-plus" aria-hidden="true"></i>添加</button></div><p id="inlineItemsError" class="inline-edit-error" role="alert"></p><div class="inline-edit-actions"><button class="btn sm" onclick="cancelInlineEdit()">取消</button><button class="btn sm primary" onclick="saveItemChanges()">保存装载清单</button></div></div>`;
+}
+
+function addItemRow(){
+ const inp=document.getElementById('newItemName');
+ const rawName=inp&&inp.value.trim();
+ if(!rawName){toast('请输入或选择物品名称');return}
+ // 优先匹配预置物品获取默认备注
+ const preset=LOADABLE_ITEMS.find(t=>t.name===rawName);
+ const typeId=preset?preset.id:'custom';
+ const defaultNote=preset?preset.defaultNote:'—';
+ editItemState.items.push({
+   type:typeId,
+   name:rawName,
+   qty:'1',
+   note:defaultNote
+ });
+ // 清空输入框 (但保留焦点)
+ if(inp)inp.value='';
+ renderEditItemsModal();
+}
+
+function removeItemRow(i){
+ editItemState.items.splice(i,1);
+ renderEditItemsModal();
+}
+
+function updateItemRow(i,field,val){
+ if(!editItemState.items[i])return;
+ editItemState.items[i][field]=val;
+ // 数量变更后轻量刷新即可 (无需全量重渲染整张表)
+}
+
+function saveItemChanges(){
+ const d=devices.find(x=>x.id===editItemState?.deviceId);if(!d)return;
+ if(editItemState.items.some(it=>!Number.isInteger(Number(it.qty))||Number(it.qty)<1)){document.getElementById('inlineItemsError').textContent='数量请填写大于 0 的整数';return}
+ const items=editItemState.items.map(it=>({...it,qty:String(Number(it.qty)),note:String(it.note||'').trim()}));
+ if(!persistDeviceChange(d,{loadedItems:items}))return;
+ cancelInlineEdit();renderRows();toast('装载清单已保存');
+}
+
+function escapeAttr(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ============== 纳管固定摄像头弹窗 ==============
+function openAdoptCameraModal(){
+  // 已纳管的 code 集合(用于过滤重复)
+  const adoptedCodes=new Set(devices.map(d=>d.code));
+  const items=CAMERA_POOL;
+  const listHtml=items.map((c,i)=>{
+    const adopted=adoptedCodes.has(c.code);
+    return `<label class="camera-row ${adopted?'adopted':''}">
+      <input type="checkbox" class="cam-check" data-i="${i}" ${adopted?'disabled checked':''}>
+      <span class="cam-name">${escapeAttr(c.name)}</span>
+    </label>`;
+  }).join('');
+  openModal('纳管固定摄像头',`
+    <div style="border:1px solid #E5E6EB;border-radius:6px;overflow:hidden;background:#fff;max-height:420px;overflow-y:auto">
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#F7F8FA;border-bottom:1px solid #E5E6EB;font-size:14px;color:var(--muted);font-weight:600;position:sticky;top:0">
+        <input type="checkbox" id="camSelectAll" onchange="toggleCamSelectAll(this.checked)">
+        <span>全选</span>
+        <span style="margin-left:auto;font-weight:500">已选 <span id="camSelectedCount" style="color:var(--primary);font-weight:700">0</span> / ${items.length} 台</span>
+      </div>
+      ${listHtml}
+    </div>
+  `,'📹',`从视频汇聚平台同步固定摄像头 (共 ${items.length} 台)`,`<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="confirmAdoptCamera()">纳管选中设备</button>`);
+  // 绑定 checkbox 联动计数
+  document.querySelectorAll('.cam-check').forEach(cb=>{
+    cb.addEventListener('change',updateCamSelectedCount);
+  });
+}
+function toggleCamSelectAll(checked){
+  document.querySelectorAll('.cam-check:not(:disabled)').forEach(cb=>{
+    cb.checked=checked;
+  });
+  updateCamSelectedCount();
+}
+function updateCamSelectedCount(){
+  const n=document.querySelectorAll('.cam-check:checked:not(:disabled)').length;
+  const el=document.getElementById('camSelectedCount');
+  if(el)el.textContent=n;
+}
+function confirmAdoptCamera(){
+  const checked=document.querySelectorAll('.cam-check:checked:not(:disabled)');
+  if(checked.length===0){toast('请先勾选需要纳管的摄像头');return}
+  let maxId=devices.reduce((m,d)=>Math.max(m,d.id),0);
+  checked.forEach(cb=>{
+    const i=parseInt(cb.dataset.i,10);
+    const c=CAMERA_POOL[i];
+    if(!c)return;
+    maxId+=1;
+    devices.push({
+      id:maxId,
+      name:c.name,
+      code:c.code,
+      short:'摄',
+      type:'固定摄像头',
+      groupName:cameraGroupName(c),
+      model:c.model,
+      conn:c.conn,
+      biz:'空闲',
+      battery:null,
+      health:'正常',
+      access:'平台对接',
+      rtc:'—',
+      last:'刚刚',
+      pos:c.area+' · 固定',
+      caps:['拍照取证','全程录像'],
+      channels:[c.channel],
+      thumb:`https://picsum.photos/seed/${c.code}/400/240`,
+      installedComponents:[{type:'camera',name:c.model,caps:['拍照取证','全程录像']}],
+      loadedItems:[],
+      currentTask:null,
+      upcomingTasks:[],
+      // 同步摄像头专属字段 + 地图定位
+      streamUrl:c.streamUrl,
+      resolution:'1920×1080 · 25fps',
+      storageDays:30,
+      recordingPlan:{mode:'全天录像',startTime:'00:00',endTime:'24:00',retention:'保留 30 天',codec:'H.265'},
+      aiEnabled:false,
+      area:c.area,
+      x:c.x, y:c.y, region:c.region
+    });
+  });
+  JDPlatformDevices.save(devices);
+  closeModal();
+  renderRows();
+  toast(`✓ 已纳管 ${checked.length} 台固定摄像头 · 当前共管理 ${devices.length} 台设备`);
+}
+let archiveEditId=null;
+const cameraSitePath=['产业园','华北区','马驹桥二期'];
+const flatCameraSampleGroups=new Set(['北门','库区','仓库','充电区','主通道','物流区']);
+function cameraGroupSegments(d){
+ const path=JDPlatformDevices.cameraPath(d);
+ if(path.join('/')==='产业园/华北区/马驹桥二期-2（产业）')return cameraSitePath;
+ return path.length===1&&flatCameraSampleGroups.has(path[0])?cameraSitePath:path;
+}
+function matchesCameraGroup(d){const path=cameraGroupSegments(d).join('/');return !selectedCameraGroup||path===selectedCameraGroup||path.startsWith(selectedCameraGroup+'/')}
+function nvrChannels(id){return devices.filter(d=>d.type==='固定摄像头'&&d.nvrId===id)}
+function cameraFilterSnapshot(){return {q:document.getElementById('q').value,online:document.getElementById('onlineFilter').value}}
+function restoreCameraFilters(filters){document.getElementById('q').value=filters?.q||'';document.getElementById('onlineFilter').value=filters?.online||'全部'}
+function cameraNavigationState(){return {nvr:selectedCameraNvr,group:selectedCameraGroup,filters:cameraFilterSnapshot(),parent:cameraParentFilters}}
+function setCameraHistory(replace=false){history[replace?'replaceState':'pushState']({...history.state,jdCameraDirectory:cameraNavigationState()},'')}
+function openCameraNvr(id){
+ if(!cameraNvrs.some(n=>n.id===id)||selectedCameraNvr===id)return;
+ setCameraHistory(true);cameraParentFilters=cameraFilterSnapshot();selectedCameraNvr=id;restoreCameraFilters(null);setCameraHistory();renderRows();
+ document.getElementById('cameraLevelHeading')?.focus();
+}
+function backToCameraGroup(){
+ if(!selectedCameraNvr)return;
+ selectedCameraNvr='';restoreCameraFilters(cameraParentFilters);cameraParentFilters=null;setCameraHistory();renderRows();
+}
+function selectCameraGroup(path){
+ const leaving=!!selectedCameraNvr;selectedCameraGroup=path;selectedCameraNvr='';
+ if(leaving){restoreCameraFilters(null);cameraParentFilters=null}setCameraHistory(true);renderRows();
+}
+function renderCameraLevelNav(){
+ const nav=document.getElementById('cameraLevelNav'),camera=document.body.dataset.tab==='camera';nav.hidden=!camera;
+ if(!camera)return;
+ const nvr=cameraNvrs.find(n=>n.id===selectedCameraNvr),group=selectedCameraGroup?selectedCameraGroup.split('/').join(' / '):'全部摄像头';
+ nav.innerHTML=nvr?`<button class="camera-level-back" onclick="backToCameraGroup()" aria-label="返回上一级设备列表"><i class="fa fa-arrow-left" aria-hidden="true"></i>返回上一级</button><span class="camera-level-divider" aria-hidden="true"></span><button class="camera-level-parent" onclick="backToCameraGroup()">${escapeAttr(group)}</button><i class="fa fa-angle-right camera-level-chevron" aria-hidden="true"></i><span id="cameraLevelHeading" class="camera-level-current" tabindex="-1" aria-current="page">${escapeAttr(nvr.name)}</span><span class="camera-level-kind">摄像头列表</span>`:`<i class="fa fa-folder-open-o camera-level-folder" aria-hidden="true"></i><span class="camera-level-current" aria-current="page">${escapeAttr(group)}</span><span class="camera-level-hint">独立摄像头与 NVR</span>`;
+ document.getElementById('q').placeholder=nvr?'搜索此 NVR 下的摄像头':'输入名称 / 设备编码';
+}
+window.addEventListener('popstate',()=>{
+ if(location.hash!=='#camera')return;
+ const state=history.state?.jdCameraDirectory;
+ selectedCameraNvr=cameraNvrs.some(n=>n.id===state?.nvr)?state.nvr:'';selectedCameraGroup=state?.group?cameraGroupSegments({groupPath:state.group}).join('/'):'';cameraParentFilters=state?.parent||null;restoreCameraFilters(state?.filters);renderRows();
+});
+if(location.hash==='#camera'&&history.state?.jdCameraDirectory){const state=history.state.jdCameraDirectory;selectedCameraNvr=cameraNvrs.some(n=>n.id===state.nvr)?state.nvr:'';selectedCameraGroup=state.group?cameraGroupSegments({groupPath:state.group}).join('/'):'';cameraParentFilters=state.parent||null;restoreCameraFilters(state.filters)}
+function toggleCameraGroup(path){if(collapsedCameraGroups.has(path))collapsedCameraGroups.delete(path);else collapsedCameraGroups.add(path);renderCameraOrgTree()}
+function cameraDirectoryPaths(){
+ return [...new Set(JDPlatformDevices.cameraGroupPaths(CAMERA_POOL).map(groupPath=>cameraGroupSegments({groupPath}).join('/')))];
+}
+function renderCameraOrgTree(){
+ const tree=document.getElementById('cameraOrgTree');if(!tree)return;
+ const root={children:new Map()},q=(document.getElementById('cameraOrgSearch')?.value||'').trim().toLowerCase();
+ cameraDirectoryPaths().forEach(groupPath=>{let node=root,path=[];groupPath.split('/').forEach(name=>{path.push(name);if(!node.children.has(name))node.children.set(name,{name,path:path.join('/'),children:new Map()});node=node.children.get(name)})});
+ const hasMatch=node=>node.name.toLowerCase().includes(q)||[...node.children.values()].some(hasMatch);
+ function nodes(parent,depth){return [...parent.children.values()].filter(n=>!q||hasMatch(n)).map(n=>{const expanded=q||!collapsedCameraGroups.has(n.path),children=n.children.size>0;return '<div class="camera-org-item"><div class="camera-org-row '+(selectedCameraGroup===n.path?'active':'')+'" style="--org-depth:'+depth+'">'+(children?'<button class="camera-org-expander" data-camera-expand="'+escapeAttr(n.path)+'" aria-label="'+(expanded?'收起':'展开')+escapeAttr(n.name)+'" aria-expanded="'+!!expanded+'"><i class="fa '+(expanded?'fa-angle-down':'fa-angle-right')+'" aria-hidden="true"></i></button>':'<span class="camera-org-expander-placeholder"></span>')+'<button class="camera-org-node" data-camera-group="'+escapeAttr(n.path)+'" aria-pressed="'+(selectedCameraGroup===n.path)+'"><i class="fa '+(expanded&&children?'fa-folder-open-o':'fa-folder-o')+'" aria-hidden="true"></i><span>'+escapeAttr(n.name)+'</span></button></div>'+(children&&expanded?nodes(n,depth+1):'')+'</div>'}).join('')}
+ tree.innerHTML='<button class="camera-org-all '+(!selectedCameraGroup?'active':'')+'" data-camera-group="" aria-pressed="'+!selectedCameraGroup+'"><i class="fa fa-th-large" aria-hidden="true"></i>全部摄像头</button>'+nodes(root,0)+(q&&![...root.children.values()].some(hasMatch)?'<p class="camera-org-empty">未找到匹配的组织或分组</p>':'');
+ tree.querySelectorAll('[data-camera-group]').forEach(b=>b.onclick=()=>selectCameraGroup(b.dataset.cameraGroup));tree.querySelectorAll('[data-camera-expand]').forEach(b=>b.onclick=()=>toggleCameraGroup(b.dataset.cameraExpand));
+}
+function cameraGroupName(d){const path=cameraGroupSegments(d);return path[path.length-1]||'未分组'}
+function archiveSection(d){
+ const camera=d.type==='固定摄像头';
+ const fields=camera?[['设备名称',escapeAttr(d.name)],['设备编码',escapeAttr(d.code)],['分组',escapeAttr(cameraGroupName(d))],['安装位置',escapeAttr(d.pos||d.area||'—')]]:[['设备名称',escapeAttr(d.name)],['设备编码',escapeAttr(d.code)],['设备类型',escapeAttr(d.type)],['厂商 / 型号',escapeAttr(d.vendor+' / '+d.model)],
+ ['接入方式',escapeAttr(d.accessMode||(d.vendor==='智元'?'RTC 接入':'RCS 平台对接'))]];
+ return `<section id="deviceArchiveSection" class="section device-archive"><div class="section-head"><h3>设备档案</h3>${camera?'':`<button class="btn sm" onclick="openDeviceModal(${d.id})"><i class="fa fa-pencil" aria-hidden="true"></i>编辑档案</button>`}</div><div class="section-body">${kv(fields,'archive-fields')}</div></section>`;
+}
+function openDeviceModal(id){
+ const d=devices.find(x=>x.id===id);if(!d||d.type==='固定摄像头')return;
+ if(editItemState)return toast('请先保存或取消装载清单修改');
+ if(document.getElementById('drawerWrap').classList.contains('hidden')||current.id!==id)openDrawer(id);
+ archiveEditId=id;
+ document.getElementById('deviceArchiveSection').innerHTML=`<div class="section-head"><h3>编辑设备档案</h3><span class="inline-edit-hint">修改后保存生效</span></div><div class="section-body inline-device-editor"><label for="inlineDeviceName">设备名称<span class="inline-required"> *</span></label><input id="inlineDeviceName" class="field" maxlength="80" value="${escapeAttr(d.name)}" placeholder="请输入设备名称" onkeydown="if(event.key==='Enter')saveInlineArchive()"><p id="inlineArchiveError" class="inline-edit-error" role="alert"></p>${kv([['设备编码',escapeAttr(d.code)],['设备类型',escapeAttr(d.type)],['厂商 / 型号',escapeAttr((d.vendor||'—')+' / '+(d.model||'—'))],['接入方式',escapeAttr(d.accessMode||(d.vendor==='智元'?'RTC 接入':'RCS 平台对接'))]],'archive-fields')}<div class="inline-edit-actions"><button class="btn sm" onclick="cancelInlineEdit()">取消</button><button class="btn sm primary" onclick="saveInlineArchive()">保存修改</button></div></div>`;
+ document.getElementById('inlineDeviceName').focus();
+}
+function persistDeviceChange(d,patch){
+ const next=devices.map(item=>item.id===d.id?{...item,...patch}:item);
+ if(!JDPlatformDevices.save(next)){toast('保存失败，请检查浏览器存储后重试');return false}
+ Object.assign(d,patch);return true;
+}
+function saveInlineArchive(){
+ const d=devices.find(x=>x.id===archiveEditId);if(!d)return;
+ const input=document.getElementById('inlineDeviceName'),name=input.value.trim();
+ if(!name){document.getElementById('inlineArchiveError').textContent='请输入设备名称';input.focus();return}
+ if(!persistDeviceChange(d,{name}))return;
+ cancelInlineEdit();document.getElementById('dName').textContent=name;renderRows();toast('设备名称已保存');
+}
+function cancelInlineEdit(){
+ if(current?.type==='固定摄像头'){closeDrawer();return}
+ archiveEditId=null;editItemState=null;
+ const body=document.getElementById('drawerBody'),top=body.scrollTop;body.innerHTML=detailPage(current);window.JDDeviceMaps?.bind(()=>current);body.scrollTop=top;
+}
+
+function openCockpit(id=current?.id){
+ const d=devices.find(device=>device.id===id);
+ if(!d)return toast('未找到所选设备');
+ if(d.vendor?.includes('万为')&&d.type==='巡逻车'){
+  window.location.href='万为巡逻车驾驶舱.html?device='+encodeURIComponent(d.code);
+  return;
+ }
+ const alternate=d&&['有鹿','九识'].includes(d.vendor);
+ window.location.href=alternate?'巡逻与清扫设备驾驶舱.html?device='+encodeURIComponent(d.code):'设备驾驶舱.html';
+}
+function saveModal(){
+  let title=document.getElementById('modalTitle').textContent;
+  // 状态变更：校验原因 + 应用 pendingState
+  if(/^(启用|停用|维护|禁用)设备$/.test(title)){
+    let reason=(document.getElementById('reasonInput')?.value||'').trim();
+    if(!reason){toast('请填写状态变更原因');return}
+    if(pendingState&&pendingState.select){
+      pendingState.select.value=pendingState.next;
+      pendingState.select.dataset.cur=pendingState.next;
+      // 同步更新 devices 数组
+      let dv=devices.find(x=>x.id===pendingState.id);
+      if(dv){dv.biz=pendingState.next;renderRows()}
+    }
+    closeModal();
+    toast(`已应用 ${pendingState?.next||''}，操作记录已写入`);
+    pendingState=null;
+    return;
+  }
+  // 编辑设备档案
+  if(title==='编辑设备档案'){
+    closeModal();
+    toast('设备档案已更新');
+    return;
+  }
+  // 默认
+  closeModal();
+  toast('操作已保存，相关记录已更新');
+}
+switchView('list');setInterval(()=>{const count=document.querySelector('.count');if(count)count.textContent='状态每 15 秒自动刷新 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false})},15000);
+
+    (function(){
+      function applyState(collapsed){
+        var nav = document.querySelector('.jd-sidenav');
+        if (nav) nav.classList.toggle('collapsed', collapsed);
+        document.body.classList.toggle('sidenav-collapsed', collapsed);
+      }
+      window.toggleSidenav = function(){
+        var nav = document.querySelector('.jd-sidenav');
+        if (!nav) return;
+        var collapsed = !nav.classList.contains('collapsed');
+        applyState(collapsed);
+        try { localStorage.setItem('jd-sidenav-collapsed', collapsed ? '1' : '0'); } catch(e){}
+      };
+      try {
+        if (localStorage.getItem('jd-sidenav-collapsed') === '1') applyState(true);
+      } catch(e){}
+    })();
+
+    // ====== 设备接入能力中心 ======
+    const CAPABILITY_MODELS=[
+      {id:'agibot-d1max',vendor:'智元',name:'D1 MAX',mark:'D1',type:'巡检狗',status:'已适配',version:'Access Adapter 2.3.1',protocol:'Device API v2',updated:'2026-09-18',abilities:["云台 PTZ 控制","云台拍照","云台录像","双向对讲","语音播报","红蓝灯警示","爆闪","照明"],matrix:[['设备档案','supported','型号、序列号、固件版本统一归档'],['设备状态','supported','在线、电量、温度与健康状态'],['定位','supported','坐标、朝向与当前地图'],['任务','supported','路线下发、暂停、恢复与取消'],['视频','supported','前视频道实时预览与截图'],['远程控制','supported','运动控制、云台与紧急停止'],['外设','partial','双向对讲、语音播报、照明已适配，扩展传感器按项目配置']],docs:[['SDK','D1 MAX 设备端接入 SDK','v2.3.1 · Linux ARM64'],['API','设备控制与状态接口说明','v2.0 · PDF'],['DOC','D1 MAX 接入调试指南','2026.09 · PDF']]},
+      {id:'wanwei-patrol',vendor:'万为',name:'万为巡逻车',mark:'WW',type:'巡逻车',status:'已适配',version:'Access Adapter 1.8.4',protocol:'Device API v2',updated:'2026-09-12',abilities:JDPlatformDevices.vehicleCapabilities('万为'),matrix:[['设备档案','supported','厂商、车辆编码、固件与载荷信息'],['设备状态','supported','在线、电量、速度与故障状态'],['定位','supported','实时坐标、朝向与地图匹配'],['任务','supported','巡逻路线与点位动作下发'],['视频','supported','前视与环视视频通道'],['远程控制','supported','车辆驾驶、云台与紧急停止'],['外设','supported','双向对讲、语音播报、红蓝灯警示']],docs:[['SDK','万为巡逻车嵌入服务包','v1.8.4 · Linux x64'],['API','巡逻车标准接口文档','v2.0 · PDF'],['DOC','万为巡逻车联调清单','2026.09 · XLSX']]},
+      {id:'jiushi-unmanned',vendor:'九识',name:'九识无人车',mark:'J9',type:'无人车',status:'已适配',version:'Access Adapter 1.6.2',protocol:'Device API v2',updated:'2026-09-05',abilities:JDPlatformDevices.vehicleCapabilities('九识'),matrix:[['设备档案','supported','车辆档案、软件版本与载货配置'],['设备状态','supported','在线、电量、车速与车门状态'],['定位','supported','实时位置、航向与规划路径'],['任务','supported','配送任务、站点与货箱动作'],['视频','partial','前视预览已适配，多路回传待扩展'],['远程控制','supported','启停、车速限制与紧急制动'],['外设','supported','双向对讲、车辆双闪、靠边停车']],docs:[['SDK','九识无人车设备端 SDK','v1.6.2 · Linux ARM64'],['API','无人车任务与货箱接口','v2.0 · PDF'],['DOC','九识无人车接入调试指南','2026.09 · PDF']]}
+    ];
+    const abilityMenu=document.getElementById('capAbility');
+    if(abilityMenu)abilityMenu.replaceChildren(new Option('全部标准能力',''),...[...new Set(CAPABILITY_MODELS.flatMap(m=>m.abilities))].map(name=>new Option(name,name)));
+    function renderCapabilityModels(){const q=(document.getElementById('capKeyword')?.value||'').trim().toLowerCase(),vendor=document.getElementById('capVendor')?.value||'',type=document.getElementById('capType')?.value||'',ability=document.getElementById('capAbility')?.value||'';const list=CAPABILITY_MODELS.filter(m=>(!q||(m.vendor+m.name).toLowerCase().includes(q))&&(!vendor||m.vendor===vendor)&&(!type||m.type===type)&&(!ability||m.abilities.includes(ability)));const rows=document.getElementById('capModelRows');if(!rows)return;document.getElementById('capModelCount').textContent=list.length;document.getElementById('capModelFootCount').textContent=list.length;rows.innerHTML=list.length?list.map(m=>`<tr><td><div class="cap-model"><span class="cap-model-mark">${m.mark}</span><div><b>${m.name}</b><span>${m.vendor} · ${m.id}</span></div></div></td><td>${m.type}</td><td><span class="cap-status">${m.status}</span></td><td><div class="cap-version"><b>${m.version.replace('Access Adapter ','')}</b><span>${m.protocol}</span></div></td><td><div class="cap-tags">${m.abilities.slice(0,3).map(x=>`<span class="cap-tag">${x}</span>`).join('')}<span class="cap-tag more">+${Math.max(0,m.abilities.length-3)}</span></div></td><td>${m.updated}</td><td style="text-align:center"><button class="cap-detail-btn task-op-icon client-text-operation" data-tooltip="查看详情" aria-label="查看详情" onclick="openCapabilityDetail('${m.id}')">查看详情</button></td></tr>`).join(''):'<tr><td colspan="7" class="cap-empty"><i class="fa fa-search" style="font-size:26px;display:block;margin-bottom:10px"></i>未找到匹配的设备型号</td></tr>'}
+    function resetCapabilityFilter(){['capKeyword','capVendor','capType','capAbility'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});renderCapabilityModels()}
+    function openCapabilityDetail(id){const m=CAPABILITY_MODELS.find(x=>x.id===id);if(!m)return;document.getElementById('capDetailMark').textContent=m.mark;document.getElementById('capDetailVendor').textContent=m.vendor;document.getElementById('capDetailName').textContent=m.name;document.getElementById('capDetailMeta').textContent=`${m.type} · ${m.status} · ${m.version}`;document.getElementById('capDrawerBody').innerHTML=`<section class="cap-section"><div class="cap-section-title"><b>标准能力</b></div><div class="section-body"><div class="caps-cloud">${capabilityTags(m.abilities)}</div></div></section><section class="cap-section"><div class="cap-section-title"><b>SDK 与接口文档</b><span>与当前适配版本对应</span></div><div class="cap-docs">${m.docs.map(d=>`<div class="cap-doc"><i class="fa ${d[0]==='SDK'?'fa-cube':d[0]==='API'?'fa-code':'fa-file-text-o'}"></i><div><b>${d[1]}</b><span>${d[2]} · 适用于 ${m.name}</span></div><button onclick="toast('已开始下载：${d[1]}')"><i class="fa fa-download"></i> 下载</button></div>`).join('')}</div></section><div class="cap-footnote"><i class="fa fa-info-circle"></i><span>本页展示平台已验证的型号兼容性与标准化能力，不代表具体设备当前在线或作业状态。</span></div>`;const wrap=document.getElementById('capDrawerWrap');wrap.classList.add('open');wrap.setAttribute('aria-hidden','false')}
+    function closeCapabilityDetail(){const wrap=document.getElementById('capDrawerWrap');wrap.classList.remove('open');wrap.setAttribute('aria-hidden','true')}
+
+    // ====== 设备管理 accordion + 子tab hash 路由 ======
+    (function(){
+      const group = document.querySelector('.jd-sidenav-group[data-group="device"]');
+      if (!group) return;
+      const parent = group.querySelector('.jd-sidenav-parent');
+      const sub = group.querySelector('.jd-sidenav-sub');
+      const subItems = sub.querySelectorAll('.jd-sidenav-sub-item');
+
+      // 默认展开
+      parent.classList.add('expanded');
+      sub.classList.add('open');
+
+      // 整页加载时根据 hash 高亮子tab
+      function highlightByHash(){
+        let hash = (location.hash || '#robot').replace('#','') || 'robot';
+        if(!['robot','camera'].includes(hash)){hash='robot';history.replaceState(history.state,'',location.pathname+location.search+'#robot')}
+        subItems.forEach(a => a.classList.remove('active'));
+        const active = sub.querySelector(`.jd-sidenav-sub-item[data-tab="${hash}"]`);
+        if (active) active.classList.add('active');
+        return hash;
+      }
+      let activeTab = highlightByHash();
+
+      // 切换 tab 时调整页面内筛选
+      function switchTab(tab){
+        if(!['robot','camera'].includes(tab))tab='robot';
+        // 用 body.dataset.tab 标记当前 tab,供 tabFilteredDevices() 读取
+        document.body.dataset.tab = tab;
+        updateModelFilter();
+        const tabTitle=tab==='camera'?'固定摄像头管理':tab==='capability'?'设备接入能力中心':'机器人设备管理';
+        document.title='设备统一接入 · '+tabTitle;
+        const ledger=document.getElementById('deviceLedgerPage'),capability=document.getElementById('capabilityCenterPage');
+        if(tab==='capability'){
+          ledger.style.display='none';capability.style.display='flex';closeCapabilityDetail();renderCapabilityModels();return;
+        }
+        ledger.style.display='flex';capability.style.display='none';closeCapabilityDetail();
+        const pageTitle=document.getElementById('devicePageTitle'),pageIcon=document.getElementById('devicePageTitleIcon');
+        if(pageTitle)pageTitle.textContent=tab==='camera'?'固定摄像头管理':'机器人设备管理';
+        if(pageIcon)pageIcon.className='fa '+(tab==='camera'?'fa-video-camera':'fa-android')+' text-primary';
+        switchView(deviceViews[tab]);
+      }
+      // 初始化页面内按钮状态(根据当前 hash)
+      switchTab(activeTab);
+
+      // 点击父项 = 切换展开/收起
+      parent.addEventListener('click', function(e){
+        if (e.target.closest('.jd-sidenav-sub-item')) return;
+        e.preventDefault();
+        parent.classList.toggle('expanded');
+        sub.classList.toggle('open');
+      });
+
+      // 子项点击后:高亮 + 保持展开 + hash 路由
+      subItems.forEach(a => {
+        a.addEventListener('click', function(e){
+          const tab = this.getAttribute('data-tab');
+          e.preventDefault();
+          location.hash = '#' + tab;
+          // 父项始终保持展开
+          parent.classList.add('expanded');
+          sub.classList.add('open');
+          subItems.forEach(x => x.classList.remove('active'));
+          this.classList.add('active');
+          switchTab(tab);
+          activeTab = tab;
+        });
+      });
+
+      // 监听 hashchange(支持浏览器前进后退)
+      window.addEventListener('hashchange', function(){
+        const tab = highlightByHash();
+        if (tab !== activeTab) {
+          switchTab(tab);
+          activeTab = tab;
+        }
+      });
+    })();
+
+    // ====== AI中心 / 调度引擎 / 地图服务 accordion 自动展开/高亮 ======
+    (function(){
+      var decodedPath = (function(p){try{return decodeURIComponent(p);}catch(e){return p;}})(location.pathname);
+      var groupByFile = {
+        'ai':       /AI中心\.html$/,
+        'dispatch': /调度引擎\.html$/,
+        'map':      /统一地图服务\.html$/
+      };
+      document.querySelectorAll('.jd-sidenav-group').forEach(function(group){
+        var name = group.getAttribute('data-group');
+        if (!name || name === 'device') return;
+        var parent = group.querySelector('.jd-sidenav-parent');
+        var sub = group.querySelector('.jd-sidenav-sub');
+        if (!parent || !sub) return;
+        var rx = groupByFile[name];
+        if (rx && rx.test(decodedPath)) {
+          parent.classList.add('expanded');
+          sub.classList.add('open');
+          var viewParam = new URLSearchParams(location.search).get('view') || new URLSearchParams(location.search).get('tab');
+          if (viewParam) {
+            var active = sub.querySelector('[data-view="' + viewParam + '"], [data-tab="' + viewParam + '"]');
+            if (active) active.classList.add('active');
+          }
+        }
+        parent.addEventListener('click', function(e){
+          if (e.target.closest('.jd-sidenav-sub-item')) return;
+          e.preventDefault();
+          parent.classList.toggle('expanded');
+          sub.classList.toggle('open');
+        });
+        sub.querySelectorAll('.jd-sidenav-sub-item').forEach(function(a){
+          a.addEventListener('click', function(){
+            sub.querySelectorAll('.jd-sidenav-sub-item').forEach(function(x){ x.classList.remove('active'); });
+            this.classList.add('active');
+            parent.classList.add('expanded');
+            sub.classList.add('open');
+          });
+        });
+      });
+    })();
+</script>
+</body>
+</html>

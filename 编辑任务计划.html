@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><script src="jd-task-algorithms.js?v=20261205-road-parking"></script>
+<link rel="stylesheet" href="jd-operation-text.css?v=20261117-quiet-actions"><script src="jd-task-rules.js?v=20261203-preset-tts"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>编辑固定任务计划 - Robo-IFM平台</title>
+  <script src="assets/tailwind-3.4.17.js"></script>
+  <link href="assets/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E1251B',
+            secondary: '#36CFC9',
+            success: '#52C41A',
+            warning: '#FAAD14',
+            danger: '#FF4D4F',
+            purple: {
+              500: '#8B5CF6',
+              600: '#7C3AED',
+            },
+            dark: '#1D2939',
+            'dark-2': '#4E5969',
+            'light-1': '#F2F3F5',
+            'light-2': '#E5E6EB',
+            'light-3': '#C9CDD4'
+          },
+          fontFamily: {
+            inter: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .scrollbar-thin { scrollbar-width: thin; }
+      .scrollbar-thin::-webkit-scrollbar { width: 4px; height: 4px; }
+      .scrollbar-thin::-webkit-scrollbar-thumb { background-color: rgba(156, 163, 175, 0.5); border-radius: 2px; }
+      .appearance-none { -webkit-appearance: none; -moz-appearance: none; appearance: none; }
+      
+      .input-std {
+        @apply w-full px-3 py-2 border border-light-2 rounded-lg text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all bg-white text-dark;
+      }
+      .header-input {
+        @apply h-10 text-sm border-light-2 bg-gray-50 focus:bg-white transition-colors;
+      }
+      
+      /* 多选天数圆点 */
+      .day-btn {
+        @apply w-8 h-8 rounded border border-light-3 text-xs flex items-center justify-center cursor-pointer bg-white hover:border-primary hover:text-primary transition-colors select-none;
+      }
+      .day-btn.active {
+        @apply border-primary text-primary bg-primary/10 font-bold shadow-[inset_0_0_0_1px_#E1251B];
+      }
+      
+      /* --- 新版大屏两栏布局 (设置已并入顶部栏, 地图占据更大空间) --- */
+      .layout-grid {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        grid-template-columns: minmax(0, 1fr) 400px;
+        height: 100%;
+        gap: 0.75rem;
+      }
+      .card-box {
+        @apply bg-white border border-light-2 rounded-xl shadow-sm overflow-hidden flex flex-col;
+      }
+      .config-header-area { grid-column: 1 / -1; grid-row: 1 / 2; }
+      .map-area           { grid-column: 1 / 2;   grid-row: 2 / 3; }
+      .sidebar-area       { grid-column: 2 / 3;   grid-row: 2 / 3; }
+
+      /* 点位卡片相关 */
+      .point-card {
+        @apply bg-white border border-light-2 rounded-lg p-3.5 shadow-sm transition-all relative overflow-hidden cursor-pointer;
+      }
+      .point-card.active {
+        @apply border-primary ring-1 ring-primary/30;
+      }
+      .point-card.charge-active {
+        @apply border-success ring-1 ring-success/30 bg-success/5;
+      }
+      .point-card.obs-active {
+        @apply border-purple-500 ring-1 ring-purple-500/30 bg-purple-500/5;
+      }
+
+      /* 表格特定样式 */
+      .action-table th { @apply py-2.5 px-4 bg-gray-50 text-dark-2 font-bold text-xs border-b border-light-2 text-left whitespace-nowrap; }
+      .action-table td { @apply py-3 px-4 border-b border-light-1 text-sm text-dark align-middle; }
+      .action-table tr:last-child td { @apply border-b-0; }
+      .action-table tr:hover td { @apply bg-primary/[0.02]; }
+      
+      .btn-small { @apply px-2 py-1 bg-white border border-light-2 rounded text-xs text-dark-2 hover:text-primary hover:border-primary transition-colors disabled:opacity-30 disabled:hover:border-light-2 disabled:hover:text-dark-2 disabled:cursor-not-allowed; }
+      .btn-small-danger { @apply px-2 py-1 bg-white border border-light-2 rounded text-xs text-danger hover:bg-danger hover:text-white transition-colors; }
+
+      /* 点位名称编辑输入框 */
+      .point-name-input {
+        @apply text-sm font-bold text-dark bg-transparent border border-transparent hover:border-light-2 focus:border-primary focus:bg-white rounded px-1 py-0.5 -ml-1 outline-none w-32 transition-colors cursor-text;
+      }
+      
+      /* 隐藏数字输入框的上下箭头 */
+      input[type=number]::-webkit-inner-spin-button,
+      input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+    }
+  </style>
+
+
+  <link rel="stylesheet" href="jd-unified-theme.css">
+  <script defer src="jd-user-management-data.js?v=20261016-polish3"></script><script defer src="jd-platform-devices.js?v=20261020-camera-tree1"></script><script defer src="jd-user-access.js?v=20261020-camera-tree1"></script><script defer src="jd-user-identity.js?v=20261016-polish3"></script>
+<script defer src="jd-unified-nav.js?v=20261105-no-counts-fixed-nav"></script>
+<link rel="stylesheet" href="jd-core-pages-ui.css">
+<style>
+.rp-kind-toggle{display:flex;flex:0 0 auto;align-self:flex-end;margin-left:auto;padding:3px;border:1px solid #E5E6EB;border-radius:8px;background:#F5F6F8;height:36px;box-sizing:border-box}
+.rp-kind-toggle label{position:relative;cursor:pointer}
+.rp-kind-toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.rp-kind-toggle span{display:flex;align-items:center;justify-content:center;height:28px;min-width:54px;padding:0 10px;border-radius:5px;color:#697586;font-size:15px;font-weight:500;transition:background .15s,color .15s}
+.rp-kind-toggle input:checked+span{background:#fff;color:#E1251B;box-shadow:0 1px 3px rgba(29,33,41,.1)}
+.rp-kind-toggle input:focus-visible+span{outline:2px solid #E1251B;outline-offset:2px}
+#rp-basic-config .rp-field{min-width:0}
+#rp-basic-config .rp-device-field{flex:0 1 185px}
+#rp-basic-config .rp-map-field{flex:0 1 175px}
+</style><link rel="stylesheet" href="jd-readable-type.css?v=20261012"><link rel="stylesheet" href="jd-controls-layout.css?v=20261012-4"><script src="jd-task-camera-controls.js?v=20261123-point-config"></script><script src="jd-task-map-catalog.js?v=20261019-maps"></script><script src="jd-task-template-plan-store.js?v=20261204-no-point-evidence"></script><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-range3"><script defer src="jd-compact-filters.js?v=20261015-range3"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261016-tip1"><script defer src="jd-operation-tooltip.js?v=20261016-tip1"></script><style>.rp-action-choice:disabled{opacity:.45;cursor:not-allowed}.rp-action-choice:disabled small{color:#86909c}</style><style>#refinedPrototype #rp-basic-config label[hidden]{display:none!important}#refinedPrototype .rp-configbar{flex-wrap:wrap}#refinedPrototype .rp-plan-name-field{flex:1;min-width:200px}</style><link rel="stylesheet" href="jd-template-change-confirm.css?v=20261019"><script src="jd-template-change-confirm.js?v=20261019"></script><style>.rp-expected-field{min-width:120px!important;width:140px;flex:none}.rp-minute-input{position:relative}.rp-minute-input input{width:100%;padding-right:38px!important;box-sizing:border-box}.rp-minute-input>span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:#86909c}.rp-photo-note{display:flex;flex-direction:column;gap:7px;margin-top:14px;font-size:12px;color:#697586}.rp-photo-note textarea{resize:vertical;width:100%;box-sizing:border-box;min-height:88px;max-height:150px;padding:9px 10px;border:1px solid #e5e6eb;border-radius:6px;background:white;font:inherit;line-height:20px}.rp-photo-note small{font-size:11px;color:#98a2b3}</style><style>@layer jd-list-system {
+html body #rp-basic-config :is(#rp-plan-template,#rp-task-name){background:#fff!important;border:1px solid #cbd2dc!important;color:#344054!important;opacity:1!important;cursor:text!important;box-shadow:0 1px 2px #10182805!important}
+html body #rp-basic-config #rp-plan-template{cursor:pointer!important}
+html body #rp-basic-config :is(input,select,button):disabled{background:#f5f6f8!important;border-color:transparent!important;color:#697586!important;opacity:1!important;cursor:default!important;box-shadow:none!important}
+html body #rp-basic-config select:disabled{appearance:none!important;background-image:none!important;padding-right:10px!important}
+html body #rp-basic-config #rp-device-trigger:disabled{background:#f5f6f8!important;border-color:transparent!important}
+html body #rp-basic-config #rp-device-trigger:disabled>i{visibility:hidden!important}
+html body #rp-basic-config .rp-field:has(:disabled)>span:after{content:'只读';font-size:10px;font-weight:400;color:#98a2b3;border:1px solid #e5e7eb;border-radius:3px;padding:0 4px;margin-left:6px}
+html body #rp-basic-config .rp-end-charge{opacity:.65!important;cursor:default!important}
+html body #rp-basic-config input[type=range]:disabled{filter:grayscale(1);opacity:.55!important}
+}</style><link rel="stylesheet" href="jd-plan-calendar.css"></head>
+
+<body class="jd-task-editor-compact font-inter bg-light-1 text-dark h-screen overflow-hidden flex flex-col jd-core-pages">
+
+
+    <!-- 2026-09 甲方细化版：保留原型底层代码，使用新的任务编排界面承载设备、点位、动作与算法模型 -->
+    <div id="refinedPrototype" class="rp-shell">
+        <header class="rp-topbar">
+            <div class="rp-brand">
+                <button class="rp-icon-btn" aria-label="返回任务列表" onclick="window.location.href='任务编排列表.html'"><i class="fa fa-arrow-left"></i></button>
+                <span class="rp-brandmark"><i class="fa fa-cube"></i></span>
+                <div><strong id="rp-template-title">新建固定任务计划</strong><small id="rp-brand-subtitle">京东物流园区 · 马驹桥园区·园区总图</small></div>
+            </div>
+            <div class="rp-top-actions">
+                <span class="rp-save-state"><i class="fa fa-file-text-o"></i> 当前状态：草稿</span>
+                <button class="rp-btn rp-btn-ghost" type="button" onclick="window.location.href='任务编排列表.html'">取消</button>
+                <button class="rp-btn rp-btn-ghost" id="rp-save-draft" type="button"><i class="fa fa-floppy-o"></i> 保存草稿</button>
+                <button class="rp-btn rp-btn-primary" id="rp-save-template" type="button"><i class="fa fa-check"></i> 保存并执行</button>
+            </div>
+        </header>
+
+        <main class="rp-workspace">
+            <section class="rp-configbar" id="rp-basic-config" aria-label="任务基础信息">
+                <label class="rp-field rp-grow"><span>任务模版</span><select id="rp-plan-template" aria-label="选择任务模版"></select></label><label class="rp-field rp-plan-name-field"><span>计划名称</span><input id="rp-task-name" maxlength="50" placeholder="请输入计划名称，不可重复"></label>
+                <div class="rp-field rp-device-field"><span>执行设备</span>
+                    <button type="button" class="rp-device-trigger" id="rp-device-trigger" aria-haspopup="listbox" aria-expanded="false"><span id="rp-device-label">智元 D1 MAX 巡检狗 01</span><span class="rp-device-status" id="rp-device-status">离线</span><i class="fa fa-angle-down"></i></button>
+                    <div id="rp-device-menu" popover="auto" role="listbox" aria-label="选择执行设备"></div>
+                    <select id="rp-device" hidden aria-hidden="true" tabindex="-1">
+                        <option value="dog">智元 D1 MAX 巡检狗 01</option>
+                        <option value="patrol">万为巡逻车 01</option>
+                        <option value="unmanned">九识无人车 01</option>
+                        <option value="cleaner">有鹿清洁车 01</option>
+                    </select>
+                </div>
+                <label class="rp-field rp-expected-field"><span>预计完成时长</span><div class="rp-minute-input"><input id="rp-expected-minutes" type="number" placeholder="未填写" disabled><span>min</span></div></label><label class="rp-field rp-map-field"><span>关联地图</span>
+                    <select id="rp-map-select"></select>
+                </label>
+                <label class="rp-field"><span>巡航速度</span><div class="rp-range-row"><input id="rp-speed" type="range" min="10" max="100" value="50"><b id="rp-speed-value">50%</b></div></label>
+                <label class="rp-end-charge"><span>执行结束后回充</span><input id="rp-return-charge" type="checkbox" checked><i></i></label>
+            </section>
+
+
+            <section class="rp-schedulebar rp-schedulebar-compact" id="rp-schedulebar" aria-label="执行模式与时间">
+                <div class="rp-schedule-title"><i class="fa fa-clock-o"></i><div><b>执行模式与时间</b></div></div>
+                <div class="rp-exec-switch" role="radiogroup" aria-label="执行模式">
+                    <label><input type="radio" name="rp-exec-mode" value="immediate" checked><span><i class="fa fa-play"></i>立即执行</span></label>
+                    <label><input type="radio" name="rp-exec-mode" value="scheduled"><span><i class="fa fa-calendar"></i>定时执行</span></label>
+                </div>
+                <label class="rp-loop-field"><span>循环次数</span><input id="rp-loop-count" type="number" min="1" max="99" value="1"><em>次</em></label>
+                <button type="button" id="rp-schedule-summary-trigger" class="rp-schedule-trigger" hidden aria-expanded="false" aria-controls="rp-schedule-popover">
+                    <i class="fa fa-calendar-check-o" aria-hidden="true"></i>
+                    <span id="rp-schedule-summary-text">每天 10:00 · 永不结束</span>
+                    <em class="rp-schedule-trigger-action"><span id="rp-schedule-trigger-label">配置排期</span><i class="fa fa-angle-down" aria-hidden="true"></i></em>
+                </button>
+                <div id="rp-schedule-popover" class="rp-schedule-popover" hidden role="dialog" aria-label="定时排期配置">
+                    <div class="rp-scheduled-config" id="rp-scheduled-config">
+                        <div class="rp-rule-group"><label for="rp-repeat-rule">重复规则</label><select id="rp-repeat-rule" aria-label="重复规则"><option value="once">仅执行一次</option><option value="daily">每天执行</option><option value="weekly">每周重复</option><option value="monthly">每月重复</option></select>
+                        <input id="rp-plan-date" type="date" aria-label="执行日期">
+                        <div class="rp-week-picker rp-hidden" id="rp-week-picker" aria-label="选择星期"><button type="button" data-week="1">一</button><button type="button" data-week="2">二</button><button type="button" data-week="3">三</button><button type="button" data-week="4">四</button><button type="button" data-week="5">五</button><button type="button" data-week="6">六</button><button type="button" data-week="7">日</button></div>
+                        <div class="rp-month-picker rp-hidden" id="rp-month-picker" aria-label="选择日期">
+                            <div class="rp-month-add"><input id="rp-month-day-input" type="number" min="1" max="31" placeholder="1–31 日" aria-label="每月日期"><button id="rp-add-month-day" type="button"><i class="fa fa-plus"></i>添加日期</button></div>
+                            <div class="rp-month-days" id="rp-month-days" aria-label="已添加日期"></div>
+                        </div>
+                        </div>
+                        <div class="rp-clock-group"><span>执行时间</span><div class="rp-time-points" id="rp-time-points"><div class="rp-time-row"><input type="time" value="10:00"><button type="button" title="删除时间"><i class="fa fa-trash-o"></i></button></div></div>
+                        <button class="rp-add-time" id="rp-add-time" type="button"><i class="fa fa-plus"></i>添加时间点</button></div>
+                    </div>
+                    <div id="rp-limits" hidden>
+                        <label>开始日期 <input type="date" id="rp-start"></label>
+                        <label>结束条件 <select id="rp-end"><option value="never">永不结束</option><option value="date">指定结束日期</option><option value="count">指定执行次数</option></select></label>
+                        <input id="rp-until" aria-label="结束日期" type="date" hidden>
+                        <label id="rp-count-wrap" hidden><input type="number" min="1" step="1" id="rp-count" value="10" aria-label="执行次数" style="width:82px"> 次</label>
+                    </div>
+                    <div class="rp-schedule-popover-foot">
+                        <span id="rp-preview" aria-live="polite"></span>
+                        <button type="button" id="rp-schedule-done" class="rp-schedule-done-btn"><i class="fa fa-check" aria-hidden="true"></i>完成设置</button>
+                    </div>
+                </div>
+            </section>
+
+            <iframe id="rp-template-preview-frame" class="rp-template-preview-frame" title="关联固定任务模版（只读）" hidden></iframe>
+            <section class="rp-stage" id="rp-edit-stage">
+                <article class="rp-map-card">
+                    <div class="rp-map-toolbar">
+                        <div><b id="rp-map-title">马驹桥园区·园区总图</b><span id="rp-map-subtitle">按点位顺序生成任务路线</span></div>
+                        <div class="rp-map-legend" id="rp-map-legend"><span><i class="rp-dot rp-dot-nav"></i>巡逻点</span><span><i class="rp-dot rp-dot-action"></i>巡检点</span></div>
+                    </div>
+                    <div class="rp-map" id="rp-map">
+                        <img src="园区地图.jpeg" alt="京东物流园区地图">
+                        <svg class="rp-route" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
+                            <polyline id="rp-route-line" points="135,450 255,392 410,416" fill="none" stroke="#ff3b30" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8"/>
+                        </svg>
+                        <div id="rp-map-points"></div>
+                        <div id="rp-map-selectable-pois"></div>
+                        <div id="rp-map-selectable-areas"></div>
+                        <div id="rp-live-device" class="rp-live-device rp-hidden" aria-label="当前设备位置"></div>
+                        <div id="rp-relocate-pose" class="rp-live-device rp-relocate-pose rp-hidden" aria-label="待确认重定位位置和朝向"></div>
+                        <section class="rp-localization-panel" id="rp-localization-panel" aria-live="polite"></section>
+                        <div class="rp-map-pick-banner rp-hidden" id="rp-map-pick-banner"><div><i class="fa fa-map-marker"></i><b>请选择地图上的已有点位</b><span>同一点位可重复加入，但不能前后相邻</span></div><button id="rp-cancel-map-pick">退出选择</button></div>
+                        <div class="rp-map-pick-banner rp-hidden" id="rp-area-pick-banner"><div><i class="fa fa-object-group"></i><b>请选择清扫区域</b><span>清扫区域只对园区清洁车开放</span></div><button id="rp-cancel-area-pick">退出选择</button></div>
+                        <div class="rp-map-tools"><button title="放大"><i class="fa fa-plus"></i></button><button title="缩小"><i class="fa fa-minus"></i></button><button title="复位"><i class="fa fa-crosshairs"></i></button></div>
+                        <div class="rp-map-note"><i class="fa fa-info-circle"></i> <span id="rp-map-note-text">点位只能从地图已有点位或设备当前位置添加</span></div>
+                    </div>
+                </article>
+
+                <aside class="rp-route-panel" id="rp-plan-template-preview">
+                    <div class="rp-panel-head">
+                        <div class="rp-route-heading"><b id="rp-route-title">任务路线</b><span id="rp-plan-device-task"></span></div>
+                        <div class="flex items-center gap-2 rp-plan-editor-only" hidden>
+                            <button id="rp-open-global-actions" class="rp-btn rp-btn-soft rp-route-tool-btn" type="button"><i class="fa fa-bolt"></i> 全程动作配置 <em id="rp-global-action-count">1</em></button>
+                            <button id="rp-open-patrol-algos" class="rp-btn rp-btn-soft rp-route-tool-btn" type="button"><i class="fa fa-sliders"></i> 全程算法配置</button>
+                            <button class="rp-btn rp-btn-primary rp-btn-sm" id="rp-add-point" type="button"><i class="fa fa-plus"></i> <span id="rp-add-point-text">添加点位</span></button>
+                        </div>
+                    </div>
+                    <div class="rp-global-actions" id="rp-global-actions"></div>
+                    <div class="rp-point-list" id="rp-point-list"></div>
+                </aside>
+
+                <aside class="rp-detail-panel" id="rp-detail-panel">
+                    <div class="rp-panel-head"><div><b>点位配置</b><span>选择路线中的点位后编辑</span></div></div>
+                    <div id="rp-point-detail"></div>
+                </aside>
+            </section>
+        </main>
+
+        <div class="rp-batch-bar" id="rp-batch-bar">
+            <span class="rp-batch-count">已选 <b id="rp-batch-count">0</b> 个路段</span>
+            <div class="rp-batch-actions">
+                <button class="rp-batch-btn primary" onclick="batchOpenSegmentAlgos()"><i class="fa fa-eye"></i> 批量配置算法</button>
+                <button class="rp-batch-btn ghost" onclick="clearSegmentSelection()">取消选择</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="rp-modal-layer" id="rp-add-mode-modal" aria-hidden="true">
+        <div class="rp-modal rp-modal-md">
+            <header><div><b>添加点位</b><span>请选择点位的定位来源</span></div><button data-rp-close="rp-add-mode-modal"><i class="fa fa-times"></i></button></header>
+            <section class="rp-modal-body">
+                <div class="rp-mode-grid">
+                    <button id="rp-pick-on-map"><i class="fa fa-map-o"></i><b>在地图上选择已有点位</b><span>回到当前园区地图，直接点击地图系统中的点位</span></button>
+                    <button id="rp-pick-semantic"><i class="fa fa-object-group"></i><b>按地图区域选择</b><span>选择地图上已划分的区域，一次加入该区域包含的全部点位</span></button>
+                    <button id="rp-record-current"><i class="fa fa-location-arrow"></i><b>记录设备当前位置</b><span>读取当前设备的实时坐标，确认后加入路线</span></button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="rp-modal-layer" id="rp-edit-point-modal" aria-hidden="true">
+        <div class="rp-modal rp-modal-md">
+            <header><div><b>配置任务点位</b><span>设置点位类型以及设备到达后的执行动作</span></div><button data-rp-close="rp-edit-point-modal"><i class="fa fa-times"></i></button></header>
+            <section class="rp-modal-body" id="rp-point-editor-body"></section>
+            <footer><button class="rp-btn rp-btn-ghost" data-rp-close="rp-edit-point-modal">取消</button><button class="rp-btn rp-btn-primary" id="rp-save-point-editor">保存点位配置</button></footer>
+        </div>
+    </div>
+
+    <div class="rp-modal-layer" id="rp-point-modal" aria-hidden="true">
+        <div class="rp-modal rp-modal-md">
+            <header><div><b>添加点位</b><span>选择精确、可复用的定位来源</span></div><button data-rp-close="rp-point-modal"><i class="fa fa-times"></i></button></header>
+            <div class="rp-tabs"><button class="active" data-point-tab="existing"><i class="fa fa-map-marker"></i> 地图已有点位</button><button data-point-tab="current"><i class="fa fa-location-arrow"></i> 记录设备当前位置</button></div>
+            <section id="rp-tab-existing" class="rp-modal-body">
+                <div class="rp-search"><i class="fa fa-search"></i><input id="rp-poi-search" placeholder="搜索点位名称"></div>
+                <div class="rp-poi-list" id="rp-poi-list"></div>
+            </section>
+            <section id="rp-tab-current" class="rp-modal-body rp-hidden">
+                <div class="rp-location-status"><span class="rp-location-pulse"><i class="fa fa-location-arrow"></i></span><div><b id="rp-current-device">智元 D1 MAX 巡检狗 01</b><p id="rp-current-location-text">设备离线，无法读取当前位置</p></div></div>
+                <div class="rp-coordinate-grid"><div><span>X 坐标</span><b id="rp-current-x">—</b></div><div><span>Y 坐标</span><b id="rp-current-y">—</b></div><div><span>地图</span><b id="rp-current-map">—</b></div></div>
+                <label class="rp-field"><span>点位名称</span><input id="rp-current-name" value="设备当前位置" placeholder="请输入点位名称"></label>
+                <div class="rp-modal-footer"><button class="rp-btn rp-btn-primary" id="rp-save-current">记录当前位置</button></div>
+            </section>
+        </div>
+    </div>
+
+    <div class="rp-modal-layer" id="rp-area-point-modal" aria-hidden="true">
+        <div class="rp-modal rp-area-picker-modal">
+            <header class="rp-area-picker-header">
+                <div class="rp-area-picker-title"><span class="rp-area-picker-icon"><i class="fa fa-object-group"></i></span><div><b>选择地图区域</b><span>选择后将按区域内点位顺序，一次加入任务路线</span></div></div>
+                <button data-rp-close="rp-area-point-modal"><i class="fa fa-times"></i></button>
+            </header>
+            <div class="rp-area-picker-summary">
+                <div><i class="fa fa-map-o"></i><span><small>当前地图</small><b>马驹桥园区·园区总图</b></span></div>
+                <div><i class="fa fa-th-large"></i><span><small>可选区域</small><b>2 个</b></span></div>
+                <div><i class="fa fa-map-marker"></i><span><small>区域点位</small><b>5 个</b></span></div>
+                <div class="rp-search"><i class="fa fa-search"></i><input id="rp-semantic-search" placeholder="搜索地图区域"></div>
+            </div>
+            <div class="rp-semantic-layout">
+                <aside class="rp-semantic-list" id="rp-semantic-list"></aside>
+                <section class="rp-semantic-preview" id="rp-semantic-preview"></section>
+            </div>
+        </div>
+    </div>
+
+    <div class="rp-modal-layer" id="rp-action-modal" aria-hidden="true">
+        <div class="rp-modal rp-action-modal-pro">
+            <header><div><b id="rp-action-modal-title">添加执行动作</b><span id="rp-action-device-hint">动作已根据当前设备筛选</span></div><button data-rp-close="rp-action-modal"><i class="fa fa-times"></i></button></header>
+            <section class="rp-action-builder">
+                <aside class="rp-action-select-pane">
+                    <div class="rp-builder-kicker">01 · 选择动作</div>
+                    <p>仅展示当前设备支持的动作</p>
+                    <div class="rp-action-picker" id="rp-action-picker"></div>
+                </aside>
+                <div class="rp-action-param-pane">
+                    <div class="rp-action-param-head"><div><span>02 · 配置参数</span><b id="rp-selected-action-title">动作参数</b></div><i class="fa fa-sliders"></i></div>
+                    <div class="rp-action-form" id="rp-action-form"></div>
+                    <div class="rp-action-footer"><span><i class="fa fa-info-circle"></i> 保存后可在动作序列中继续调整</span><div><button class="rp-btn rp-btn-ghost" data-rp-close="rp-action-modal">取消</button><button class="rp-btn rp-btn-primary" id="rp-save-action">添加动作</button></div></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="rp-modal-layer" id="rp-photo-modal" aria-hidden="true">
+        <div class="rp-modal rp-modal-xl">
+            <header><div><b>配置拍照 Action</b><span>通过 PTZ 控制和镜头缩放调整拍照画面</span></div><button data-rp-close="rp-photo-modal"><i class="fa fa-times"></i></button></header>
+            <section class="rp-photo-layout rp-photo-only">
+                <div class="rp-camera-wrap">
+                    <div class="rp-camera-feed" id="rp-camera-feed">
+                        <div class="rp-camera-scene"><div class="rp-warehouse"><span>3号库区 · 消防设施巡检位</span><div class="rp-shutter"></div><div class="rp-firebox"><i class="fa fa-fire-extinguisher"></i></div></div></div>
+                        <div class="rp-live"><i></i> LIVE</div><div class="rp-crosshair"></div><div class="rp-camera-meta">主云台 · 1920×1080</div>
+                    </div>
+
+                </div>
+                <aside class="rp-camera-side" aria-label="拍照画面控制">
+                    <div class="rp-camera-commandbar">
+                        <div class="rp-command-group"><span>PTZ 控制</span><div class="rp-ptz-pad"><button data-ptz="up" type="button" aria-label="向上" title="向上"><i class="fa fa-chevron-up"></i></button><button data-ptz="left" type="button" aria-label="向左" title="向左"><i class="fa fa-chevron-left"></i></button><button data-ptz="home" type="button" aria-label="回中" title="回中"><i class="fa fa-crosshairs"></i></button><button data-ptz="right" type="button" aria-label="向右" title="向右"><i class="fa fa-chevron-right"></i></button><button data-ptz="down" type="button" aria-label="向下" title="向下"><i class="fa fa-chevron-down"></i></button></div></div>
+                        <div class="rp-command-group rp-focus-group"><span>镜头缩放</span><div><button data-zoom="out"><i class="fa fa-minus"></i> 缩小</button><button data-zoom="in"><i class="fa fa-plus"></i> 放大</button></div></div>
+                    </div>
+                </aside>
+            </section>
+            <footer><button class="rp-btn rp-btn-ghost" data-rp-close="rp-photo-modal">取消</button><button class="rp-btn rp-btn-primary" id="rp-save-photo">保存拍照 Action</button></footer>
+        </div>
+    </div>
+
+    <div class="rp-modal-layer" id="rp-ai-modal" aria-hidden="true">
+        <div class="rp-modal rp-modal-xl">
+            <header><div><b>配置 AI 识别 Action</b><span>调整识别画面、选择算法，并为需要关注局部的算法配置 ROI</span></div><button data-rp-close="rp-ai-modal"><i class="fa fa-times"></i></button></header>
+            <section class="rp-photo-layout">
+                <div class="rp-camera-wrap">
+                    <div class="rp-camera-feed rp-ai-camera-feed" id="rp-ai-camera-feed">
+                        <div class="rp-camera-scene"><div class="rp-warehouse"><span>3号库区 · AI 定点识别画面</span><div class="rp-shutter"></div><div class="rp-firebox"><i class="fa fa-fire-extinguisher"></i></div></div></div>
+                        <div class="rp-live"><i></i> LIVE</div><div class="rp-crosshair"></div><div class="rp-camera-meta">AI 分析画面 · 1920×1080</div>
+                        <div class="rp-roi-box rp-hidden" id="rp-ai-roi"><span>ROI 01</span><i class="rp-roi-handle"></i></div>
+                    </div>
+
+
+                </div>
+                <aside class="rp-inspection-side rp-camera-side" aria-label="识别画面与算法配置">
+                    <div class="rp-camera-commandbar">
+                        <div class="rp-command-group"><span>PTZ 控制</span><div class="rp-ptz-pad"><button data-ai-ptz="up" type="button" aria-label="向上" title="向上"><i class="fa fa-chevron-up"></i></button><button data-ai-ptz="left" type="button" aria-label="向左" title="向左"><i class="fa fa-chevron-left"></i></button><button data-ai-ptz="home" type="button" aria-label="回中" title="回中"><i class="fa fa-crosshairs"></i></button><button data-ai-ptz="right" type="button" aria-label="向右" title="向右"><i class="fa fa-chevron-right"></i></button><button data-ai-ptz="down" type="button" aria-label="向下" title="向下"><i class="fa fa-chevron-down"></i></button></div></div>
+                        <div class="rp-command-group rp-focus-group"><span>镜头缩放</span><div><button data-ai-zoom="out"><i class="fa fa-minus"></i> 缩小</button><button data-ai-zoom="in"><i class="fa fa-plus"></i> 放大</button></div></div>
+                    </div>
+                    <div class="rp-roi-toolbar rp-hidden" id="rp-roi-toolbar"><div><b>ROI 关注区域</b><span>拖动画面绘制矩形；拖动矩形可调整位置</span></div><div><button id="rp-draw-roi"><i class="fa fa-crop"></i> 绘制 ROI</button><button id="rp-clear-roi"><i class="fa fa-trash-o"></i> 清除</button></div></div>
+<div class="rp-side-title"><b>巡检算法</b><span>可多选；仪表读数等算法需设置 ROI</span></div><div id="rp-inspection-list" class="rp-inspection-list"></div></aside>
+            </section>
+            <footer><button class="rp-btn rp-btn-ghost" data-rp-close="rp-ai-modal">取消</button><button class="rp-btn rp-btn-primary" id="rp-save-ai">保存 AI 识别 Action</button></footer>
+        </div>
+    </div>
+
+    <div class="rp-modal-layer" id="rp-patrol-modal" aria-hidden="true">
+        <div class="rp-modal rp-modal-xl">
+            <header><div><b>全程算法配置</b><span>选择需要在任务全程运行的算法</span></div><button data-rp-close="rp-patrol-modal"><i class="fa fa-times"></i></button></header>
+            <section class="rp-algo-layout"><div class="rp-algo-list" id="rp-patrol-list"></div><div class="rp-algo-config" id="rp-patrol-config"></div></section>
+            <footer><span class="rp-footer-note"><i class="fa fa-info-circle"></i> 所选算法在任务全程运行</span><button class="rp-btn rp-btn-ghost" data-rp-close="rp-patrol-modal">取消</button><button class="rp-btn rp-btn-primary" id="rp-save-patrol">保存配置</button></footer>
+        </div>
+    </div>
+
+    <div class="rp-modal-layer" id="rp-segment-algo-modal" aria-hidden="true">
+        <div class="rp-modal rp-modal-xl">
+            <header><div><b>路段算法配置</b><span id="rp-segment-algo-hint">选择需要在指定路段运行的算法</span></div><button data-rp-close="rp-segment-algo-modal"><i class="fa fa-times"></i></button></header>
+            <section class="rp-algo-layout"><div class="rp-info-box rp-segment-batch-notice" id="rp-segment-batch-notice" style="display:none;margin:16px 16px 0"><i class="fa fa-random"></i> <span id="rp-segment-batch-text"></span></div><div class="rp-algo-list" id="rp-segment-algo-list"></div></section>
+            <footer><span class="rp-footer-note"><i class="fa fa-info-circle"></i> 仅对所选路段生效，不影响点位动作与其他路段</span><button class="rp-btn rp-btn-ghost" data-rp-close="rp-segment-algo-modal">取消</button><button class="rp-btn rp-btn-primary" id="rp-save-segment-algos">保存配置</button></footer>
+        </div>
+    </div>
+
+    <div class="rp-confirm" id="rp-confirm"><div><i class="fa fa-exclamation-triangle"></i><b id="rp-confirm-title">确认操作</b><p id="rp-confirm-text"></p><footer><button class="rp-btn rp-btn-ghost" id="rp-confirm-cancel">取消</button><button class="rp-btn rp-btn-danger" id="rp-confirm-ok">确认</button></footer></div></div>
+<div class="rp-modal-layer" id="rp-plan-global-modal" aria-hidden="true"><div class="rp-modal rp-modal-md"><header><div><b>全程动作</b><span>模版配置 · 只读</span></div><button data-rp-close="rp-plan-global-modal" aria-label="关闭"><i class="fa fa-times"></i></button></header><section class="rp-modal-body" id="rp-plan-global-content"></section><footer><button class="rp-btn rp-btn-ghost" data-rp-close="rp-plan-global-modal">关闭</button></footer></div></div>
+    <div class="rp-toast" id="rp-toast"></div>
+
+    <style>
+      #refinedPrototype, .rp-modal-layer, .rp-confirm, .rp-toast { font-family: "PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+
+      .rp-device-trigger{height:36px;width:100%;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E5E6EB;border-radius:7px;padding:0 10px;cursor:pointer;color:#1D2129;font:inherit;font-size:15px;text-align:left}.rp-device-trigger>span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rp-device-trigger:focus-visible{outline:2px solid #E1251B;outline-offset:2px}.rp-device-status{display:inline-flex;align-items:center;gap:5px;font-size:14px;line-height:22px;padding:0 7px;border-radius:4px;color:#4E5969;background:#F2F3F5;white-space:nowrap}.rp-device-status.online{color:#237B4B;background:#E8F7EE}.rp-device-status:before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%}
+      #rp-device-menu{margin:0;padding:5px;position:fixed;border:1px solid #E5E6EB;border-radius:8px;background:#fff;box-shadow:0 8px 24px rgba(29,33,41,.12);max-height:280px;overflow:auto;box-sizing:border-box}#rp-device-menu button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 8px;border:0;background:#fff;border-radius:5px;color:#1D2129;font:inherit;font-size:15px;text-align:left;cursor:pointer}#rp-device-menu button:hover,#rp-device-menu button[aria-selected=true]{background:#FFF1F0}#rp-device-menu button:focus-visible{outline:2px solid #E1251B}
+      .rp-mode-grid button:disabled,.rp-tabs button:disabled{background:#F2F3F5;color:#86909C;opacity:.6;cursor:not-allowed;box-shadow:none;transform:none}.rp-map-note{display:none}.rp-localization-panel{position:absolute;left:14px;bottom:14px;z-index:35;max-width:calc(100% - 28px);min-width:270px;padding:12px 14px;background:#fff;border:1px solid #E5E6EB;border-radius:8px;box-shadow:0 3px 12px rgba(29,33,41,.08);font-size:14px;color:#4E5969}.rp-localization-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.rp-localization-head b{display:flex;align-items:center;gap:7px;font-size:15px;color:#1D2129}.rp-localization-head.success i{color:#237B4B}.rp-localization-head.failure i{color:#C7352C}.rp-localization-panel p{margin:7px 0 0;line-height:1.5;color:#4E5969}.rp-localization-panel .rp-relocation-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.rp-localization-panel .rp-btn{height:32px;font-size:14px;padding:0 10px}.rp-map.is-relocating{cursor:crosshair}.rp-map.is-relocating .rp-map-select-poi,.rp-map.is-relocating .rp-clean-area{pointer-events:none}
+      .rp-live-device{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%);z-index:30;pointer-events:none}.rp-live-device .rp-heading{position:absolute;inset:-12px;transform:rotate(var(--heading,0deg))}.rp-live-device .rp-heading:before{content:'';position:absolute;left:50%;top:0;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid #2563EB}.rp-live-device .rp-device-dot{position:absolute;inset:0;background:#2563EB;color:#fff;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 5px rgba(37,99,235,.14);font-size:15px}.rp-live-device .rp-device-caption{position:absolute;left:50%;bottom:calc(100% + 18px);transform:translateX(-50%);padding:4px 8px;border-radius:5px;background:#fff;border:1px solid #E5E6EB;color:#1D2129;font-size:14px;white-space:nowrap}.rp-relocate-pose{z-index:32}.rp-relocate-pose .rp-device-dot{background:#E1251B}.rp-relocate-pose .rp-heading:before{border-bottom-color:#E1251B}
+      .rp-shell{position:fixed;inset:0;z-index:500;background:#FFFFFF;color:#1D2129;display:flex;flex-direction:column;--rp-red:#FF4D4F;--rp-line:#E5E6EB;--rp-muted:#697586;--rp-panel:#FFFFFF;--rp-panel2:#F5F7FA;--rp-blue:#E1251B}
+      .rp-topbar{height:64px;background:#FFFFFF;border-bottom:1px solid var(--rp-line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;box-shadow:0 2px 8px rgba(29,33,41,.04)}
+      .rp-brand,.rp-top-actions,.rp-range-row,.rp-map-toolbar,.rp-map-legend,.rp-panel-head,.rp-location-status{display:flex;align-items:center}.rp-brand{gap:12px}.rp-brandmark{width:34px;height:34px;border-radius:9px;background:var(--rp-red);display:grid;place-items:center;color:#fff;box-shadow:0 4px 12px rgba(255,77,79,.18)}.rp-brand strong{font-size:18px;display:block}.rp-brand small{display:block;color:var(--rp-muted);font-size:14px;margin-top:2px}.rp-top-actions{gap:10px}.rp-save-state{font-size:14px;color:#52C41A;margin-right:8px}.rp-icon-btn{width:34px;height:34px;border:0;background:transparent;color:#697586;border-radius:8px;cursor:pointer}.rp-icon-btn:hover{background:#F2F3F5;color:#1D2129}
+      .rp-btn{height:38px;padding:0 16px;border-radius:8px;border:1px solid transparent;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:.2s}.rp-btn:active{transform:translateY(1px)}.rp-btn-primary{background:#FF4D4F;color:#fff;box-shadow:0 4px 12px rgba(255,77,79,.18)}.rp-btn-primary:hover{background:#FF7875}.rp-btn-primary:disabled{opacity:.42;cursor:not-allowed}.rp-btn-ghost{background:#F2F3F5;color:#1D2129;border-color:#E5E6EB}.rp-btn-ghost:hover{background:#F2F3F5}.rp-btn-soft{height:32px;background:rgba(225,37,27,.06);border-color:rgba(225,37,27,.25);color:#FF4D4F}.rp-btn-danger{background:#a92a28;color:white}.rp-btn-sm{height:32px;padding:0 12px;font-size:14px}
+      .rp-workspace{padding:14px 18px 18px;display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}.rp-configbar{background:#F8FAFC;border:1px solid var(--rp-line);border-radius:12px;padding:10px 14px;display:flex;align-items:flex-end;gap:14px;box-shadow:0 2px 8px rgba(29,33,41,.04)}.rp-field{display:flex;flex-direction:column;gap:6px;min-width:170px}.rp-field>span{font-size:14px;color:#697586}.rp-field input,.rp-field select,.rp-search input{height:36px;border:1px solid #E5E6EB;background:#FFFFFF;color:#1D2129;border-radius:7px;padding:0 11px;outline:none;font-size:15px}.rp-field input:focus,.rp-field select:focus,.rp-search input:focus{border-color:#E1251B;box-shadow:0 0 0 3px rgba(75,140,255,.12)}.rp-grow{flex:1}.rp-device-field{min-width:255px}.rp-map-field{min-width:230px}.rp-range-row{height:36px;gap:9px}.rp-range-row input{height:auto;padding:0;accent-color:var(--rp-red);width:120px}.rp-range-row b{font-size:14px;color:#FF4D4F;font-variant-numeric:tabular-nums}.rp-algo-summary{min-width:205px;height:50px;border-left:1px solid var(--rp-line);padding-left:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}.rp-algo-summary span,.rp-algo-summary b{display:block}.rp-algo-summary span{font-size:14px;color:var(--rp-muted)}.rp-algo-summary b{font-size:14px;margin-top:3px}
+      .rp-end-charge{height:50px;min-width:130px;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;color:#697586;font-size:14px;position:relative}.rp-end-charge input{position:absolute;opacity:0}.rp-end-charge i{display:block;width:38px;height:21px;border-radius:12px;background:#C9CDD4;position:relative;cursor:pointer;transition:.2s}.rp-end-charge i:after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#d4dbe5;left:2px;top:2px;transition:.2s}.rp-end-charge input:checked+i{background:#FF4D4F}.rp-end-charge input:checked+i:after{transform:translateX(17px);background:#fff}
+      .rp-stage{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:12px;min-height:0;flex:1}.rp-map-card,.rp-route-panel,.rp-detail-panel{background:var(--rp-panel);border:1px solid var(--rp-line);border-radius:12px;overflow:hidden;min-height:0}.rp-detail-panel{display:none!important}.rp-map-card{display:flex;flex-direction:column}.rp-map-toolbar{height:52px;padding:0 16px;justify-content:space-between;border-bottom:1px solid var(--rp-line)}.rp-map-toolbar b,.rp-panel-head b{font-size:15px}.rp-map-toolbar>div>span,.rp-panel-head>div>span{display:block;color:var(--rp-muted);font-size:14px;margin-top:3px}.rp-map-legend{gap:14px;font-size:14px;color:#697586}.rp-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.rp-dot-nav{background:#55a0ff}.rp-dot-action{background:#ff554d}.rp-map{position:relative;flex:1;min-height:480px;overflow:hidden;background:#F5F7FA}.rp-map>img{width:100%;height:100%;object-fit:cover;display:block;opacity:.82;filter:saturate(.85) brightness(.92)}.rp-map:after{content:"";position:absolute;inset:0;background:transparent;pointer-events:none}.rp-route{position:absolute;inset:0;width:100%;height:100%;z-index:2}.rp-map-point{position:absolute;z-index:4;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700;border:3px solid #fff;box-shadow:0 4px 12px rgba(29,33,41,.12);cursor:pointer}.rp-map-point.nav{background:#2f82e6}.rp-map-point.action{background:var(--rp-red)}.rp-map-point.active{box-shadow:0 0 0 6px rgba(225,37,27,.2),0 8px 20px rgba(0,0,0,.4)}.rp-map-tools{position:absolute;left:14px;top:14px;z-index:5;display:flex;background:#FFFFFF;border:1px solid #E5E6EB;border-radius:8px;overflow:hidden}.rp-map-tools button{width:34px;height:34px;background:transparent;color:#4E5969;border:0;border-right:1px solid #E5E6EB;cursor:pointer}.rp-map-tools button:last-child{border:0}.rp-map-note{position:absolute;z-index:5;bottom:14px;left:50%;transform:translateX(-50%);background:#FFFFFF;border:1px solid #E5E6EB;border-radius:18px;padding:7px 13px;color:#4E5969;font-size:14px;white-space:nowrap}.rp-map-select-poi{position:absolute;z-index:3;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;border:2px solid #d8e0ea;background:#68778b;box-shadow:0 2px 6px rgba(29,33,41,.08);cursor:default;opacity:.82;transition:.2s}.rp-map-select-poi.is-selectable{z-index:7;width:22px;height:22px;border:3px solid #fff;background:#FF4D4F;box-shadow:0 0 0 6px rgba(255,77,79,.2),0 8px 20px rgba(0,0,0,.45);cursor:pointer;opacity:1;animation:rp-pulse 1.7s infinite}.rp-map-select-poi span{position:absolute;left:24px;top:-6px;white-space:nowrap;background:#FFFFFF;border:1px solid #E5E6EB;color:#1D2129;padding:4px 7px;border-radius:5px;font-size:14px;pointer-events:none}.rp-map-select-poi.is-selectable span{left:28px;background:#FF4D4F;border-color:#e1251b;color:#fff;padding:5px 8px;font-size:14px}.rp-map-pick-banner{position:absolute;z-index:8;left:50%;top:14px;transform:translateX(-50%);min-width:430px;background:#FFFFFF;color:#1D2129;border:1px solid #E5E6EB;border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(29,33,41,.08)}.rp-map-pick-banner div{display:grid;grid-template-columns:24px 1fr;column-gap:7px}.rp-map-pick-banner i{grid-row:1/3;color:#e1251b;font-size:20px}.rp-map-pick-banner b{font-size:14px}.rp-map-pick-banner span{font-size:14px;color:#697586;margin-top:2px}.rp-map-pick-banner button{border:0;background:#F2F3F5;color:#4E5969;border-radius:6px;padding:7px 10px;font-size:14px;cursor:pointer}@keyframes rp-pulse{50%{box-shadow:0 0 0 10px rgba(255,77,79,.08),0 8px 20px rgba(0,0,0,.45)}}
+      .rp-clean-area{position:absolute;z-index:3;border:1px dashed rgba(93,204,151,.72);background:rgba(55,190,126,.08);color:#52C41A;border-radius:10px;cursor:default;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;box-shadow:none;transition:.2s;opacity:.72}.rp-clean-area.configured{border-style:solid;background:rgba(55,190,126,.2);opacity:1}.rp-clean-area.is-selectable{z-index:7;border:2px solid #5dcc97;background:rgba(55,190,126,.28);color:#fff;cursor:pointer;opacity:1;box-shadow:0 2px 8px rgba(29,33,41,.08);animation:rp-area-pulse 1.7s infinite}.rp-clean-area.is-selectable:hover{background:rgba(82,196,26,.32);transform:translateY(-2px)}@keyframes rp-area-pulse{50%{box-shadow:0 0 0 6px rgba(82,196,26,.1),0 8px 24px rgba(0,0,0,.28)}}.rp-area-selected{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F2F3F5;border:1px solid #E5E6EB;border-radius:9px;padding:11px}.rp-area-selected div b,.rp-area-selected div span{display:block}.rp-area-selected div b{font-size:14px;color:#1D2129}.rp-area-selected div span{font-size:14px;color:#697586;margin-top:4px}.rp-area-selected button{border:1px solid #477b68;background:#203b32;color:#c9ebdc;border-radius:7px;padding:7px 10px;font-size:14px;cursor:pointer}.rp-area-empty{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#FFFFFF;border:1px dashed #E5E6EB;border-radius:9px;padding:12px}.rp-area-empty span{font-size:14px;color:#697586}.rp-area-empty button{border:0;background:#FF4D4F;color:#fff;border-radius:7px;padding:8px 11px;font-size:14px;cursor:pointer}.rp-area-tag{background:rgba(55,190,126,.15);color:#52C41A}.rp-clean-config-head{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #E5E6EB;background:#F2F3F5;border-radius:10px}.rp-clean-config-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:9px;background:#24503f;color:#52C41A;font-size:20px}.rp-clean-config-head span,.rp-clean-config-head b{display:block}.rp-clean-config-head div span{font-size:14px;color:#697586}.rp-clean-config-head div b{font-size:16px;margin-top:4px;color:#1D2129}
+      .rp-route-panel,.rp-detail-panel{display:flex;flex-direction:column}.rp-panel-head{height:58px;flex-shrink:0;padding:0 14px;justify-content:space-between;border-bottom:1px solid var(--rp-line)}.rp-point-list{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px}.rp-point-card{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;background:#FFFFFF;border:1px solid #E5E6EB;border-radius:10px;padding:11px;cursor:pointer;transition:.2s}.rp-point-card:hover{border-color:#E1251B;transform:translateY(-1px)}.rp-point-card.active{border-color:#e24b43;background:#FFF5F5;box-shadow:inset 3px 0 0 #FF4D4F}.rp-order{width:25px;height:25px;border-radius:7px;background:#F2F3F5;color:#1D2129;display:grid;place-items:center;font-size:14px;font-weight:700}.rp-point-card b{font-size:14px;display:block}.rp-point-card p{font-size:14px;color:var(--rp-muted);margin:4px 0 0}.rp-point-tools{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.rp-point-op-row{display:grid;grid-template-columns:repeat(2,25px);gap:4px}.rp-point-op-row button{width:25px;height:25px;border:1px solid #E5E6EB;background:#F2F3F5;color:#697586;border-radius:6px;display:grid;place-items:center;cursor:pointer;font-size:14px;transition:.18s}.rp-point-op-row button:hover:not(:disabled){border-color:#e15b54;color:#FF4D4F;background:#F2F3F5}.rp-point-op-row button:disabled{opacity:.28;cursor:not-allowed}.rp-point-op-row .rp-delete-point:hover{border-color:#e15b54;background:rgba(225,37,27,.12);color:#FF4D4F}.rp-type-tag{font-size:14px;padding:3px 6px;border-radius:5px}.rp-type-tag.nav{background:rgba(225,37,27,.08);color:#E1251B}.rp-type-tag.action{background:rgba(225,37,27,.08);color:#FF4D4F}.rp-actions-count{font-size:14px;color:#697586;margin-top:6px}.rp-point-source{font-size:14px;color:#697586;margin-top:4px}
+      .rp-route-heading{flex:none;white-space:nowrap}.rp-route-heading b{white-space:nowrap}.rp-panel-head>.flex{gap:4px!important;flex-shrink:0}.rp-route-tool-btn{padding:0 8px;font-size:14px;gap:5px;white-space:nowrap;flex:none}.rp-route-tool-btn em{flex:none}
+      .rp-route-segment{position:relative;margin:0 7px;padding:10px 10px 10px 34px;border:1px dashed #E5E6EB;border-radius:9px;background:#F2F3F5}.rp-route-segment:before{content:"";position:absolute;left:16px;top:-9px;bottom:-9px;border-left:2px solid #52647e}.rp-route-segment:after{content:"";position:absolute;left:12px;top:50%;width:9px;height:9px;border-radius:50%;background:#55a0ff;box-shadow:0 0 0 4px #1a2b40}.rp-segment-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.rp-segment-top b{display:block;font-size:14px;color:#1D2129}.rp-segment-top span{display:block;margin-top:3px;font-size:14px;color:#697586}.rp-segment-buttons{display:flex;gap:5px;flex-shrink:0}.rp-segment-buttons button{height:27px;padding:0 8px;border:1px solid #E5E6EB;border-radius:6px;background:#F2F3F5;color:#4E5969;font-size:14px;cursor:pointer}.rp-segment-buttons button:hover{border-color:#5795e8;color:#E1251B}.rp-segment-summary{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.rp-segment-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 6px;border-radius:5px;background:rgba(75,140,255,.12);color:#E1251B;font-size:14px}.rp-segment-empty{font-size:14px;color:#697586}.rp-segment-algo-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rp-segment-algo-list .rp-algo-row{min-height:68px}
+      .rp-global-actions{display:flex;align-items:center;gap:6px;min-height:0;padding:0 12px;background:#FFF8F7;border-bottom:0 solid #FFE1DE;overflow:hidden;transition:.2s}.rp-global-actions.has-actions{min-height:36px;padding-top:6px;padding-bottom:6px;border-bottom-width:1px}.rp-global-actions>span:first-child{font-size:14px;color:#86909C;white-space:nowrap}.rp-global-action-chip{height:24px;display:inline-flex;align-items:center;gap:5px;padding:0 7px;border:1px solid #FFCCC7;border-radius:6px;background:#fff;color:#4E5969;font-size:14px;white-space:nowrap}.rp-global-action-chip>i{color:#E1251B}.rp-global-action-chip button{border:0;background:transparent;color:#86909C;padding:0;cursor:pointer}.rp-global-action-chip button:hover{color:#E1251B}.rp-btn em{min-width:17px;height:17px;display:inline-grid;place-items:center;border-radius:9px;background:#FFF1F0;color:#E1251B;font-size:14px;font-style:normal}
+      #rp-point-detail{padding:14px;overflow:auto}.rp-empty{height:100%;min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#697586;text-align:center}.rp-empty i{font-size:36px;margin-bottom:12px;opacity:.45}.rp-empty b{font-size:15px;color:#697586}.rp-empty p{font-size:14px;max-width:210px;line-height:1.6}.rp-point-name-field{display:flex;flex-direction:column;gap:7px;margin-bottom:9px}.rp-point-name-field span{font-size:14px;color:#697586}.rp-point-name-field input{height:40px;background:#F2F3F5;border:1px solid #E5E6EB;border-radius:8px;color:#1D2129;padding:0 11px;font-size:15px;font-weight:600;outline:none}.rp-point-name-field input:focus{border-color:#e15b54;box-shadow:0 0 0 3px rgba(225,37,27,.09)}.rp-detail-meta{font-size:14px;color:var(--rp-muted);padding-bottom:12px;border-bottom:1px solid var(--rp-line)}.rp-segment-label{font-size:14px;color:#697586;margin:15px 0 8px}.rp-type-switch{display:grid;grid-template-columns:1fr 1fr;background:#FFFFFF;border:1px solid #E5E6EB;border-radius:8px;padding:3px}.rp-type-switch button{height:34px;border:0;background:transparent;color:#697586;border-radius:6px;font-size:14px;cursor:pointer}.rp-type-switch button.active{background:#FFFFFF;color:#1D2129;box-shadow:0 2px 8px rgba(0,0,0,.2);font-weight:600}.rp-info-box{margin-top:10px;padding:10px;border-radius:8px;background:#FFFFFF;color:#697586;font-size:14px;line-height:1.6;border:1px solid #E5E6EB}.rp-action-list{display:flex;flex-direction:column;gap:7px}.rp-action-card{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;background:#FFFFFF;border:1px solid #E5E6EB;padding:9px;border-radius:8px}.rp-action-card>i{width:27px;height:27px;border-radius:7px;background:#FFF1F0;display:grid;place-items:center;color:#FF4D4F}.rp-action-card b{font-size:14px}.rp-action-card p{font-size:14px;color:#697586;margin:3px 0 0;line-height:1.45}.rp-action-tools{display:grid;grid-template-columns:repeat(2,24px);gap:4px}.rp-action-tools button{width:24px;height:24px;border:1px solid #E5E6EB;background:#F2F3F5;color:#8f9caf;border-radius:6px;display:grid;place-items:center;cursor:pointer;font-size:14px}.rp-action-tools button:hover:not(:disabled){border-color:#e15b54;color:#FF4D4F}.rp-action-tools button:disabled{opacity:.28;cursor:not-allowed}.rp-action-tools .delete:hover{background:rgba(225,37,27,.12);color:#FF4D4F}.rp-add-action{width:100%;height:38px;margin-top:9px;border:1px dashed #E5E6EB;background:transparent;color:#697586;border-radius:8px;font-size:14px;cursor:pointer}.rp-add-action:hover{border-color:#e65a52;color:#FF4D4F}
+      .rp-modal-layer{position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.5);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:24px;color:#1D2129}.rp-modal-layer.open{display:flex}.rp-modal{background:#FFFFFF;border:1px solid #E5E6EB;border-radius:14px;box-shadow:0 8px 32px rgba(29,33,41,.16);overflow:hidden;max-height:90vh;display:flex;flex-direction:column}.rp-modal-md{width:min(680px,92vw)}.rp-modal-xl{width:min(1100px,94vw)}.rp-modal>header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #E5E6EB}.rp-modal>header b{display:block;font-size:17px}.rp-modal>header span{display:block;color:#697586;font-size:14px;margin-top:4px}.rp-modal>header button{width:32px;height:32px;border:0;background:#F2F3F5;color:#697586;border-radius:8px;cursor:pointer}.rp-modal-body{padding:18px;overflow:auto}.rp-tabs{display:grid;grid-template-columns:1fr 1fr;background:#F8FAFC;border-bottom:1px solid #E5E6EB;padding:0 18px}.rp-tabs button{height:48px;background:transparent;border:0;border-bottom:2px solid transparent;color:#697586;cursor:pointer}.rp-tabs button.active{color:#FF4D4F;border-color:var(--rp-red)}.rp-search{height:38px;border:1px solid #E5E6EB;background:#FFFFFF;border-radius:8px;display:flex;align-items:center;padding:0 11px;gap:8px}.rp-search i{color:#697586}.rp-search input{border:0;padding:0;flex:1;height:34px}.rp-poi-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.rp-poi{border:1px solid #E5E6EB;background:#FFFFFF;padding:12px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.rp-poi:hover{border-color:#e15952;background:#F7F8FA}.rp-poi b{font-size:14px}.rp-poi p{font-size:14px;color:#697586;margin:4px 0 0}.rp-poi i{color:#FF4D4F}.rp-location-status{gap:13px;background:#FFFFFF;border:1px solid #E5E6EB;border-radius:10px;padding:14px}.rp-location-pulse{width:40px;height:40px;border-radius:50%;background:rgba(44,180,111,.13);color:#52C41A;display:grid;place-items:center}.rp-location-status b{font-size:14px}.rp-location-status p{font-size:14px;color:#52C41A;margin:5px 0 0}.rp-coordinate-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.rp-coordinate-grid div{background:#FFFFFF;border:1px solid #E5E6EB;border-radius:8px;padding:10px}.rp-coordinate-grid span,.rp-coordinate-grid b{display:block}.rp-coordinate-grid span{font-size:14px;color:#697586}.rp-coordinate-grid b{font-size:14px;margin-top:5px;font-variant-numeric:tabular-nums}.rp-modal-footer,.rp-modal>footer{display:flex;justify-content:flex-end;align-items:center;gap:9px;margin-top:16px}.rp-modal>footer{height:64px;margin:0;padding:0 20px;border-top:1px solid #E5E6EB}.rp-hidden{display:none!important}
+      #rp-point-modal.current-only .rp-tabs{display:none}.rp-modal-layer{position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.5);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:24px;color:#1D2129}.rp-modal-layer.open{display:flex}.rp-modal{background:#FFFFFF;border:1px solid #E5E6EB;border-radius:14px;box-shadow:0 8px 32px rgba(29,33,41,.16);overflow:hidden;max-height:90vh;display:flex;flex-direction:column}.rp-modal-md{width:min(680px,92vw)}.rp-modal-xl{width:min(1100px,94vw)}.rp-modal>header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #E5E6EB}.rp-modal>header b{display:block;font-size:17px}.rp-modal>header span{display:block;color:#697586;font-size:14px;margin-top:4px}.rp-modal>header button{width:32px;height:32px;border:0;background:#F2F3F5;color:#697586;border-radius:8px;cursor:pointer}.rp-modal-body{padding:18px;overflow:auto}.rp-tabs{display:grid;grid-template-columns:1fr 1fr;background:#F8FAFC;border-bottom:1px solid #E5E6EB;padding:0 18px}.rp-tabs button{height:48px;background:transparent;border:0;border-bottom:2px solid transparent;color:#697586;cursor:pointer}.rp-tabs button.active{color:#FF4D4F;border-color:var(--rp-red)}.rp-search{height:38px;border:1px solid #E5E6EB;background:#FFFFFF;border-radius:8px;display:flex;align-items:center;padding:0 11px;gap:8px}.rp-search i{color:#697586}.rp-search input{border:0;padding:0;flex:1;height:34px}.rp-poi-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.rp-poi{border:1px solid #E5E6EB;background:#FFFFFF;padding:12px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.rp-poi:hover{border-color:#e15952;background:#F7F8FA}.rp-poi b{font-size:14px}.rp-poi p{font-size:14px;color:#697586;margin:4px 0 0}.rp-poi i{color:#FF4D4F}.rp-location-status{gap:13px;background:#FFFFFF;border:1px solid #E5E6EB;border-radius:10px;padding:14px}.rp-location-pulse{width:40px;height:40px;border-radius:50%;background:rgba(44,180,111,.13);color:#52C41A;display:grid;place-items:center}.rp-location-status b{font-size:14px}.rp-location-status p{font-size:14px;color:#52C41A;margin:5px 0 0}.rp-coordinate-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.rp-coordinate-grid div{background:#FFFFFF;border:1px solid #E5E6EB;border-radius:8px;padding:10px}.rp-coordinate-grid span,.rp-coordinate-grid b{display:block}.rp-coordinate-grid span{font-size:14px;color:#697586}.rp-coordinate-grid b{font-size:14px;margin-top:5px;font-variant-numeric:tabular-nums}.rp-modal-footer,.rp-modal>footer{display:flex;justify-content:flex-end;align-items:center;gap:9px;margin-top:16px}.rp-modal>footer{height:64px;margin:0;padding:0 20px;border-top:1px solid #E5E6EB}.rp-hidden{display:none!important}
+      .rp-mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.rp-mode-grid button{min-height:160px;border:1px solid #E5E6EB;background:#F8FAFC;color:#1D2129;border-radius:11px;padding:18px;text-align:left;cursor:pointer;transition:.2s}.rp-mode-grid button:hover{border-color:#e1544c;background:#FFF7F6;transform:translateY(-2px)}.rp-mode-grid i{display:block;font-size:27px;color:#FF4D4F;margin-bottom:16px}.rp-mode-grid b,.rp-mode-grid span{display:block}.rp-mode-grid b{font-size:14px}.rp-mode-grid span{font-size:14px;line-height:1.6;color:#697586;margin-top:7px}
+      .rp-area-picker-modal{width:min(820px,94vw);background:#FFFFFF!important}.rp-area-picker-header{height:76px!important;padding:0 24px!important}.rp-area-picker-title{display:flex;align-items:center;gap:12px}.rp-area-picker-icon{width:40px;height:40px;border-radius:10px;background:#FFF1F0;color:#E1251B;display:grid!important;place-items:center;font-size:19px;margin:0!important}.rp-area-picker-summary{min-height:74px;padding:12px 24px;background:#F8FAFC;border-bottom:1px solid #E5E6EB;display:grid;grid-template-columns:145px 105px 105px minmax(220px,1fr);gap:12px;align-items:center}.rp-area-picker-summary>div:not(.rp-search){display:flex;align-items:center;gap:9px}.rp-area-picker-summary>div:not(.rp-search)>i{width:30px;height:30px;border-radius:8px;background:#FFFFFF;border:1px solid #E5E6EB;color:#E1251B;display:grid;place-items:center}.rp-area-picker-summary span,.rp-area-picker-summary small,.rp-area-picker-summary b{display:block}.rp-area-picker-summary small{font-size:14px;color:#86909C}.rp-area-picker-summary b{font-size:14px;margin-top:3px}.rp-area-picker-summary .rp-search{background:#FFFFFF}.rp-semantic-layout{display:grid;grid-template-columns:270px minmax(0,1fr);height:410px}.rp-semantic-list{padding:18px;background:#F8FAFC;border-right:1px solid #E5E6EB;overflow:auto;display:flex;flex-direction:column;gap:9px}.rp-semantic-group{font-size:14px;color:#86909C;font-weight:700;letter-spacing:.08em;margin:0 2px 4px}.rp-semantic-item{width:100%;border:1px solid #E5E6EB;background:#FFFFFF;border-radius:10px;padding:13px;text-align:left;cursor:pointer;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;transition:border-color .2s,background .2s,transform .2s,box-shadow .2s}.rp-semantic-item:hover{border-color:#FFB3AE;background:#FFF7F6;transform:translateY(-1px)}.rp-semantic-item:focus-visible{outline:3px solid rgba(225,37,27,.16);outline-offset:1px}.rp-semantic-item.active{border-color:#E1251B;background:#FFF7F6;box-shadow:0 7px 18px rgba(225,37,27,.08)}.rp-semantic-item>i{width:38px;height:38px;border-radius:9px;background:#F2F3F5;color:#697586;display:grid;place-items:center}.rp-semantic-item.active>i{background:#E1251B;color:#fff}.rp-semantic-item b,.rp-semantic-item span{display:block}.rp-semantic-item b{font-size:14px;color:#1D2129}.rp-semantic-item span{font-size:14px;color:#697586;margin-top:4px;line-height:1.4}.rp-semantic-item em{font-size:14px;color:#E1251B;font-style:normal;white-space:nowrap}.rp-semantic-preview{padding:24px;display:flex;flex-direction:column;overflow:auto;background:#FFFFFF}.rp-semantic-preview-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid #E5E6EB}.rp-semantic-preview-head b,.rp-semantic-preview-head span{display:block}.rp-semantic-preview-head b{font-size:20px;letter-spacing:-.01em}.rp-semantic-preview-head span{font-size:14px;color:#697586;margin-top:6px}.rp-semantic-kind{padding:6px 9px;border-radius:6px;background:#FFF1F0;color:#E1251B;font-size:14px!important;white-space:nowrap;margin:0!important}.rp-semantic-points{display:flex;flex-direction:column;gap:8px;margin-top:16px}.rp-semantic-point{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:11px 12px;border:1px solid #E5E6EB;background:#F8FAFC;border-radius:9px}.rp-semantic-point>i{width:30px;height:30px;border-radius:8px;background:#FFFFFF;color:#E1251B;display:grid;place-items:center}.rp-semantic-point b,.rp-semantic-point span{display:block}.rp-semantic-point b{font-size:14px}.rp-semantic-point span{font-size:14px;color:#86909C;margin-top:4px}.rp-semantic-point em{font-style:normal;font-size:14px;color:#52C41A}.rp-semantic-preview-foot{margin-top:auto;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:14px}.rp-semantic-preview-foot span{font-size:14px;color:#697586;line-height:1.5}.rp-semantic-empty{height:100%;display:grid;place-items:center;color:#86909C;font-size:14px;text-align:center}
+      .rp-action-modal-pro{width:min(860px,94vw)}.rp-action-builder{display:grid;grid-template-columns:300px 1fr;min-height:430px}.rp-action-select-pane{padding:20px;background:#FFFFFF;border-right:1px solid #E5E6EB}.rp-builder-kicker{font-size:14px;font-weight:700;letter-spacing:.08em;color:#FF4D4F}.rp-action-select-pane>p{font-size:14px;color:#697586;margin:6px 0 15px}.rp-action-picker{display:flex;flex-direction:column;gap:8px}.rp-action-choice{position:relative;width:100%;min-height:60px;border:1px solid #E5E6EB;background:#F2F3F5;color:#4E5969;border-radius:10px;padding:10px 38px 10px 11px;text-align:left;cursor:pointer;display:grid;grid-template-columns:38px 1fr;align-items:center;gap:10px;transition:.2s}.rp-action-choice:hover{border-color:#E1251B;background:#F2F3F5;transform:translateX(2px)}.rp-action-choice .rp-action-icon{width:38px;height:38px;border-radius:9px;background:#F2F3F5;color:#697586;display:grid;place-items:center;font-size:17px}.rp-action-choice b,.rp-action-choice small{display:block}.rp-action-choice b{font-size:14px;color:#1D2129}.rp-action-choice small{font-size:14px;line-height:1.45;color:#697586;margin-top:3px}.rp-action-choice .rp-selected-mark{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#697586;font-size:14px}.rp-action-choice.active{border-color:#e1544c;background:linear-gradient(90deg,rgba(225,37,27,.14),rgba(225,37,27,.04));box-shadow:inset 3px 0 0 #e1251b}.rp-action-choice.active .rp-action-icon{background:#FF4D4F;color:#fff;box-shadow:0 4px 12px rgba(255,77,79,.18)}.rp-action-choice.active .rp-selected-mark{color:#FF4D4F}.rp-action-param-pane{display:flex;flex-direction:column;padding:22px 22px 18px;background:#FFFFFF}.rp-action-param-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #E5E6EB}.rp-action-param-head span,.rp-action-param-head b{display:block}.rp-action-param-head span{font-size:14px;letter-spacing:.08em;color:#697586}.rp-action-param-head b{font-size:17px;margin-top:5px}.rp-action-param-head>i{width:38px;height:38px;border-radius:10px;background:#F2F3F5;color:#FF4D4F;display:grid;place-items:center}.rp-action-form{margin-top:16px;padding:17px;border:1px solid #E5E6EB;background:#FFFFFF;border-radius:11px;min-height:150px}.rp-form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.rp-form-grid .wide{grid-column:1/-1}.rp-action-form label,.rp-algo-config label{display:flex;flex-direction:column;gap:7px;font-size:14px;color:#697586}.rp-action-form input,.rp-action-form select,.rp-action-form textarea,.rp-algo-config input,.rp-algo-config select{border:1px solid #E5E6EB;background:#FFFFFF;color:#1D2129;border-radius:8px;min-height:40px;padding:9px 11px;outline:none;transition:.2s}.rp-action-form input:focus,.rp-action-form select:focus,.rp-action-form textarea:focus{border-color:#e15b54;box-shadow:0 0 0 3px rgba(225,37,27,.09)}.rp-action-form textarea{height:78px;resize:none}.rp-action-footer{margin-top:auto;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:16px}.rp-action-footer>span{font-size:14px;color:#697586}.rp-action-footer>div{display:flex;gap:8px}.rp-photo-entry{display:flex;gap:13px;align-items:center;padding:5px}.rp-photo-entry i{width:45px;height:45px;border-radius:11px;background:rgba(225,37,27,.06);color:#FF4D4F;display:grid;place-items:center;font-size:20px}.rp-photo-entry b,.rp-photo-entry span{display:block}.rp-photo-entry b{font-size:14px}.rp-photo-entry span{font-size:14px;color:#697586;line-height:1.55;margin-top:5px}
+      .rp-photo-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.7fr);min-height:540px;overflow:auto}.rp-camera-wrap{padding:18px;border-right:1px solid #E5E6EB}.rp-camera-feed{height:330px;background:#000000;border:1px solid #E5E6EB;border-radius:10px;position:relative;overflow:hidden}.rp-camera-scene{position:absolute;inset:0;background:linear-gradient(180deg,#66747d 0 18%,#9ba2a1 18% 20%,#434b4d 20% 73%,#5e6463 73%);filter:saturate(.7)}.rp-warehouse{position:absolute;inset:0;padding:18px;color:#1D2129;font-size:14px}.rp-shutter{position:absolute;left:22%;top:28%;width:52%;height:42%;background:repeating-linear-gradient(0deg,#A8AFB0 0 6px,#909799 6px 9px);border:5px solid #4F575A}.rp-firebox{position:absolute;right:11%;top:38%;width:72px;height:100px;border:4px solid #b72e27;background:rgba(220,54,44,.22);display:grid;place-items:center;font-size:36px;color:#ff5148}.rp-live{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.6);padding:5px 8px;border-radius:5px;font-size:14px}.rp-live i{display:inline-block;width:6px;height:6px;background:#f0443b;border-radius:50%;margin-right:5px}.rp-crosshair{position:absolute;left:50%;top:50%;width:34px;height:34px;border:1px solid rgba(255,255,255,.65);transform:translate(-50%,-50%)}.rp-crosshair:before,.rp-crosshair:after{content:"";position:absolute;background:rgba(255,255,255,.65)}.rp-crosshair:before{width:50px;height:1px;left:-9px;top:16px}.rp-crosshair:after{height:50px;width:1px;top:-9px;left:16px}.rp-camera-meta{position:absolute;bottom:10px;left:12px;font-size:14px;background:rgba(0,0,0,.5);padding:5px 8px;border-radius:4px}.rp-ptz-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:13px}.rp-ptz-controls label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px;color:#697586}.rp-ptz-controls input{grid-column:1/-1;accent-color:var(--rp-red)}.rp-ptz-controls b{color:#1D2129;font-variant-numeric:tabular-nums}.rp-shutter-btn{width:100%;height:42px;margin-top:13px;border:1px solid #FF4D4F;background:rgba(225,37,27,.06);color:#FF4D4F;border-radius:8px;font-weight:700;cursor:pointer}.rp-capture-ok{text-align:center;color:#52C41A;font-size:14px;margin-top:9px}.rp-inspection-side{padding:18px;background:#FFFFFF;overflow:auto}.rp-side-title b,.rp-side-title span{display:block}.rp-side-title b{font-size:15px}.rp-side-title span{font-size:14px;color:#697586;margin-top:4px}.rp-inspection-list{display:flex;flex-direction:column;gap:8px;margin-top:13px}.rp-check-card{border:1px solid #E5E6EB;background:#F2F3F5;border-radius:8px;padding:11px;cursor:pointer}.rp-check-card.selected{border-color:#e1544c;background:rgba(225,37,27,.08)}.rp-check-card .rp-check-head{display:flex;align-items:center;gap:8px}.rp-check-card input{accent-color:var(--rp-red)}.rp-check-card b{font-size:14px}.rp-check-card p{font-size:14px;color:#697586;margin:5px 0 0 22px}.rp-check-params{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 0 22px}.rp-check-params input,.rp-check-params select{width:100%;height:30px;background:#FFFFFF;border:1px solid #E5E6EB;border-radius:6px;color:#1D2129;padding:0 7px;font-size:14px}
+      .rp-photo-layout.rp-photo-only{grid-template-columns:1fr}.rp-photo-only .rp-camera-wrap{border-right:0}.rp-photo-only .rp-camera-feed{height:350px}
+      .rp-resource-copy{min-width:116px}.rp-resource-copy>i{display:block;width:100%;height:4px;margin-top:5px;background:#E5E6EB;border-radius:3px;overflow:hidden}.rp-resource-copy>i em{display:block;width:0;height:100%;background:#52C41A;border-radius:3px;transition:.25s}.rp-resource-copy>i em.warning{background:#f0a24a}.rp-resource-copy>i em.over{background:#e95750}.rp-qps-tag{display:inline-flex;align-items:center;margin-left:auto;padding:3px 6px;border-radius:4px;background:rgba(225,37,27,.08);color:#E1251B;font-size:14px;font-style:normal;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.rp-algo-row>div{min-width:0}.rp-algo-row .rp-check-head{display:flex;align-items:center;gap:7px}
+      .rp-ai-camera-feed{cursor:crosshair;user-select:none}.rp-roi-box{position:absolute;z-index:8;left:31%;top:35%;width:28%;height:25%;border:2px solid #FF4D4F;background:rgba(255,77,79,.08);box-shadow:0 0 0 1px rgba(255,255,255,.6),0 0 18px rgba(225,37,27,.2);cursor:move}.rp-roi-box span{position:absolute;left:-2px;top:-23px;padding:4px 7px;background:#FF4D4F;color:#fff;border-radius:4px 4px 4px 0;font-size:14px;font-weight:700}.rp-roi-handle{position:absolute;right:-5px;bottom:-5px;width:10px;height:10px;border:2px solid #fff;background:#FF4D4F;cursor:nwse-resize}.rp-roi-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:11px 12px;border:1px solid #FFCCC7;background:#FFF1F0;border-radius:9px}.rp-roi-toolbar b,.rp-roi-toolbar span{display:block}.rp-roi-toolbar b{font-size:14px;color:#1D2129}.rp-roi-toolbar span{font-size:14px;color:#a68c90;margin-top:3px}.rp-roi-toolbar>div:last-child{display:flex;gap:6px}.rp-roi-toolbar button{height:30px;padding:0 10px;border:1px solid #FFCCC7;background:#FFFFFF;color:#FF7875;border-radius:6px;font-size:14px;cursor:pointer}.rp-roi-toolbar button.active{background:#FF4D4F;border-color:#e1251b;color:#fff}
+      .rp-algo-layout{display:grid;grid-template-columns:1fr;min-height:0;max-height:540px;overflow:auto}.rp-algo-list{padding:16px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:9px}.rp-algo-row{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:center;border:1px solid #E5E6EB;background:#FFFFFF;border-radius:8px;padding:12px;cursor:pointer}.rp-algo-row.active{border-color:#e1544c;background:rgba(225,37,27,.08)}.rp-algo-row input{accent-color:var(--rp-red)}.rp-algo-row b{font-size:14px}.rp-algo-row p{font-size:14px;color:#697586;margin:4px 0 0}.rp-algo-row>i,.rp-algo-config{display:none}.rp-footer-note{margin-right:auto;color:#697586;font-size:14px}
+      /* 轻度提亮：仍保持专业深色界面，但提高面板与控件的可辨识度 */
+      .rp-shell{background:#FFFFFF;--rp-line:#E5E6EB;--rp-muted:#697586;--rp-panel:#FFFFFF;--rp-panel2:#F5F7FA}.rp-topbar{background:#FFFFFF;border-color:#E5E6EB}.rp-configbar{background:#FFFFFF;border-color:#E5E6EB}.rp-field input,.rp-field select,.rp-search input{background:#F2F3F5;border-color:#E5E6EB}.rp-map-card,.rp-route-panel{background:#F2F3F5}.rp-point-card{background:#F2F3F5;border-color:#E5E6EB}.rp-panel-head,.rp-map-toolbar{border-color:#E5E6EB}.rp-modal{background:#F2F3F5;border-color:#E1251B}.rp-action-select-pane{background:#FFFFFF;border-color:#E5E6EB}.rp-action-param-pane{background:#FFFFFF}.rp-action-choice{background:#F2F3F5;border-color:#E5E6EB}.rp-action-choice:hover{background:#F2F3F5}.rp-action-choice .rp-action-icon{background:#F2F3F5;color:#697586}.rp-action-param-head{border-color:#E5E6EB}.rp-action-form{background:transparent;border:0;padding:13px 0;min-height:168px}.rp-action-form .rp-form-grid>label{background:#FFFFFF;border:1px solid #E5E6EB;border-radius:10px;padding:12px}.rp-action-form input,.rp-action-form select,.rp-action-form textarea{background:#F2F3F5;border-color:#E1251B}.rp-action-form label>span{color:#acb6c5;font-weight:600}.rp-inspection-side{background:#F2F3F5}.rp-check-card{background:#F2F3F5;border-color:#E5E6EB}.rp-algo-row{background:#F2F3F5;border-color:#E5E6EB}
+      .rp-camera-commandbar{display:grid;grid-template-columns:1.05fr 1fr;gap:12px;margin-top:14px}.rp-command-group{background:#FFFFFF;border:1px solid #E5E6EB;border-radius:10px;padding:11px}.rp-command-group>span{display:block;font-size:14px;color:#697586;margin-bottom:8px;font-weight:600}.rp-ptz-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rp-ptz-pad button,.rp-focus-group button{height:34px;border:1px solid #E5E6EB;background:#F2F3F5;color:#1D2129;border-radius:7px;cursor:pointer;transition:.18s}.rp-ptz-pad button:hover,.rp-focus-group button:hover{border-color:#e15b54;color:#FF4D4F;background:#F2F3F5}.rp-ptz-pad button:active,.rp-focus-group button:active{transform:translateY(1px);background:#FF4D4F}.rp-focus-group>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rp-focus-group button{font-size:14px}.rp-focus-group button i{margin-right:4px}
+      .rp-confirm{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;color:#1D2129}.rp-confirm.open{display:flex}.rp-confirm>div{width:390px;background:#FFFFFF;border:1px solid #E5E6EB;border-radius:13px;padding:22px;box-shadow:0 8px 28px rgba(29,33,41,.16)}.rp-confirm>div>i{font-size:26px;color:#FAAD14}.rp-confirm b{display:block;font-size:16px;margin-top:12px}.rp-confirm p{font-size:14px;line-height:1.65;color:#697586}.rp-confirm footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.rp-toast{position:fixed;z-index:900;top:76px;left:50%;transform:translate(-50%,-16px);background:#F6FFED;color:#52C41A;border:1px solid #B7EB8F;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s}.rp-toast.show{opacity:1;transform:translate(-50%,0)}
+      /* 算法资源 3 桶面板 (端侧/中心端/云端) */
+      .rp-algo-buckets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;min-width:360px}
+      .rp-algo-bucket{background:#FFFFFF;border:1px solid #E5E6EB;border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+      .rp-algo-bucket>span{display:flex;align-items:center;gap:5px;font-size:14px;color:#697586;font-weight:600}
+      .rp-algo-bucket>span i.fa{font-size:14px}
+      .rp-algo-bucket>span b{font-weight:600;display:inline}
+      .rp-algo-bucket>b{font-size:14px;font-weight:700;color:#1D2129;font-variant-numeric:tabular-nums}
+      .rp-algo-bucket>b em{font-style:normal;font-weight:700}
+      .rp-algo-bucket>b i{font-style:normal;color:#94A3B8;font-weight:500}
+      .rp-algo-bar{display:block;width:100%;height:3px;background:#F2F3F5;border-radius:2px;overflow:hidden}
+      .rp-algo-bar em{display:block;height:100%;width:0;background:#52C41A;border-radius:2px;transition:.25s}
+      .rp-algo-bucket.edge .rp-algo-bar em{background:#E1251B}
+      .rp-algo-bucket.edge>span i.fa{color:#E1251B}
+      .rp-algo-bucket.center .rp-algo-bar em{background:#722ED1}
+      .rp-algo-bucket.center>span i.fa{color:#722ED1}
+      .rp-algo-bucket.cloud .rp-algo-bar em{background:#13A89E}
+      .rp-algo-bucket.cloud>span i.fa{color:#13A89E}
+      .rp-algo-bar em.warning{background:#F0A24A}
+      .rp-algo-bar em.over{background:#E95750}
+      .rp-segment-batch-notice i.fa{color:#FAAD14}
+
+      /* 多路段选择样式 */
+      .rp-segment-check{display:inline-flex;align-items:center;cursor:pointer;flex-shrink:0}
+      .rp-segment-check input{cursor:pointer;width:14px;height:14px;accent-color:#E1251B}
+      .rp-route-segment.selected{border-color:#E1251B;background:#F0F6FF}
+      .rp-route-segment.selected .rp-segment-top{border-bottom-color:#91CAFF}
+
+      /* 浮动批量条 */
+      .rp-batch-bar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1D2129;color:#FFFFFF;padding:12px 20px;border-radius:12px;display:none;align-items:center;gap:16px;box-shadow:0 12px 32px rgba(0,0,0,.32);z-index:600;font-size:15px;min-width:350px;max-width:92vw}
+      .rp-batch-bar.show{display:flex}
+      .rp-batch-count b{color:#FFD666;margin:0 4px;font-size:18px;font-weight:700}
+      .rp-batch-actions{display:flex;gap:8px;flex-shrink:0}
+      .rp-batch-btn{background:rgba(255,255,255,.12);color:#FFFFFF;border:1px solid rgba(255,255,255,.2);padding:7px 14px;border-radius:6px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+      .rp-batch-btn:hover{background:rgba(255,255,255,.2)}
+      .rp-batch-btn.primary{background:#FF4D4F;border-color:#FF4D4F;color:#FFFFFF}
+      .rp-batch-btn.primary:hover{background:#FF7875;border-color:#FF7875}
+      .rp-batch-btn.ghost{background:transparent;border-color:rgba(255,255,255,.18);color:#C9CDD4}
+      .rp-batch-btn.ghost:hover{background:rgba(255,255,255,.08);color:#FFFFFF}
+
+      .rp-schedulebar{display:flex;align-items:center;gap:14px;min-height:58px;padding:9px 14px;border:1px solid #E5E6EB;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(29,33,41,.04)}
+      .rp-schedule-title{min-width:155px;display:flex;align-items:center;gap:9px}.rp-schedule-title>i{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;background:#FFF1F0;color:#E1251B}.rp-schedule-title b{display:block;font-size:14px}
+      .rp-exec-switch{display:flex;gap:5px;padding:3px;border-radius:8px;background:#F2F3F5}.rp-exec-switch input{position:absolute;opacity:0}.rp-exec-switch span{height:30px;padding:0 11px;display:flex;align-items:center;gap:6px;border-radius:6px;color:#697586;font-size:14px;font-weight:600;cursor:pointer}.rp-exec-switch input:checked+span{background:#fff;color:#E1251B;box-shadow:0 1px 4px rgba(29,33,41,.1)}
+      .rp-loop-field{height:36px;display:flex;align-items:center;gap:7px;padding:0 10px;border:1px solid #E5E6EB;border-radius:8px}.rp-loop-field span,.rp-loop-field em{color:#697586;font-size:14px;font-style:normal;white-space:nowrap}.rp-loop-field input{width:64px;border:0;outline:0;text-align:center;font-size:14px}
+      .rp-scheduled-config{min-width:0;flex:1;display:flex;align-items:center;gap:7px}.rp-scheduled-config select,.rp-time-row input{height:34px;border:1px solid #E5E6EB;border-radius:7px;background:#fff;padding:0 9px;color:#4E5969;font-size:14px}.rp-week-picker{display:flex;gap:3px}.rp-week-picker button{width:28px;height:28px;border:1px solid #E5E6EB;border-radius:6px;background:#fff;color:#697586;font-size:14px}.rp-week-picker button.active{border-color:#E1251B;background:#FFF1F0;color:#E1251B;font-weight:700}.rp-month-picker{min-width:255px;display:flex;align-items:center;gap:7px}.rp-month-add{display:flex;align-items:center;gap:5px}.rp-month-add input{width:82px;height:32px;border:1px solid #E5E6EB;border-radius:7px;padding:0 8px;font-size:14px;outline:0}.rp-month-add input:focus{border-color:#E1251B;box-shadow:0 0 0 3px rgba(225,37,27,.08)}.rp-month-add button{height:32px;padding:0 8px;border:1px dashed #FFAAA3;border-radius:7px;background:#FFF8F7;color:#E1251B;font-size:14px;white-space:nowrap}.rp-month-days{max-width:210px;display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}.rp-month-day{height:28px;display:inline-flex;align-items:center;gap:4px;padding:0 7px;border:1px solid #FFCCC7;border-radius:6px;background:#FFF1F0;color:#E1251B;font-size:14px;white-space:nowrap}.rp-month-day button{width:auto;height:auto;padding:0;border:0;background:transparent;color:#E1251B;cursor:pointer}.rp-time-points{display:flex;gap:5px;overflow-x:auto}.rp-time-row{display:flex;gap:3px;flex:none}.rp-time-row input{width:94px}.rp-time-row button{width:30px;border:1px solid #E5E6EB;border-radius:6px;background:#fff;color:#86909C}.rp-add-time{height:32px;padding:0 8px;border:1px dashed #FFAAA3;border-radius:7px;background:#FFF8F7;color:#E1251B;font-size:14px;white-space:nowrap}.rp-hidden{display:none!important}
+      @media(max-width:1450px){.rp-schedulebar{align-items:flex-start;flex-wrap:wrap}.rp-scheduled-config{flex-basis:100%;padding-left:169px}.rp-stage{min-height:420px}}
+      @media(max-width:1250px){.rp-stage{grid-template-columns:minmax(0,1fr) 340px}.rp-configbar{overflow-x:auto}.rp-map-legend{display:none}}
+    </style>
+
+    <script>
+    (function(){
+      const devices={dog:{name:'智元 D1 MAX 巡检狗 01',algos:true,actions:['stay','photo','ai','speech','warning','light']},patrol:{name:'万为巡逻车 01',algos:true,actions:['stay','photo','ai','speech','warning']},unmanned:{name:'九识无人车 01',algos:true,actions:['stay','notify','cargo','speech','photo','ai'],cargoBoxes:['1号货箱','2号货箱','3号货箱','4号货箱']},cleaner:{name:'有鹿清洁车 01',algos:false,actions:['stay','clean']}};
+      const actionDefs2={tts:{name:'语音播报',icon:'fa-volume-up',fields:[]},stay:{name:'停留',icon:'fa-pause',fields:[['duration','停留时长（秒）','number','30']]},photo:{name:'拍照',icon:'fa-camera',photo:true},ai:{name:'AI 识别',icon:'fa-eye',ai:true},speech:{name:'语音播报',icon:'fa-volume-up',fields:[['content','播报内容','textarea','请注意园区作业安全'],['volume','音量（%）','number','80'],['count','播放次数','number','1']]},warning:{name:'红蓝警示',icon:'fa-warning',fields:[['mode','警示类型','select','红蓝频闪|红灯频闪|声光同步'],['duration','持续时长（秒）','number','10']]},light:{name:'照明',icon:'fa-lightbulb-o',fields:[['state','状态','select','开启|关闭'],['brightness','亮度（%）','number','80'],['duration','持续时长（秒）','number','30']]},strobe:{name:'爆闪',icon:'fa-bolt',fields:[]},notify:{name:'到达通知',icon:'fa-bell-o',fields:[['target','通知对象','text','园区调度员'],['channel','通知方式','select','平台消息|短信|电话'],['content','通知内容','textarea','无人车已到达指定交接点']]},cargo:{name:'货箱开启',icon:'fa-archive',fields:[['box','货箱／格口（来自设备能力）','select','1号货箱|2号货箱|3号货箱|4号货箱'],['duration','开启时长（秒）','number','60']]},clean:{name:'区域清扫',icon:'fa-recycle',area:true,fields:[]}};
+      const actionDescriptions={stay:'设备到达后原地等待',photo:'仅配置云台并执行拍照留存',ai:'独立选择并执行定点识别算法',speech:'播放指定的现场提示内容',warning:'启动设备声光告警装置',light:'开启设备照明并设置时长',notify:'向指定人员发送到达消息',cargo:'从设备货箱能力中选择并定时关闭',clean:'选择地图区域并执行定时清扫'};
+      const patrolAlgos=JDTaskAlgorithms.global;
+      const inspectionAlgos=JDTaskAlgorithms.point;
+      const ALGO_LOCATIONS=[{key:'edge',label:'端侧',short:'端侧',icon:'fa-microchip',cap:1.20},{key:'center',label:'中心端',short:'中心端',icon:'fa-server',cap:0.50},{key:'cloud',label:'云端',short:'云端',icon:'fa-cloud',cap:0.30}];
+      const ALGO_LOC_BY_KEY=ALGO_LOCATIONS.reduce((o,l)=>(o[l.key]=l,o),{});
+      const ALGO_LOC_SHORT={edge:'端侧',center:'中心端',cloud:'云端'};
+      const LOC_ORDER=['edge','center','cloud'];
+      function algoLocation(id){const item=patrolAlgos.find(a=>a[0]===id)||inspectionAlgos.find(a=>a[0]===id);return item?.[4]||'edge'}
+      function algorithmQps(id){const item=patrolAlgos.find(a=>a[0]===id)||inspectionAlgos.find(a=>a[0]===id);return item?.[3]||0}
+      const pois=[['gate','园区正门岗','马驹桥园区·园区总图 · X 186.42 / Y 224.80'],['dock','3号库装卸月台','马驹桥园区·园区总图 · X 684.18 / Y 395.20'],['fire','西侧消防通道','马驹桥园区·园区总图 · X 412.07 / Y 766.31'],['charge','叉车充电区','马驹桥园区·园区总图 · X 963.40 / Y 518.60'],['warehouse','2号库卷帘门','马驹桥园区·园区总图 · X 728.36 / Y 284.17'],['sorting','分拣中心入口','马驹桥园区·园区总图 · X 536.22 / Y 602.44']];
+      const poiPositions={gate:[18,30],dock:[35,44],fire:[23,72],charge:[71,59],warehouse:[68,31],sorting:[51,63],north:[31,19]};
+      const semanticPoints={north:{name:'北门',meta:'园区北侧主入口 · X 318.26 / Y 146.80',pos:poiPositions.north},warehouse:{name:'2号库卷帘门',meta:pois[4][2],pos:poiPositions.warehouse},dock:{name:'3号库装卸月台',meta:pois[1][2],pos:poiPositions.dock},charge:{name:'叉车充电区',meta:pois[3][2],pos:poiPositions.charge},fire:{name:'西侧消防通道',meta:pois[2][2],pos:poiPositions.fire},sorting:{name:'分拣中心入口',meta:pois[5][2],pos:poiPositions.sorting}};
+      const semanticObjects=[{id:'area-a',kind:'area',name:'区域 A',desc:'仓储作业区',points:['warehouse','dock','charge']},{id:'area-b',kind:'area',name:'区域 B',desc:'北侧出入口及安全区',points:['north','fire']}];
+      let selectedSemanticId='area-a';
+      const cleanAreaOptions=[{id:'yard-a',name:'西侧道路清扫区',style:'left:10%;top:42%;width:24%;height:20%'},{id:'yard-b',name:'中央广场清扫区',style:'left:39%;top:35%;width:25%;height:23%'},{id:'yard-c',name:'东侧月台清扫区',style:'left:69%;top:47%;width:22%;height:19%'}];
+      const MAPS=[{id:'main',name:'马驹桥园区·园区总图',code:'MAP-MAIN-01'},{id:'warehouse',name:'马驹桥园区·1号仓库地图',code:'MAP-WH3-02'},{id:'dock',name:'马驹桥园区·仓库月台地图',code:'MAP-DOCK-03'},{id:'office',name:'马驹桥园区·配电与充电区地图',code:'MAP-OFC-04'}];
+const state={device:'dog',map:'main',selected:2,selectedCleanArea:-1,mapPickMode:false,areaPickMode:false,pendingCleanArea:null,editingCleanAreaIndex:-1,editingActionIndex:-1,actionContext:'point',activeSegmentKey:null,activeBatchSegmentKeys:null,segmentDraftAlgorithms:[],selectedSegments:new Set(),patrolDraft:null,aiRoi:null,roiMode:false,globalActions:[{type:'speech',summary:'全程播报：请注意园区作业安全',params:{content:'请注意园区作业安全',volume:'80',count:'1'}}],segments:{'a->b':{actions:[],algorithms:['roadWater']},'b->c':{actions:[],algorithms:['illegalParking']}},patrol:new Set(['roadWaste']),activePatrol:'roadWaste',cleanAreas:[],points:[
+        {id:'a',name:'园区正门岗',type:'nav',source:'地图已有点位',pos:[13.5,72.5],actions:[]},
+        {id:'b',name:'3号库装卸月台',type:'nav',source:'地图已有点位',pos:[25.5,63.2],actions:[]},
+        {id:'c',name:'西侧消防通道',type:'action',source:'设备当前位置',pos:[41,67],actions:[{type:'stay',summary:'停留 30 秒',params:{duration:'30'}},{type:'photo',summary:'水平 32° · 俯仰 -8° · 3×',params:{pan:'32',tilt:'-8',zoom:'3'}},{type:'ai',summary:'消防设施状态识别 · 水平 32° · 俯仰 -8° · 3×',params:{pan:'32',tilt:'-8',zoom:'3',algorithms:['fire']}}]}
+      ],pendingAction:'stay',photoCaptured:false};
+      const $=id=>document.getElementById(id); const qsa=s=>Array.from(document.querySelectorAll(s)); const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      // Prototype telemetry samples match device-management online/offline examples.
+      const deviceTelemetry={dog:{online:true,status:'success',map:'main',pos:[34,58],heading:45},patrol:{online:true,status:'success',map:'main',pos:[61,76],heading:34},unmanned:{online:true,status:'success',map:'main',pos:[63,48],heading:90},cleaner:{online:true,status:'success',map:'main',pos:[48,42],heading:120}};
+      let relocation=null;
+      function activeTelemetry(){return deviceTelemetry[state.device]}
+      function validPose(t=activeTelemetry()){return !!(t.online&&t.status==='success'&&t.map===state.map&&t.pos&&t.pos.every(Number.isFinite))}
+      function canRecordCurrent(){return validPose()&&!relocation}
+      function currentUnavailableReason(){const t=activeTelemetry();return !t.online?'设备离线，无法读取当前位置':relocation?'请先完成或取消手动重定位':t.map!==state.map?'设备未在当前地图定位':'定位失败，请先完成手动重定位'}
+      function renderDevicePicker(){const t=activeTelemetry();$('rp-device-label').textContent=devices[state.device].name;$('rp-device-status').textContent=t.online?'在线':'离线';$('rp-device-status').classList.toggle('online',t.online);$('rp-device-menu').innerHTML=Object.entries(devices).map(([id,d])=>'<button type="button" role="option" data-runtime-device="'+id+'" aria-selected="'+(id===state.device)+'"><span>'+esc(d.name)+'</span><span class="rp-device-status '+(deviceTelemetry[id].online?'online':'')+'">'+(deviceTelemetry[id].online?'在线':'离线')+'</span></button>').join('');qsa('[data-runtime-device]').forEach(b=>b.onclick=()=>{$('rp-device-menu').hidePopover();switchDevice(b.dataset.runtimeDevice);renderDevicePicker()})}
+      function renderPose(el,pose,label){el.classList.remove('rp-hidden');el.style.left=pose.pos[0]+'%';el.style.top=pose.pos[1]+'%';el.style.setProperty('--heading',pose.heading+'deg');el.innerHTML='<span class="rp-heading"></span><span class="rp-device-dot"><i class="fa fa-location-arrow"></i></span><span class="rp-device-caption">'+esc(label)+'</span>'}
+      function renderLocalization(){
+        const t=activeTelemetry();if(relocation&&(relocation.device!==state.device||relocation.map!==state.map||!t.online))relocation=null;
+        const located=validPose(), allowed=canRecordCurrent(), reason=currentUnavailableReason();renderDevicePicker();
+        [$('rp-record-current'),$('rp-save-current'),...qsa('[data-point-tab="current"]')].forEach(b=>{b.disabled=!allowed;b.title=allowed?'记录设备实时位置':reason;b.setAttribute('aria-disabled',String(!allowed))});
+        $('rp-record-current').querySelector('span').textContent=allowed?'读取当前设备的实时坐标，确认后加入路线':reason;
+        $('rp-current-location-text').textContent=allowed?'定位成功 · 朝向 '+Math.round(t.heading)+'° · 原型模拟位置':reason;
+        $('rp-current-x').textContent=located?(t.pos[0]*10).toFixed(2):'—';$('rp-current-y').textContent=located?(t.pos[1]*6.2).toFixed(2):'—';$('rp-current-map').textContent=MAPS.find(m=>m.id===state.map)?.name||'—';
+        $('rp-live-device').classList.toggle('rp-hidden',!located);if(located)renderPose($('rp-live-device'),t,devices[state.device].name);
+        $('rp-relocate-pose').classList.toggle('rp-hidden',!relocation?.pos);if(relocation?.pos)renderPose($('rp-relocate-pose'),relocation,'待确认位置 · 朝向 '+Math.round(relocation.heading)+'°');
+        $('rp-map').classList.toggle('is-relocating',!!relocation);
+        const panel=$('rp-localization-panel');
+        if(relocation){const phase=relocation.phase;panel.innerHTML='<div class="rp-localization-head"><b><i class="fa fa-crosshairs"></i> 手动重定位</b></div><p>'+(phase==='position'?'① 点击地图，选择设备实际所在位置':phase==='heading'?'② 移动鼠标调整朝向，再点击地图确认朝向':'位置与朝向已选择，请确认后提交')+'</p>'+(relocation.pos?'<p>X '+(relocation.pos[0]*10).toFixed(2)+' · Y '+(relocation.pos[1]*6.2).toFixed(2)+' · 朝向 '+Math.round(relocation.heading)+'°</p>':'')+'<div class="rp-relocation-actions"><button id="rp-relocate-reset" type="button" class="rp-btn rp-btn-ghost">重新选点</button><button id="rp-relocate-confirm" type="button" class="rp-btn rp-btn-primary" '+(phase==='ready'?'':'disabled')+'>确认重定位</button><button id="rp-relocate-cancel" type="button" class="rp-btn rp-btn-ghost">取消</button></div>';$('rp-relocate-reset').onclick=()=>{relocation.pos=null;relocation.phase='position';renderLocalization()};$('rp-relocate-confirm').onclick=confirmRelocation;$('rp-relocate-cancel').onclick=()=>{relocation=null;renderLocalization()};return}
+        panel.innerHTML='<div class="rp-localization-head '+(located?'success':t.online?'failure':'')+'"><b><i class="fa '+(located?'fa-check-circle':t.online?'fa-exclamation-circle':'fa-unlink')+'"></i> '+(!t.online?'设备离线':located?'定位成功':'定位失败')+'</b>'+(t.online&&!located?'<button type="button" class="rp-btn rp-btn-soft" id="rp-manual-relocate">手动重定位</button>':'')+'</div><p>'+(!t.online?'设备上线后可获取实时位置':located?'当前设备位置 · 朝向 '+Math.round(t.heading)+'° · 原型模拟定位':'请确认设备实际位置后进行手动重定位')+'</p>';
+        if($('rp-manual-relocate'))$('rp-manual-relocate').onclick=startRelocation;
+      }
+      function startRelocation(){if(!activeTelemetry().online)return toast('设备离线，无法进行重定位');state.mapPickMode=false;state.areaPickMode=false;relocation={device:state.device,map:state.map,phase:'position',pos:null,heading:0};renderMapSelectablePois();renderMapSelectableAreas();renderLocalization()}
+      function confirmRelocation(){if(!relocation||relocation.phase!=='ready'||!activeTelemetry().online||relocation.device!==state.device||relocation.map!==state.map)return;const t=activeTelemetry();Object.assign(t,{status:'success',map:state.map,pos:[...relocation.pos],heading:relocation.heading});relocation=null;renderLocalization();toast('已确认设备位置和朝向（原型模拟）')}
+      function poseFromMapEvent(e){const rect=$('rp-map').getBoundingClientRect();return [Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100)),Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*100))]}
+      function headingFromPosition(pos){const rect=$('rp-map').getBoundingClientRect(),dx=(pos[0]-relocation.pos[0])*rect.width/100,dy=(pos[1]-relocation.pos[1])*rect.height/100;if(Math.hypot(dx,dy)<8)return null;return (Math.atan2(dx,-dy)*180/Math.PI+360)%360}
+      function handleRelocationClick(e){if(!relocation||e.target.closest('#rp-localization-panel,.rp-map-tools'))return;e.preventDefault();e.stopImmediatePropagation();const pos=poseFromMapEvent(e);if(relocation.phase==='position'){relocation.pos=pos;relocation.phase='heading'}else if(relocation.phase==='heading'){const heading=headingFromPosition(pos);if(heading===null)return toast('请点击离设备位置稍远的方向，确认朝向');relocation.heading=heading;relocation.phase='ready'}renderLocalization()}
+      function updateDeviceTelemetry(payload){if(!payload||!deviceTelemetry[payload.device])return;const t=deviceTelemetry[payload.device];if(typeof payload.online==='boolean')t.online=payload.online;if(payload.map)t.map=payload.map;if(payload.status)t.status=payload.status;if(Number.isFinite(payload.x)&&Number.isFinite(payload.y)&&payload.x>=0&&payload.x<=1000&&payload.y>=0&&payload.y<=620)t.pos=[payload.x/10,payload.y/6.2];if(Number.isFinite(payload.heading))t.heading=(payload.heading%360+360)%360;if(!t.online||t.status!=='success')t.pos=null;if(relocation&&relocation.device===payload.device&&!t.online)relocation=null;renderLocalization()}
+      $('rp-device-trigger').onclick=()=>{const menu=$('rp-device-menu');if(menu.matches(':popover-open'))return menu.hidePopover();const r=$('rp-device-trigger').getBoundingClientRect();menu.style.left=r.left+'px';menu.style.top=(r.bottom+5)+'px';menu.style.width=r.width+'px';menu.showPopover()};
+      $('rp-device-menu').addEventListener('toggle',e=>$('rp-device-trigger').setAttribute('aria-expanded',String(e.newState==='open')));
+      $('rp-map').addEventListener('click',handleRelocationClick,true);
+      $('rp-map').addEventListener('mousemove',e=>{if(!relocation?.pos||relocation.phase!=='heading'||e.target.closest('#rp-localization-panel,.rp-map-tools'))return;const heading=headingFromPosition(poseFromMapEvent(e));if(heading!==null){relocation.heading=heading;renderPose($('rp-relocate-pose'),relocation,'待确认朝向 '+Math.round(heading)+'°')}});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape'&&relocation){relocation=null;renderLocalization()}});
+      window.addEventListener('jd-device-telemetry',e=>updateDeviceTelemetry(e.detail));
+      window.updateTaskDeviceTelemetry=updateDeviceTelemetry;
+      function openModal(id){$(id).classList.add('open');$(id).setAttribute('aria-hidden','false')} function closeModal(id){$(id).classList.remove('open');$(id).setAttribute('aria-hidden','true')}
+      function toast(t){const el=$('rp-toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+      function confirmBox(title,text,onOk,onCancel){$('rp-confirm-title').textContent=title;$('rp-confirm-text').innerHTML=text;$('rp-confirm').classList.add('open');$('rp-confirm-ok').onclick=()=>{$('rp-confirm').classList.remove('open');onOk&&onOk()};$('rp-confirm-cancel').onclick=()=>{$('rp-confirm').classList.remove('open');onCancel&&onCancel()}}
+      const segmentActionMap={dog:['speech','warning','light'],patrol:['speech','warning'],unmanned:['speech'],cleaner:[]};
+      function segmentKey(a,b){return a.id+'->'+b.id}
+      function syncSegments(){const next={};for(let i=0;i<state.points.length-1;i++){const key=segmentKey(state.points[i],state.points[i+1]);next[key]=state.segments[key]||{actions:[],algorithms:[]}}state.segments=next}
+      function getSegment(key=state.activeSegmentKey){return state.segments[key]}
+      function getActiveActions(){if(state.actionContext==='global')return state.globalActions;if(state.actionContext==='segment')return getSegment()?.actions||[];return state.points[state.selected].actions}
+      function renderMapSelection(){
+        const sel=$('rp-map-select');if(!sel)return;
+        if(sel.options.length===0){
+          sel.innerHTML=MAPS.map(m=>`<option value="${m.id}">${esc(m.name)} · ${m.code}</option>`).join('');
+          sel.onchange=()=>{switchMap(sel.value)};
+        }
+        sel.value=state.map;const selected=Array.from(sel.options).find(o=>o.value===state.map);if(selected)selected.textContent=(MAPS.find(m=>m.id===state.map)?.name||'—')+(state.mapVersion?' · '+state.mapVersion:'');
+        const current=MAPS.find(m=>m.id===state.map);
+        if(current){
+          const titleEl=$('rp-map-title');if(titleEl)titleEl.textContent=current.name+(state.mapVersion?' · '+state.mapVersion:'');
+          const subEl=$('rp-brand-subtitle');if(subEl)subEl.textContent='京东物流园区 · '+current.name;
+        }
+      }
+      function switchMap(next){
+        if(state.map===next)return;
+        const prev=state.map;
+        const targetMap=MAPS.find(m=>m.id===next);
+        if(state.points.length>0||state.cleanAreas.length>0){
+          confirmBox('切换关联地图',`切换到「${esc(targetMap.name)}」后,当前路线中的点位坐标可能与新地图不匹配,建议清空后重新规划,是否继续切换？`,()=>{
+            state.map=next;state.points=[];state.segments={};state.cleanAreas=[];state.selected=0;renderAll();toast('已切换为 '+targetMap.name+' · 原路线已清空');
+          },()=>{
+            const sel=$('rp-map-select');if(sel)sel.value=prev;
+          });
+        } else {
+          state.map=next;renderAll();toast('已切换为 '+targetMap.name);
+        }
+      }
+      function renderAll(){JDTaskCameraControls.refreshSummaries(state.points,inspectionAlgos);const caps=JDTaskRules.deviceCapabilities(state.device);$('rp-speed').closest('label').hidden=!caps.speed;$('rp-return-charge').closest('label').hidden=!caps.returnCharge;renderMapSelection();renderWorkspaceMode();renderPoints();renderGlobalActions();renderMapSelectablePois();renderMapSelectableAreas();renderAlgoSummary();$('rp-current-device').textContent=devices[state.device].name;renderLocalization()}
+      function renderGlobalActions(){
+        const box=$('rp-global-actions');
+        const algorithms=[...state.patrol].map(id=>patrolAlgos.find(item=>item[0]===id)?.[1]||id);
+        const sections=[];
+        if(algorithms.length)sections.push(`<div class="rp-plan-preview-group"><b>全程算法</b><div class="rp-vendor-point-algorithms">${algorithms.map(name=>`<span class="rp-vendor-algorithm-tag">${esc(name)}</span>`).join('')}</div></div>`);
+        if(state.globalActions.length)sections.push(`<div class="rp-plan-preview-group"><b>全程动作</b>${planActionDetails(state.globalActions)}</div>`);
+        box.innerHTML=sections.join('');
+        box.hidden=!sections.length;
+      }
+      function renderWorkspaceMode(){
+        const clean=state.device==='cleaner',wanwei=state.device==='patrol',jiushi=state.device==='unmanned';
+        const title=$('rp-route-title');
+        title.textContent=clean?'设备清扫任务':wanwei?'设备任务模版':jiushi?'任务点位':'任务路线';
+        const vendorTask=clean?chosenTemplate?.cleaningTask?.name:wanwei?chosenTemplate?.vendorTemplate?.name:'';
+        $('rp-plan-device-task').textContent=vendorTask||'';
+        $('rp-plan-device-task').title=vendorTask||'';
+        $('rp-map-subtitle').textContent=clean?'模版关联的清扫区域':'按模版顺序展示任务点位';
+        $('rp-map-legend').innerHTML=clean?'<span><i class="rp-dot" style="background:#55c690"></i>清扫区域</span>':wanwei||jiushi?'<span><i class="rp-dot rp-dot-nav"></i>任务点位</span>':'<span><i class="rp-dot rp-dot-nav"></i>巡逻点</span><span><i class="rp-dot rp-dot-action"></i>巡检点</span>';
+      }
+      function previewSegmentActions(segment={}){const actions=[...(segment.actions||[])];if(!actions.some(a=>a.type==='ai')&&(segment.algorithms||[]).length)actions.unshift({type:'ai',params:{algorithms:segment.algorithms}});return actions}
+      function previewSegmentSummary(action){const p=action.params||{};if(action.type==='ai')return (p.algorithms||[]).map(id=>patrolAlgos.find(a=>a[0]===id)?.[1]||id).join('、');if(action.type==='speech')return (p.content||'')+' · 音量 '+p.volume+'% · '+(p.count||1)+' 次';if(action.type==='warning')return p.mode||'红蓝交替';return '路段内持续开启'}
+      function planActionDetails(actions,summary=planActionSummary){
+        if(!actions.length)return '';
+        return `<ul class="rp-plan-preview-actions">${actions.map(action=>{
+          const detail=summary(action);
+          return `<li><b>${esc(planActionName(action))}</b>${detail?`<span>${esc(detail)}</span>`:''}</li>`;
+        }).join('')}</ul>`;
+      }
+      function renderPoints(){
+        if(state.device==='cleaner'){renderCleanAreas();return}
+        const dog=state.device==='dog',wanwei=state.device==='patrol';
+        const list=$('rp-point-list'),previousScroll=list.scrollTop;
+        list.innerHTML=state.points.map((point,index)=>{
+          const type=point.type==='action'?'巡检点':'巡逻点';
+          const meta=dog?`<small>${type} · 朝向 ${esc(point.heading??point.pointAngle??0)}°</small>`:'';
+          const algorithms=wanwei?[...new Set(point.actions.flatMap(action=>action.params?.algorithms||[]))]:[];
+          const vendorPlatformActions=wanwei?point.actions.filter(action=>action.type==='tts'&&action.params?.executionSource==='platform'):[];
+          const details=wanwei?planActionDetails(vendorPlatformActions)+(algorithms.length?`<div class="rp-vendor-point-algorithms">${algorithms.map(id=>`<span class="rp-vendor-algorithm-tag">${esc(inspectionAlgos.find(item=>item[0]===id)?.[1]||id)}</span>`).join('')}</div>`:''):planActionDetails(point.actions);
+          const card=`<article class="rp-point-card rp-vendor-point-card rp-plan-preview-point ${index===state.selected?'active':''}" data-point-index="${index}"><span class="rp-order">${index+1}</span><div class="rp-vendor-point-info"><b>${esc(point.name)}</b>${meta}</div>${details}</article>`;
+          const next=state.points[index+1],segment=next?state.segments[segmentKey(point,next)]:null;
+          const actions=segment?previewSegmentActions(segment):[];
+          return card+(actions.length?`<div class="rp-route-segment rp-plan-preview-segment"><b>路段 ${index+1} · ${esc(point.name)} → ${esc(next.name)}</b>${planActionDetails(actions,previewSegmentSummary)}</div>`:'');
+        }).join('')||'<p class="rp-plan-preview-empty">模版暂无任务点位</p>';
+        $('rp-map-points').innerHTML=state.points.map((point,index)=>`<button type="button" class="rp-map-point ${dog?point.type:'nav'} ${index===state.selected?'active':''}" style="left:${point.pos[0]}%;top:${point.pos[1]}%" data-map-index="${index}" title="${esc(point.name)}" aria-label="${esc(point.name)}">${index+1}</button>`).join('');
+        $('rp-route-line').setAttribute('points','');
+        list.scrollTop=previousScroll;
+        qsa('[data-map-index]').forEach(button=>button.onclick=()=>{
+          state.selected=Number(button.dataset.mapIndex);
+          renderPoints();
+          list.querySelector('[data-point-index="'+state.selected+'"]')?.scrollIntoView({block:'nearest'});
+          $('rp-map-points').querySelector('[data-map-index="'+state.selected+'"]')?.focus({preventScroll:true});
+        });
+      }
+      function renderCleanAreas(){
+        $('rp-map-points').replaceChildren();
+        $('rp-route-line').setAttribute('points','');
+        $('rp-point-list').innerHTML=state.cleanAreas.map((area,index)=>`<article class="rp-point-card rp-vendor-point-card rp-plan-preview-point"><span class="rp-order">${index+1}</span><div class="rp-vendor-point-info"><b>${esc(area.name)}</b></div></article>`).join('')||'<p class="rp-plan-preview-empty">模版暂无清扫区域</p>';
+      }
+      function renderMapSelectablePois(){$('rp-map-selectable-pois').replaceChildren()}
+      function renderMapSelectableAreas(){
+        const box=$('rp-map-selectable-areas');
+        box.innerHTML=state.device==='cleaner'?state.cleanAreas.map(area=>{
+          const known=cleanAreaOptions.find(option=>option.id===area.areaId);
+          return known?`<div class="rp-clean-area configured rp-clean-area-preview" style="${known.style}">${esc(area.name)}</div>`:'';
+        }).join(''):'';
+      }
+      function addCleanArea(area){
+        if(state.device!=='cleaner'||!state.areaPickMode||!area)return;
+        state.cleanAreas.push({id:'clean-'+Date.now()+'-'+state.cleanAreas.length,areaId:area.id,name:area.name});
+        state.selectedCleanArea=state.cleanAreas.length-1;state.areaPickMode=false;
+        renderAll();toast('清扫区域已加入任务');
+      }
+      function moveCleanArea(index,direction){const target=index+direction;if(target<0||target>=state.cleanAreas.length)return;const moved=state.cleanAreas.splice(index,1)[0];state.cleanAreas.splice(target,0,moved);state.selectedCleanArea=target;renderAll();toast(direction<0?'清扫区域已上移':'清扫区域已下移')}
+      function deleteCleanArea(index){const item=state.cleanAreas[index];confirmBox('删除清扫区域',`确定从任务中删除“${esc(item.name)}”吗？`,()=>{state.cleanAreas.splice(index,1);state.selectedCleanArea=Math.min(index,state.cleanAreas.length-1);renderAll();toast('清扫区域已删除')})}
+      function openPointEditor(index){state.selected=index;renderAll();openModal('rp-edit-point-modal')}
+      function movePoint(index,direction){const target=index+direction;if(target<0||target>=state.points.length)return;const selectedPoint=state.points[state.selected];const moved=state.points.splice(index,1)[0];state.points.splice(target,0,moved);state.selected=state.points.indexOf(selectedPoint);renderAll();toast(direction<0?'点位已上移':'点位已下移')}
+      function deletePoint(index){const point=state.points[index];confirmBox('删除任务点位',`确定删除“${esc(point.name)}”吗？该点位下已配置的动作也会一并删除。`,()=>{const selectedPoint=state.points[state.selected];state.points.splice(index,1);state.selected=state.points.indexOf(selectedPoint);if(state.selected<0)state.selected=Math.min(index,state.points.length-1);renderAll();toast('点位已删除')})}
+      function moveAction(index,direction){const actions=state.points[state.selected].actions,target=index+direction;if(target<0||target>=actions.length)return;const moved=actions.splice(index,1)[0];actions.splice(target,0,moved);renderAll();toast(direction<0?'动作已上移':'动作已下移')}
+      function deleteAction(index){const actions=state.points[state.selected].actions,action=actions[index];confirmBox('删除执行动作',`确定删除“${actionDefs2[action.type].name}”动作吗？`,()=>{actions.splice(index,1);renderAll();toast('动作已删除')})}
+      function planActionName(action){
+        return state.device==='unmanned'&&action.type==='speech'?'喊话':actionDefs2[action.type]?.name||action.type;
+      }
+      function planActionSummary(action){
+        const {type,params={}}=action;
+        if(type==='photo'||type==='ai'){
+          const summary=JDTaskCameraControls.summary(type,params,inspectionAlgos);
+          const camera=[params.pan!=null?'水平 '+params.pan+'°':'',params.tilt!=null?'俯仰 '+params.tilt+'°':'',params.zoom!=null?params.zoom+'×':''].filter(Boolean);
+          return [summary,...camera,params.remark?'拍照备注：'+params.remark:''].filter(Boolean).join(' · ');
+        }
+        if(type==='tts')return [params.content,'音量 '+(params.volume??80)+'%',(params.count??1)+' 次'].filter(Boolean).join(' · ');
+        if(type==='speech')return [params.content,params.volume!=null?'音量 '+params.volume+'%':'',params.count!=null?params.count+' 次':''].filter(Boolean).join(' · ')||action.summary||'';
+        return [params.mode,params.duration!=null?params.duration+' 秒':''].filter(Boolean).join(' · ')||action.summary||'';
+      }
+      function renderDetail(){
+        const box=$('rp-point-editor-body'),point=state.points[state.selected];
+        const title=$('rp-edit-point-modal').querySelector('header b');
+        title.textContent=state.device==='patrol'?'点位算法':'点位配置';
+        if(!point){box.innerHTML='<div class="rp-info-box">未选择点位</div>';return}
+        const cards=point.actions.map(action=>`<article class="rp-action-card"><i class="fa ${actionDefs2[action.type]?.icon||'fa-cog'}"></i><div><b>${esc(planActionName(action))}</b><p>${esc(planActionSummary(action))}</p></div></article>`).join('');
+        const dogMeta=state.device==='dog'?` · ${point.type==='action'?'巡检点':'巡逻点'} · 朝向 ${esc(point.heading??point.pointAngle??0)}°`:'';
+        box.innerHTML=`<div class="rp-segment-label">${esc(point.name)}</div><div class="rp-detail-meta">${esc(point.source||'')}${dogMeta}</div><div class="rp-action-list">${cards||`<div class="rp-info-box">${state.device==='patrol'?'未配置点位算法':'未配置点位动作'}</div>`}</div>`;
+      }
+      function changePointType(type){const p=state.points[state.selected];if(type===p.type)return;if(type==='nav'&&p.actions.length)confirmBox('切换为巡逻点','切换后将清除该点位的全部动作和巡检算法，是否继续？',()=>{p.type='nav';p.actions=[];renderAll();toast('已切换为巡逻点')});else{p.type=type;renderAll()}}
+      function renderAlgoSummary(){}
+      function switchDevice(next){const prev=state.device;if(prev===next)return;const allowed=new Set(devices[next].actions),globalAllowed=new Set(segmentActionMap[next]);const invalid=[...state.points.flatMap(p=>p.actions).filter(a=>!allowed.has(a.type)),...state.globalActions.filter(a=>!globalAllowed.has(a.type))];const losesAlgo=!devices[next].algos&&state.patrol.size;if(losesAlgo||invalid.length){const names=[...new Set(invalid.map(a=>actionDefs2[a.type].name))].join('、');const text=!devices[next].algos?'清洁车不支持巡逻和巡检算法。切换后将清除算法配置及不支持的动作，是否继续？':`新设备不支持以下已配置动作：${names}。切换后这些动作将被清除，是否继续？`;confirmBox('确认切换设备',text,()=>applyDevice(next,!devices[next].algos));$('rp-device').value=prev;return}applyDevice(next,false)}
+      function applyDevice(next,clearAlgo){state.device=next;state.mapPickMode=false;state.areaPickMode=false;$('rp-device').value=next;$('rp-current-device').textContent=devices[next].name;if(clearAlgo)state.patrol.clear();const allowed=new Set(devices[next].actions),globalAllowed=new Set(segmentActionMap[next]);state.points.forEach(p=>p.actions=p.actions.filter(a=>allowed.has(a.type)));state.globalActions=state.globalActions.filter(a=>globalAllowed.has(a.type));Object.values(state.segments).forEach(s=>{s.actions=[];if(!devices[next].algos)s.algorithms=[]});renderAll();toast('已切换为'+devices[next].name)}
+      function renderPoiList(filter=''){const list=pois.filter(p=>p[1].includes(filter));$('rp-poi-list').innerHTML=list.map(p=>`<button class="rp-poi" data-poi="${p[0]}"><div><b>${p[1]}</b><p>${p[2]}</p></div><i class="fa fa-plus-circle"></i></button>`).join('');qsa('[data-poi]').forEach(b=>b.onclick=()=>{const p=pois.find(x=>x[0]===b.dataset.poi);if(p)addPoint(p[1],'地图已有点位',poiPositions[p[0]])})}
+      function renderSemanticPicker(filter=''){
+        const visible=semanticObjects.filter(item=>item.name.includes(filter)||item.desc.includes(filter)||item.points.some(id=>semanticPoints[id].name.includes(filter)));
+        const groups=[['area','地图区域']];
+        $('rp-semantic-list').innerHTML=groups.map(([kind,label])=>{const items=visible.filter(x=>x.kind===kind);if(!items.length)return'';return `<div class="rp-semantic-group">${label}</div>`+items.map(item=>`<button class="rp-semantic-item ${item.id===selectedSemanticId?'active':''}" data-semantic-id="${item.id}"><i class="fa fa-object-group"></i><span><b>${esc(item.name)}</b><span>${esc(item.desc)}</span></span><em>${item.points.length} 个点位</em></button>`).join('')}).join('')||'<div class="rp-semantic-empty">未找到匹配的地图区域</div>';
+        qsa('[data-semantic-id]').forEach(b=>b.onclick=()=>{selectedSemanticId=b.dataset.semanticId;renderSemanticPicker($('rp-semantic-search').value.trim())});
+        const item=semanticObjects.find(x=>x.id===selectedSemanticId);
+        if(!item||!visible.some(x=>x.id===item.id)){$('rp-semantic-preview').innerHTML='<div class="rp-semantic-empty"><div><i class="fa fa-search" style="font-size:28px;margin-bottom:10px"></i><br>请从左侧选择一个地图区域</div></div>';return}
+        const points=item.points.map(id=>semanticPoints[id]);
+        $('rp-semantic-preview').innerHTML=`<div class="rp-semantic-preview-head"><div><b>${esc(item.name)}</b><span>${esc(item.desc)}</span></div><span class="rp-semantic-kind">地图区域</span></div><div class="rp-semantic-points">${points.map((p,i)=>`<div class="rp-semantic-point"><i class="fa fa-map-marker"></i><div><b>${i+1}. ${esc(p.name)}</b><span>${esc(p.meta)}</span></div><em>将加入</em></div>`).join('')}</div><div class="rp-semantic-preview-foot"><span>将按区域内点位顺序加入 ${points.length} 个点位</span><button class="rp-btn rp-btn-primary" id="rp-add-semantic"><i class="fa fa-plus"></i> 添加 ${points.length} 个点位</button></div>`;
+        $('rp-add-semantic').onclick=addSemanticSelection;
+      }
+      function addSemanticSelection(){const item=semanticObjects.find(x=>x.id===selectedSemanticId);if(!item)return;const stamp=Date.now();item.points.forEach((id,index)=>{const point=semanticPoints[id];state.points.push({id:`area-${stamp}-${index}`,name:point.name,type:'nav',source:`地图区域 · ${item.name}`,pos:[...point.pos],actions:[]})});state.selected=Math.max(0,state.points.length-item.points.length);closeModal('rp-area-point-modal');renderAll();toast(`已从${item.name}加入 ${item.points.length} 个点位`)}
+      function addPoint(name,source,pos){const n=state.points.length;state.points.push({id:'p'+Date.now(),name,type:'nav',source,pos:pos||[55+((n*9)%31),35+((n*13)%42)],actions:[]});state.selected=state.points.length-1;closeModal('rp-point-modal');renderAll();openModal('rp-edit-point-modal');toast('点位已加入任务路线，请完成点位配置')}
+      function openActionModal(index=-1){state.actionContext='point';state.activeSegmentKey=null;openContextAction(index)}
+      function openGlobalAction(index=-1){state.actionContext='global';state.activeSegmentKey=null;state.activeBatchSegmentKeys=null;openContextAction(index)}
+      function deleteGlobalAction(index){const action=state.globalActions[index];if(!action)return;confirmBox('删除全程动作',`确定删除“${actionDefs2[action.type].name}”全程动作吗？`,()=>{state.globalActions.splice(index,1);renderAll();toast('全程动作已删除')})}
+      function openContextAction(index=-1){state.editingActionIndex=index;const existing=index>=0?getActiveActions()[index]:null,isGlobal=state.actionContext==='global',available=isGlobal?segmentActionMap[state.device]:devices[state.device].actions;state.pendingAction=existing?existing.type:(available.find(k=>isGlobal||!state.globalActions.some(a=>a.type===k))||available[0]);state.pendingCleanArea=existing?.params?.area||null;$('rp-action-modal-title').textContent=isGlobal?(existing?'编辑全程动作':'添加全程动作'):(existing?'编辑执行动作':'添加执行动作');$('rp-action-device-hint').textContent=isGlobal?'全程持续执行，暂停与继续同步；同类点位动作不可重复配置':devices[state.device].name+' · '+(existing?'正在编辑已添加动作':'仅展示支持的动作');renderActionPicker();openModal('rp-action-modal')}
+      function renderActionPicker(){const acts=state.actionContext==='global'?segmentActionMap[state.device]:devices[state.device].actions;$('rp-action-picker').innerHTML=acts.map(k=>`<button ${state.actionContext!=='global'&&state.globalActions.some(a=>a.type===k)?'disabled title="已配置为全程动作"':''} class="rp-action-choice ${state.pendingAction===k?'active':''}" data-action="${k}"><span class="rp-action-icon"><i class="fa ${actionDefs2[k].icon}"></i></span><span><b>${actionDefs2[k].name}</b><small>${actionDescriptions[k]}</small></span><i class="fa ${state.pendingAction===k?'fa-check-circle':'fa-circle-o'} rp-selected-mark"></i></button>`).join('');qsa('[data-action]').forEach(b=>b.onclick=()=>{if(b.disabled)return;state.pendingAction=b.dataset.action;renderActionPicker()});renderActionForm()}
+      function renderActionForm(){
+        const def=actionDefs2[state.pendingAction],existing=state.editingActionIndex>=0?getActiveActions()[state.editingActionIndex]:null,params=existing?.type===state.pendingAction?(existing.params||{}):{};
+        $('rp-selected-action-title').textContent=def.name+'参数';
+        if(def.photo){$('rp-action-form').innerHTML='<div class="rp-photo-entry"><i class="fa fa-video-camera"></i><div><b>进入云台控制画面</b><span>通过 PTZ 控制和放大、缩小调整画面；该动作仅负责拍照留存。</span></div></div>';$('rp-save-action').innerHTML='<i class="fa fa-arrow-right"></i> 配置云台画面';return}
+        if(def.ai){$('rp-action-form').innerHTML='<div class="rp-photo-entry"><i class="fa fa-eye"></i><div><b>配置 AI 识别画面与算法</b><span>先调整云台至目标画面，再选择识别算法；该动作不产生拍照留存。</span></div></div>';$('rp-save-action').innerHTML='<i class="fa fa-arrow-right"></i> 配置识别画面';return}
+        const areaHtml=def.area?(state.pendingCleanArea?`<div class="rp-area-selected wide"><div><b>${state.pendingCleanArea.name}</b><span>已从园区地图选择清扫区域</span></div><button type="button" id="rp-reselect-area">重新选择</button></div>`:'<div class="rp-area-empty wide"><span>尚未选择清扫区域</span><button type="button" id="rp-select-clean-area"><i class="fa fa-object-group"></i> 在地图上选择</button></div>'):'';
+        $('rp-save-action').innerHTML=state.editingActionIndex>=0?'<i class="fa fa-check"></i> 保存修改':'<i class="fa fa-plus"></i> 添加到动作序列';
+        $('rp-action-form').innerHTML=`<div class="rp-form-grid">${areaHtml}${def.fields.filter(f=>state.actionContext!=='global'||!['duration','count'].includes(f[0])).map(f=>{const [id,label,type,val]=f;if(type==='select'){const options=id==='box'?(devices[state.device].cargoBoxes||[]):val.split('|');return `<label><span>${label}</span><select data-field="${id}">${options.map(v=>`<option>${v}</option>`).join('')}</select></label>`}if(type==='textarea')return `<label class="wide"><span>${label}</span><textarea data-field="${id}">${val}</textarea></label>`;return `<label><span>${label}</span><input data-field="${id}" type="${type}" value="${val}" min="1"></label>`}).join('')}</div>`;
+        qsa('#rp-action-form [data-field]').forEach(el=>{if(params[el.dataset.field]!=null)el.value=params[el.dataset.field]});qsa('#rp-action-form [data-field]').forEach(el=>{const k=el.dataset.field;if(el.tagName==='TEXTAREA'||el.type==='text')el.maxLength=k==='content'?(state.pendingAction==='speech'?50:200):50;if(el.type==='number'){el.step='1';el.min=['volume','brightness'].includes(k)?'0':'1';el.max=['volume','brightness'].includes(k)?'100':k==='count'?'99':state.pendingAction==='cargo'?'600':'3600'}});
+        const pick=()=>{closeModal('rp-action-modal');closeModal('rp-edit-point-modal');state.areaPickMode=true;renderMapSelectableAreas();toast('请在地图上选择清扫区域')};
+        if($('rp-select-clean-area'))$('rp-select-clean-area').onclick=pick;if($('rp-reselect-area'))$('rp-reselect-area').onclick=pick
+      }
+      function saveAction(){const type=state.pendingAction;if(type==='photo'){closeModal('rp-action-modal');openPhotoModal();return}if(type==='ai'){closeModal('rp-action-modal');openAiModal();return}if(type==='clean'&&!state.pendingCleanArea){toast('请先在地图上选择清扫区域');return}if(state.actionContext!=='global'&&state.globalActions.some(a=>a.type===type))return toast('该动作已配置为全程动作，点位不可重复配置');if(state.actionContext==='global'&&state.points.some(p=>p.actions.some(a=>a.type===type)))return toast('请先移除各点位中同类动作，再配置为全程动作');const vals={};qsa('#rp-action-form [data-field]').forEach(el=>vals[el.dataset.field]=el.value);try{JDTaskRules.action(type,vals,state.actionContext==='global')}catch(e){toast(e.message);return}if(type==='clean')vals.area=state.pendingCleanArea;let summary=Object.values(vals).filter(v=>typeof v==='string').join(' · ');if(type==='cargo')summary=vals.box+' · 开启 '+vals.duration+' 秒后自动关闭';if(type==='stay')summary='停留 '+vals.duration+' 秒';if(type==='clean')summary=state.pendingCleanArea.name;const action={type,summary:state.actionContext==='global'?Object.values(vals).join(' · ')+' · 全程持续执行':summary,params:vals},actions=getActiveActions(),editIndex=state.editingActionIndex,editing=editIndex>=0,isGlobal=state.actionContext==='global';if(editing)actions[editIndex]=action;else actions.push(action);state.editingActionIndex=-1;closeModal('rp-action-modal');renderAll();toast(editing?(isGlobal?'全程动作已更新':'动作修改已保存'):(isGlobal?'全程动作已添加':'已添加'+actionDefs2[type].name))}
+      const photoCamera=JDTaskCameraControls.create($('rp-camera-feed')),aiCamera=JDTaskCameraControls.create($('rp-ai-camera-feed'));
+      function openPhotoModal(){const existing=state.editingActionIndex>=0?state.points[state.selected].actions[state.editingActionIndex]:null;photoCamera.reset(existing?.type==='photo'?existing.params:{});openModal('rp-photo-modal')}
+      function renderInspection(selected=[]){ $('rp-inspection-list').innerHTML=inspectionAlgos.map(a=>`<label class="rp-check-card ${selected.includes(a[0])?'selected':''}" data-inspection-card="${a[0]}"><div class="rp-check-head"><input type="checkbox" data-inspection="${a[0]}" ${selected.includes(a[0])?'checked':''}><b>${a[1]}</b>${a[0]==='meter'?'<em style="color:#ff8b84;font-size:14px;font-style:normal">需 ROI</em>':''}</div><p>${a[2]}</p></label>`).join('');qsa('[data-inspection]').forEach(c=>c.onchange=()=>{c.closest('.rp-check-card').classList.toggle('selected',c.checked);updateAiRoiAvailability()})}
+      function savePhoto(){const params=photoCamera.snapshot(),summary=JDTaskCameraControls.summary('photo',params),action={type:'photo',summary,params},actions=state.points[state.selected].actions;if(state.editingActionIndex>=0)actions[state.editingActionIndex]=action;else actions.push(action);const editing=state.editingActionIndex>=0;state.editingActionIndex=-1;closeModal('rp-photo-modal');renderAll();toast(editing?'拍照 Action 修改已保存':'拍照 Action 已保存')}
+      function openAiModal(){const existing=state.editingActionIndex>=0?state.points[state.selected].actions[state.editingActionIndex]:null,params=existing?.type==='ai'?(existing.params||{}):{};aiCamera.reset(params);state.aiRoi=params.roi?{...params.roi}:null;state.roiMode=false;renderInspection(params.algorithms||[]);renderAiRoi();updateAiRoiAvailability();openModal('rp-ai-modal')}
+      function updateAiRoiAvailability(){const required=!!document.querySelector('[data-inspection="meter"]:checked');$('rp-roi-toolbar').classList.toggle('rp-hidden',!required);if(!required){state.roiMode=false;$('rp-draw-roi').classList.remove('active')}renderAiRoi()}
+      function renderAiRoi(){const box=$('rp-ai-roi'),required=!!document.querySelector('[data-inspection="meter"]:checked');box.classList.toggle('rp-hidden',!required||!state.aiRoi);if(state.aiRoi){box.style.left=state.aiRoi.x+'%';box.style.top=state.aiRoi.y+'%';box.style.width=state.aiRoi.w+'%';box.style.height=state.aiRoi.h+'%'}}
+      function saveAi(){const algorithmIds=qsa('[data-inspection]:checked').map(c=>c.dataset.inspection);if(!algorithmIds.length){toast('请至少选择一个 AI 识别算法');return}if(algorithmIds.includes('meter')&&!state.aiRoi){toast('仪表读数识别需要先在画面中绘制 ROI 区域');return}const excludeAi=state.editingActionIndex>=0?{point:state.selected,action:state.editingActionIndex}:null;const names=algorithmIds.map(id=>inspectionAlgos.find(a=>a[0]===id)?.[1]).filter(Boolean),params={...aiCamera.snapshot(),algorithms:algorithmIds,roi:algorithmIds.includes('meter')?state.aiRoi:null},summary=JDTaskCameraControls.summary('ai',params,inspectionAlgos),action={type:'ai',summary,params},actions=state.points[state.selected].actions;if(state.editingActionIndex>=0)actions[state.editingActionIndex]=action;else actions.push(action);const editing=state.editingActionIndex>=0;state.editingActionIndex=-1;closeModal('rp-ai-modal');renderAll();toast(editing?'AI 识别 Action 修改已保存':'AI 识别 Action 已保存')}
+      function toggleSegmentSelection(key,checked){if(checked)state.selectedSegments.add(key);else state.selectedSegments.delete(key);const el=document.querySelector(`.rp-route-segment[data-segment-key="${key}"]`);if(el)el.classList.toggle('selected',checked);updateBatchBar()}
+      function updateBatchBar(){const bar=$('rp-batch-bar');if(!bar)return;const count=state.selectedSegments.size;if(count===0){bar.classList.remove('show');$('rp-batch-count').textContent='0';return}bar.classList.add('show');$('rp-batch-count').textContent=count}
+      function clearSegmentSelection(){state.selectedSegments.clear();qsa('.rp-route-segment.selected').forEach(el=>el.classList.remove('selected'));qsa('[data-segment-select]').forEach(cb=>cb.checked=false);updateBatchBar()}
+      function batchOpenSegmentAlgos(){const keys=Array.from(state.selectedSegments);if(!keys.length)return;openSegmentAlgorithms(keys[0],{batchKeys:keys})}
+      function openSegmentAlgorithms(key){const segment=getSegment(key);if(!segment)return;state.activeSegmentKey=key;const [a,b]=key.split('->');$('rp-segment-algo-hint').textContent=(state.points.find(p=>p.id===a)?.name||'起点')+' → '+(state.points.find(p=>p.id===b)?.name||'终点');$('rp-segment-algo-modal').querySelector('header b').textContent='路段动作';$('rp-segment-algo-list').innerHTML=previewSegmentActions(segment).map((action,index)=>'<article class="rp-action-card"><i class="fa '+(actionDefs2[action.type]?.icon||'fa-cog')+'"></i><div><b>'+(index+1)+'. '+esc(actionDefs2[action.type]?.name||action.type)+'</b><p>'+esc(previewSegmentSummary(action))+'</p></div></article>').join('')||'<div class="rp-info-box">该路段未配置动作</div>';openModal('rp-segment-algo-modal')}
+      function renderSegmentAlgorithms(){$('rp-segment-algo-list').innerHTML=patrolAlgos.map(a=>`<label class="rp-algo-row ${state.segmentDraftAlgorithms.includes(a[0])?'active':''}"><input type="checkbox" data-segment-algo="${a[0]}" ${state.patrol.has(a[0])&&!state.segmentDraftAlgorithms.includes(a[0])?'disabled title="全程已配置该算法"':''} ${state.segmentDraftAlgorithms.includes(a[0])?'checked':''}><div><div class="rp-check-head"><b>${a[1]}</b></div><p>${a[2]}</p></div></label>`).join('');qsa('[data-segment-algo]').forEach(c=>c.onchange=()=>{state.segmentDraftAlgorithms=qsa('[data-segment-algo]:checked').map(x=>x.dataset.segmentAlgo);renderSegmentAlgorithms()})}
+      function saveSegmentAlgorithms(){const draft=[...state.segmentDraftAlgorithms];if(draft.some(id=>state.patrol.has(id))){toast('全程已配置该算法，路段不可重复配置');return}const batchKeys=state.activeBatchSegmentKeys;if(batchKeys&&batchKeys.length>1){batchKeys.forEach(k=>{if(state.segments[k])state.segments[k].algorithms=[...draft]});toast(`已将 ${draft.length} 项算法应用到 ${batchKeys.length} 个路段`)}else{const seg=getSegment();if(seg)seg.algorithms=[...draft];toast('路段巡逻算法已保存')}state.activeBatchSegmentKeys=null;closeModal('rp-segment-algo-modal');clearSegmentSelection();renderAll()}
+      function renderPatrol(){const selected=state.patrolDraft||state.patrol;$('rp-patrol-list').innerHTML=patrolAlgos.map(a=>`<label class="rp-algo-row ${selected.has(a[0])?'active':''}" data-patrol-row="${a[0]}"><input type="checkbox" data-patrol-check="${a[0]}" ${selected.has(a[0])?'checked':''}><div><div class="rp-check-head"><b>${a[1]}</b></div><p>${a[2]}</p></div></label>`).join('');qsa('[data-patrol-check]').forEach(c=>c.onchange=()=>{c.checked?state.patrolDraft.add(c.dataset.patrolCheck):state.patrolDraft.delete(c.dataset.patrolCheck);renderPatrol()})}
+      function routeAllowed(points){try{JDTaskRules.routeValid(points);return true}catch(e){toast(e.message);return false}}
+      const originalAddPoint=addPoint;addPoint=function(name,source,pos){if(!routeAllowed([...state.points,{name,pos}])){renderMapSelectablePois();return false}originalAddPoint(name,source,pos);return true};
+      const originalAddSemantic=addSemanticSelection;addSemanticSelection=function(){const item=semanticObjects.find(x=>x.id===selectedSemanticId);if(item&&!routeAllowed([...state.points,...item.points.map(id=>semanticPoints[id])]))return;return originalAddSemantic()};
+      const originalMovePoint=movePoint;movePoint=function(index,direction){const next=[...state.points],target=index+direction;if(target<0||target>=next.length)return;const [point]=next.splice(index,1);next.splice(target,0,point);if(routeAllowed(next))return originalMovePoint(index,direction)};
+      const originalDeletePoint=deletePoint;deletePoint=function(index){if(routeAllowed(state.points.filter((_,i)=>i!==index)))return originalDeletePoint(index)};
+      qsa('[data-rp-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.rpClose));
+      $('rp-add-point').onclick=()=>{if(relocation){toast('请先完成或取消手动重定位');return}if(state.device==='cleaner'){state.areaPickMode=true;renderAll();toast('请直接在地图上选择清扫区域');return}openModal('rp-add-mode-modal')};
+      $('rp-pick-on-map').onclick=()=>{closeModal('rp-add-mode-modal');state.mapPickMode=true;renderMapSelectablePois();toast('请直接点击地图上的红色点位')};
+      $('rp-pick-semantic').onclick=()=>{closeModal('rp-add-mode-modal');$('rp-semantic-search').value='';selectedSemanticId='area-a';renderSemanticPicker();openModal('rp-area-point-modal')};
+      $('rp-record-current').onclick=()=>{if(!canRecordCurrent())return toast(currentUnavailableReason());closeModal('rp-add-mode-modal');$('rp-point-modal').classList.add('current-only');qsa('[data-point-tab]').forEach(x=>x.classList.toggle('active',x.dataset.pointTab==='current'));$('rp-tab-existing').classList.add('rp-hidden');$('rp-tab-current').classList.remove('rp-hidden');openModal('rp-point-modal')};
+      $('rp-cancel-map-pick').onclick=()=>{state.mapPickMode=false;renderMapSelectablePois()};
+      $('rp-cancel-area-pick').onclick=()=>{state.areaPickMode=false;renderMapSelectableAreas()};
+      $('rp-save-point-editor').onclick=()=>{const input=$('rp-edit-point-name'),name=input?input.value.trim():'';if(!name){toast('请填写点位名称');input&&input.focus();return}state.points[state.selected].name=name;closeModal('rp-edit-point-modal');renderAll();toast('点位配置已保存')};
+      qsa('[data-point-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.pointTab==='current'&&!canRecordCurrent())return toast(currentUnavailableReason());qsa('[data-point-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('rp-tab-existing').classList.toggle('rp-hidden',b.dataset.pointTab!=='existing');$('rp-tab-current').classList.toggle('rp-hidden',b.dataset.pointTab!=='current')});
+      $('rp-poi-search').oninput=e=>renderPoiList(e.target.value);
+      $('rp-semantic-search').oninput=e=>renderSemanticPicker(e.target.value.trim());
+      $('rp-save-current').onclick=()=>{if(!canRecordCurrent())return toast(currentUnavailableReason());const pose=activeTelemetry();if(addPoint($('rp-current-name').value.trim()||'设备当前位置','设备当前位置',[...pose.pos]))state.points[state.selected].heading=pose.heading};
+      $('rp-device').onchange=e=>switchDevice(e.target.value);$('rp-speed').oninput=e=>$('rp-speed-value').textContent=e.target.value+'%';$('rp-save-action').onclick=saveAction;
+      $('rp-open-global-actions').onclick=()=>{if(state.device!=='cleaner')openGlobalAction(-1)};
+      $('rp-open-patrol-algos').onclick=()=>{if(state.device==='cleaner')return;state.patrolDraft=new Set(state.patrol);renderPatrol();openModal('rp-patrol-modal')};
+      $('rp-save-patrol').onclick=()=>{if(Object.values(state.segments).some(seg=>(seg.algorithms||[]).some(id=>state.patrolDraft.has(id)))){toast('路段已有同类算法，请先移除后再配置全程算法');return}state.patrol=new Set(state.patrolDraft);state.patrolDraft=null;closeModal('rp-patrol-modal');renderAlgoSummary();toast('巡逻算法选择已保存')};
+      $('rp-save-segment-algos').onclick=saveSegmentAlgorithms;
+      qsa('[data-ptz]').forEach(b=>b.onclick=()=>photoCamera.move(b.dataset.ptz));
+      qsa('[data-zoom]').forEach(b=>b.onclick=()=>photoCamera.zoom(b.dataset.zoom));
+      qsa('[data-ai-ptz]').forEach(b=>b.onclick=()=>aiCamera.move(b.dataset.aiPtz));
+      qsa('[data-ai-zoom]').forEach(b=>b.onclick=()=>aiCamera.zoom(b.dataset.aiZoom));
+      $('rp-draw-roi').onclick=()=>{state.roiMode=!state.roiMode;$('rp-draw-roi').classList.toggle('active',state.roiMode);toast(state.roiMode?'请在画面中拖动绘制 ROI':'已退出 ROI 绘制')};
+      $('rp-clear-roi').onclick=()=>{state.aiRoi=null;state.roiMode=false;$('rp-draw-roi').classList.remove('active');renderAiRoi();toast('ROI 区域已清除')};
+      $('rp-ai-camera-feed').onpointerdown=e=>{if(!state.roiMode||e.target.closest('#rp-ai-roi'))return;const feed=$('rp-ai-camera-feed'),rect=feed.getBoundingClientRect(),sx=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100)),sy=Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*100));state.aiRoi={x:sx,y:sy,w:1,h:1};renderAiRoi();const move=ev=>{const ex=Math.max(0,Math.min(100,(ev.clientX-rect.left)/rect.width*100)),ey=Math.max(0,Math.min(100,(ev.clientY-rect.top)/rect.height*100));state.aiRoi={x:Math.min(sx,ex),y:Math.min(sy,ey),w:Math.max(1,Math.abs(ex-sx)),h:Math.max(1,Math.abs(ey-sy))};renderAiRoi()},up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);state.roiMode=false;$('rp-draw-roi').classList.remove('active')};document.addEventListener('pointermove',move);document.addEventListener('pointerup',up)};
+      $('rp-ai-roi').onpointerdown=e=>{e.stopPropagation();if(!state.aiRoi)return;const feed=$('rp-ai-camera-feed'),rect=feed.getBoundingClientRect(),start={x:e.clientX,y:e.clientY},orig={...state.aiRoi},resize=!!e.target.closest('.rp-roi-handle');const move=ev=>{const dx=(ev.clientX-start.x)/rect.width*100,dy=(ev.clientY-start.y)/rect.height*100;if(resize){state.aiRoi.w=Math.max(3,Math.min(100-orig.x,orig.w+dx));state.aiRoi.h=Math.max(3,Math.min(100-orig.y,orig.h+dy))}else{state.aiRoi.x=Math.max(0,Math.min(100-orig.w,orig.x+dx));state.aiRoi.y=Math.max(0,Math.min(100-orig.h,orig.y+dy))}renderAiRoi()},up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)};document.addEventListener('pointermove',move);document.addEventListener('pointerup',up)};
+      $('rp-save-photo').onclick=savePhoto;
+      $('rp-save-ai').onclick=saveAi;
+      $('rp-confirm-cancel').onclick=()=>$('rp-confirm').classList.remove('open');
+
+      const planStore=window.JDTaskStore,planQuery=new URLSearchParams(location.search);
+      let planTemplates=planStore.getTemplates().filter(t=>t.status==='saved'&&t.enabled!==false),reviewedConfigToken=null,planSubmitting=false;
+      let editingPlanId=planQuery.get('id')||null;const existingPlan=planStore.getPlans().find(p=>p.id===editingPlanId||p.legacyId===editingPlanId);if(existingPlan)editingPlanId=existingPlan.id;
+      let chosenTemplate=null,monthDays=[...(existingPlan?.monthDays||[])],invalidPlan=!!(editingPlanId&&!existingPlan);
+      if(existingPlan&&!planTemplates.some(t=>t.id===existingPlan.templateId)){const t=planStore.getTemplate(existingPlan.templateId);if(t)planTemplates.push(t)}
+      const picker=$('rp-plan-template');picker.innerHTML=planTemplates.length?planTemplates.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join(''):'<option value="">暂无已保存模版</option>';
+      const initialTemplate=existingPlan?.templateId||planQuery.get('templateId');if(initialTemplate){if(planTemplates.some(t=>t.id===initialTemplate))picker.value=initialTemplate;else{picker.value='';invalidPlan=true}}
+      function scheduleMode(){return document.querySelector('input[name="rp-exec-mode"]:checked').value}
+      function timeValues(){return qsa('#rp-time-points input').map(i=>i.value)}
+      function weekDays(){return qsa('#rp-week-picker button.active').map(b=>Number(b.dataset.week))}
+      let schedulePopoverOpen=false;
+      function setSchedulePopover(open){
+        const scheduled=scheduleMode()==='scheduled';
+        schedulePopoverOpen=scheduled&&!!open;
+        const pop=$('rp-schedule-popover'),trig=$('rp-schedule-summary-trigger'),lbl=$('rp-schedule-trigger-label');
+        if(pop)pop.hidden=!schedulePopoverOpen;
+        if(trig){
+          trig.setAttribute('aria-expanded',String(schedulePopoverOpen));
+          trig.classList.toggle('is-open',schedulePopoverOpen);
+        }
+        if(lbl)lbl.textContent=schedulePopoverOpen?'收起':'配置排期';
+      }
+      function updateLimits(){
+        const scheduled=scheduleMode()==='scheduled',repeat=$('rp-repeat-rule').value,mode=$('rp-end').value;
+        $('rp-limits').hidden=!scheduled||repeat==='once';
+        $('rp-until').hidden=mode!=='date';$('rp-count-wrap').hidden=mode!=='count';
+        $('rp-until').min=$('rp-start').value;
+        const times=timeValues().filter(Boolean);
+        const timeStr=times.length?times.join('、'):'待选时间';
+        let summary='';
+        if(repeat==='once'){
+          const d=$('rp-plan-date').value||'待选日期';
+          summary='仅执行一次 · '+d+' '+timeStr;
+        }else{
+          const period=repeat==='weekly'?(weekDays().length?'每周'+weekDays().map(n=>' 一二三四五六日'[n]).join('、'):'每周（待选星期）'):repeat==='monthly'?(monthDays.length?'每月'+monthDays.join('、')+'日':'每月（待选日期）'):'每天';
+          const start=$('rp-start').value;
+          const endText=mode==='count'?'共 '+$('rp-count').value+' 次':mode==='date'?'截至 '+($('rp-until').value||'待选日期'):'永不结束';
+          summary=period+' '+timeStr+(start?' · '+start+' 起':'')+' · '+endText;
+        }
+        $('rp-preview').hidden=!scheduled;
+        $('rp-preview').textContent=summary;
+        const sumEl=$('rp-schedule-summary-text');
+        if(sumEl)sumEl.textContent=summary;
+      }
+      function formatLocalDate(offsetDays=0){
+        const base=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Shanghai'}));
+        base.setDate(base.getDate()+offsetDays);
+        const y=base.getFullYear(),m=String(base.getMonth()+1).padStart(2,'0'),d=String(base.getDate()).padStart(2,'0');
+        return `${y}-${m}-${d}`;
+      }
+      function updateScheduleUI(){
+        updateLimits();
+        const scheduled=scheduleMode()==='scheduled',repeat=$('rp-repeat-rule').value;
+        const trig=$('rp-schedule-summary-trigger');
+        if(trig)trig.hidden=!scheduled;
+        if(!scheduled)setSchedulePopover(false);
+        $('rp-scheduled-config').classList.toggle('rp-hidden',!scheduled);
+        $('rp-plan-date').classList.toggle('rp-hidden',repeat!=='once');
+        $('rp-week-picker').classList.toggle('rp-hidden',repeat!=='weekly');
+        $('rp-month-picker').classList.toggle('rp-hidden',repeat!=='monthly');
+        $('rp-add-time').classList.toggle('rp-hidden',repeat==='once');
+        if(repeat==='once')qsa('#rp-time-points .rp-time-row').slice(1).forEach(r=>r.remove());
+        $('rp-save-template').innerHTML=scheduled?'<i class="fa fa-check"></i> 保存并启用':'<i class="fa fa-paper-plane"></i> 保存并执行';
+        $('rp-save-template').disabled=invalidPlan||!chosenTemplate;
+        $('rp-save-draft').disabled=invalidPlan||!chosenTemplate;
+      }
+      function addTime(value=''){const row=document.createElement('div');row.className='rp-time-row';row.innerHTML='<input type="time" value="'+esc(value)+'" aria-label="执行时间"><button type="button" aria-label="删除时间"><i class="fa fa-trash-o"></i></button>';row.querySelector('input').oninput=updateScheduleUI;row.querySelector('button').onclick=()=>{if(qsa('#rp-time-points .rp-time-row').length===1)return toast('至少保留一个执行时间点');row.remove();updateScheduleUI()};$('rp-time-points').appendChild(row)}
+      function renderMonths(){$('rp-month-days').innerHTML=monthDays.map(d=>'<span class="rp-month-day">'+d+'日<button type="button" data-remove-month-day="'+d+'" aria-label="删除'+d+'日"><i class="fa fa-times"></i></button></span>').join('');qsa('[data-remove-month-day]').forEach(b=>b.onclick=()=>{monthDays=monthDays.filter(d=>d!==Number(b.dataset.removeMonthDay));renderMonths()})}
+      function addMonth(){const day=Number($('rp-month-day-input').value);if(!Number.isInteger(day)||day<1||day>31)return toast('请输入1–31之间的日期');if(monthDays.includes(day))return toast('该日号已添加');monthDays.push(day);monthDays.sort((a,b)=>a-b);$('rp-month-day-input').value='';renderMonths()}
+      function isViewButton(b){return b.hasAttribute('data-rp-close')||b.hasAttribute('data-edit-point')||b.hasAttribute('data-edit-action')||b.hasAttribute('data-edit-global-action')||b.hasAttribute('data-segment-algos')||b.hasAttribute('data-edit-clean')||b.id==='rp-open-global-actions'||b.id==='rp-open-patrol-algos'}
+      function lockTemplateControls(){
+        qsa('#rp-basic-config input,#rp-basic-config select').forEach(i=>{if(!['rp-plan-template','rp-task-name'].includes(i.id))i.disabled=true});$('rp-device-trigger').disabled=true;
+        qsa('#rp-edit-stage button').forEach(b=>{if(!b.closest('.rp-map-tools')&&!b.hasAttribute('data-map-index'))b.disabled=!isViewButton(b)});
+        qsa('#rp-edit-stage input').forEach(i=>i.disabled=true);
+        qsa('.rp-modal-layer input,.rp-modal-layer select,.rp-modal-layer textarea').forEach(i=>i.disabled=true);
+        qsa('.rp-modal-layer button').forEach(b=>b.disabled=!isViewButton(b));
+        qsa('[data-edit-point],[data-edit-action],[data-edit-global-action],[data-edit-clean]').forEach(b=>{b.innerHTML='<i class="fa fa-eye"></i>';b.title='查看';b.setAttribute('aria-label','查看')});
+        qsa('.rp-modal-layer footer [data-rp-close]').forEach(b=>b.textContent='关闭');
+        
+      }
+      const previewFrame=$('rp-template-preview-frame');
+      renderAll=function(){
+        const caps=JDTaskRules.deviceCapabilities(state.device);
+        $('rp-speed').closest('label').hidden=!caps.speed;
+        $('rp-return-charge').closest('label').hidden=!caps.returnCharge;
+        renderDevicePicker();renderMapSelection();lockTemplateControls();
+      };
+      let shownTemplate='',previewVersion=0;
+      function loadTemplatePreview(template){
+        previewFrame.hidden=!template;
+        const snapshot=template?JSON.stringify(template):'';
+        if(snapshot===shownTemplate)return;
+        shownTemplate=snapshot;
+        if(!template){previewFrame.removeAttribute('src');return}
+        previewFrame.src='编辑固定任务.html?view=plan-preview&preview='+ ++previewVersion+'#'+encodeURIComponent(snapshot);
+      }
+      const editableOpenModal=openModal;openModal=function(id){editableOpenModal(id);lockTemplateControls()};
+      function loadPlanTemplate(){
+        const selectedId=picker.value;planStore.getTemplates();chosenTemplate=planStore.getTemplate(selectedId);loadTemplatePreview(chosenTemplate);
+        if(chosenTemplate){reviewedConfigToken=planStore.getTemplateReview(editingPlanId,chosenTemplate.id).token;const option=picker.querySelector('option[value="'+chosenTemplate.id+'"]');if(option)option.textContent=chosenTemplate.name}if(!chosenTemplate){state.points=[];state.cleanAreas=[];state.globalActions=[];state.segments={};state.patrol=new Set();renderAll();updateScheduleUI();return}
+        const t=chosenTemplate;$('rp-expected-minutes').value=t.expectedMinutes??'';state.device=t.deviceKey;state.map=t.mapId;state.mapVersionId=t.mapVersionId;state.mapVersion=t.mapVersion;state.points=JSON.parse(JSON.stringify(t.points??t.vendorTemplate?.points??[])).map(point=>({...point,actions:(point.actions||[]).filter(action=>t.deviceKey==='patrol'?action.type==='ai':t.deviceKey==='unmanned'?['ai','photo','evidence','speech','stay'].includes(action.type):true)}));
+        state.cleanAreas=t.cleanAreas||[];state.globalActions=t.deviceKey==='dog'?JSON.parse(JSON.stringify(t.globalActions||[])):[];state.segments=t.deviceKey==='dog'?JSON.parse(JSON.stringify(t.segments||{})):{};state.patrol=new Set(t.algorithms||[]);state.selected=Math.max(0,state.points.length-1);state.selectedSegments.clear();state.mapPickMode=false;state.areaPickMode=false;state.patrolDraft=null;
+        if(!$('rp-task-name').value.trim())$('rp-task-name').value=existingPlan?.name||t.name;$('rp-device').value=t.deviceKey;$('rp-speed').value=t.speed??50;$('rp-speed-value').textContent=$('rp-speed').value+'%';$('rp-return-charge').checked=t.returnCharge!==false;renderAll();updateScheduleUI();
+      }
+      async function saveTaskPlan(draft){
+        if(planSubmitting)return;
+        if(invalidPlan||!chosenTemplate)return toast('请确认关联任务模版');const times=timeValues(),loops=Number($('rp-loop-count').value);if(!Number.isInteger(loops)||loops<1||loops>99)return toast('循环次数须为1–99的整数');if(!draft&&scheduleMode()==='scheduled'&&times.some(t=>!t))return toast('请填写所有执行时间');
+        const input={startDate:$('rp-start').value,endMode:$('rp-end').value,endDate:$('rp-until').value,endCount:Number($('rp-count').value),id:editingPlanId,name:$('rp-task-name').value.trim(),templateId:chosenTemplate.id,mode:scheduleMode(),repeat:$('rp-repeat-rule').value,date:$('rp-plan-date').value,times:times.filter(Boolean),weekDays:weekDays(),monthDays:[...monthDays],loopCount:loops,status:draft?'draft':'saved'};
+        planSubmitting=true;$('rp-save-template').disabled=true;$('rp-save-draft').disabled=true;
+        try{
+          const saved=await JDTemplateChangeConfirm.submit(token=>planStore.savePlan({...input,reviewedConfigToken,confirmedConfigToken:token}),{
+            onChange:()=>{loadPlanTemplate();$('rp-save-template').disabled=true;$('rp-save-draft').disabled=true},
+            previewUrl:()=> '编辑任务计划.html?'+(editingPlanId?'id='+encodeURIComponent(editingPlanId):'templateId='+encodeURIComponent(input.templateId))
+          });
+          if(!saved)return;
+          editingPlanId=saved.id;reviewedConfigToken=planStore.getTemplateReview(saved.id,saved.templateId).token;
+          $('rp-template-title').textContent='编辑固定任务计划';document.querySelector('.rp-save-state').textContent=draft?'草稿已保存':'计划已保存';history.replaceState(null,'','编辑任务计划.html?id='+encodeURIComponent(saved.id));toast(draft?'计划草稿已保存':saved.mode==='immediate'?(JDTaskRules.queue().some(j=>j.options.planId===saved.id)?'计划已保存，后续执行已进入设备队列':'计划已保存，执行结果请到任务实例管理查看'):'计划已保存并启用');
+        }catch(e){toast(e.message)}finally{planSubmitting=false;updateScheduleUI()}
+      }
+      $('rp-save-template').onclick=()=>saveTaskPlan(false);$('rp-save-draft').onclick=()=>saveTaskPlan(true);picker.onchange=loadPlanTemplate;
+      $('rp-open-global-actions').onclick=()=>{if(!chosenTemplate||state.device==='cleaner')return;$('rp-plan-global-content').innerHTML=state.globalActions.length?'<div class="rp-action-list">'+state.globalActions.map((a,i)=>'<div class="rp-action-card"><i class="fa '+actionDefs2[a.type].icon+'"></i><div><b>'+esc(actionDefs2[a.type].name)+'</b><p>'+esc(a.summary||'')+'</p></div><div class="rp-action-tools"><button type="button" data-edit-global-action="'+i+'" title="查看参数"><i class="fa fa-eye"></i></button></div></div>').join('')+'</div>':'<div class="rp-info-box">未配置全程动作</div>';qsa('#rp-plan-global-content [data-edit-global-action]').forEach(b=>b.onclick=()=>{closeModal('rp-plan-global-modal');openGlobalAction(Number(b.dataset.editGlobalAction))});openModal('rp-plan-global-modal')};
+      qsa('input[name="rp-exec-mode"]').forEach(i=>i.onchange=()=>{updateScheduleUI();if(scheduleMode()==='scheduled')setSchedulePopover(true);});
+      $('rp-schedule-summary-trigger').onclick=()=>setSchedulePopover(!schedulePopoverOpen);
+      $('rp-schedule-done').onclick=()=>setSchedulePopover(false);
+      document.addEventListener('pointerdown',e=>{if(schedulePopoverOpen&&!e.target.closest('#rp-schedulebar'))setSchedulePopover(false)});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape'&&schedulePopoverOpen)setSchedulePopover(false)});
+      window.addEventListener('blur',()=>{if(schedulePopoverOpen&&document.activeElement===previewFrame)setSchedulePopover(false)});
+      $('rp-repeat-rule').onchange=updateScheduleUI;$('rp-add-time').onclick=()=>{addTime();updateScheduleUI()};$('rp-add-month-day').onclick=addMonth;$('rp-month-day-input').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addMonth()}};qsa('#rp-week-picker button').forEach(b=>b.onclick=()=>{b.classList.toggle('active');updateScheduleUI()});
+      $('rp-schedulebar').addEventListener('click',e=>{
+        const pickerInput=e.target.closest('input[type="date"],input[type="time"]');
+        if(pickerInput&&typeof pickerInput.showPicker==='function'){
+          try{pickerInput.showPicker()}catch{}
+        }
+      });
+      $('rp-time-points').innerHTML='';(existingPlan?.times?.length?existingPlan.times:['10:00']).forEach(addTime);renderMonths();
+      if(existingPlan){$('rp-template-title').textContent='编辑固定任务计划';document.querySelector('input[name="rp-exec-mode"][value="'+existingPlan.mode+'"]').checked=true;$('rp-repeat-rule').value=existingPlan.repeat||'once';$('rp-plan-date').value=existingPlan.date||formatLocalDate(0);$('rp-loop-count').value=existingPlan.loopCount||1;qsa('#rp-week-picker button').forEach(b=>b.classList.toggle('active',(existingPlan.weekDays||[]).includes(Number(b.dataset.week))))}
+      else{$('rp-plan-date').value=formatLocalDate(0);}
+      $('rp-plan-date').min=formatLocalDate(0);
+      $('rp-start').value=existingPlan?.startDate||formatLocalDate(0);
+      $('rp-end').value=existingPlan?.endMode||'never';
+      $('rp-until').value=existingPlan?.endDate||'';
+      $('rp-count').value=existingPlan?.endCount??10;
+      $('rp-schedulebar').addEventListener('input',updateLimits);
+      $('rp-schedulebar').addEventListener('click',()=>queueMicrotask(updateLimits));
+      updateLimits();
+      loadPlanTemplate();if(invalidPlan)toast('未找到计划或关联模版，请从模版页面重新进入');
+      document.addEventListener('DOMContentLoaded',()=>{const link=document.querySelector('.jd-sidenav [data-key="fixed-plans"]');if(link)link.classList.add('active')});
+      renderPoiList();renderAll();
+      window.toggleSegmentSelection=toggleSegmentSelection;window.updateBatchBar=updateBatchBar;window.clearSegmentSelection=clearSegmentSelection;window.batchOpenSegmentAlgos=batchOpenSegmentAlgos;
+    })();
+    </script>
+<style id="rp-plan-readonly-style">
+#rp-edit-stage{display:none!important}
+#rp-template-preview-frame{flex:1;display:block;width:100%;min-height:0;border:0;background:#fff}
+#rp-template-preview-frame[hidden]{display:none!important}
+
+#rp-plan-device-task{display:block;font-size:12px;color:#697586;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+#rp-plan-device-task:empty{display:none}
+#rp-plan-template-preview .rp-plan-editor-only{display:none!important}
+html body.jd-core-pages #rp-plan-template-preview>.rp-panel-head{display:flex!important;gap:0!important;min-height:48px!important}
+#rp-plan-template-preview .rp-route-heading{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap;white-space:normal}
+#rp-plan-template-preview #rp-plan-device-task{max-width:none;margin:0;overflow-wrap:anywhere}
+#rp-plan-template-preview #rp-plan-device-task:empty{display:none}
+#rp-plan-template-preview #rp-global-actions{display:block;background:transparent;padding:0 14px;border-top:0;border-bottom:1px solid var(--rp-line)}
+#rp-plan-template-preview #rp-global-actions[hidden]{display:none!important}
+.rp-plan-preview-group{display:grid;gap:4px;padding:9px 0;font-size:12px}
+#rp-plan-template-preview #rp-point-list{padding:6px 12px;gap:0}
+html body.jd-task-editor-compact #rp-point-list .rp-plan-preview-point{grid-template-columns:24px minmax(0,1fr);padding:9px 2px;gap:4px 8px;background:transparent;border:0;border-bottom:1px solid var(--rp-line);border-radius:0;box-shadow:none}
+html body.jd-task-editor-compact #rp-point-list .rp-plan-preview-point.active{background:#f4f7fb}
+.rp-plan-preview-actions{grid-column:2/-1;display:grid;gap:4px;margin:0;padding:0;list-style:none;color:#526078;font-size:12px;overflow-wrap:anywhere}
+.rp-plan-preview-actions li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px}
+.rp-plan-preview-actions li b{color:#344054;font-size:12px;font-weight:500}
+.rp-plan-preview-segment{margin:5px 0 5px 32px;padding:7px 9px;font-size:12px}
+.rp-plan-preview-empty{margin:12px 2px;color:#697586;font-size:12px}
+#rp-map-selectable-areas .rp-clean-area-preview{pointer-events:none}
+#refinedPrototype #rp-task-name[hidden]{display:none!important}
+#rp-basic-config :disabled{opacity:1;color:#1D2129;-webkit-text-fill-color:#1D2129;cursor:default;background:#fff}
+#rp-device-trigger:disabled{opacity:1;color:#1D2129;cursor:default}#rp-device-trigger>i{visibility:hidden}
+#rp-add-point,#rp-detail-add,.rp-segment-check,[data-move-point],[data-delete-point],[data-move-action],[data-delete-action],[data-delete-global-action],[data-move-clean],[data-delete-clean],.rp-modal-layer footer button:not([data-rp-close]),#rp-localization-panel,#rp-live-device,#rp-relocate-pose{display:none!important}
+#rp-edit-stage .rp-point-op-row:has([data-move-point]){display:none}
+#rp-edit-stage .rp-point-op-row,#rp-edit-stage .rp-action-tools{display:flex;justify-content:flex-end}
+.rp-modal-layer :disabled{opacity:1;color:#1D2129;-webkit-text-fill-color:#1D2129;cursor:default}.rp-modal-layer .rp-type-switch button:disabled{background:#F2F3F5;color:#4E5969}.rp-modal-layer .rp-type-switch button.active:disabled{color:#E1251B;background:#FFF1F0}
+#rp-schedulebar{flex:none;flex-wrap:wrap}#rp-scheduled-config{flex-wrap:wrap}#rp-plan-date{height:34px;padding:0 9px;border:1px solid #E5E6EB;border-radius:7px;font-size:14px;color:#4E5969}#rp-edit-stage{min-height:0!important}#rp-map{min-height:0!important}#rp-point-list{min-height:0;flex:1;overflow:auto}.rp-map-toolbar{flex:none}#rp-plan-global-content .rp-action-card{grid-template-columns:24px minmax(0,1fr) 32px}
+</style><link rel="stylesheet" href="jd-task-editor-type.css?v=20261020-camera4"><link rel="stylesheet" href="jd-segment-actions.css?v=20261106-vendor-point-actions">
+</body></html>

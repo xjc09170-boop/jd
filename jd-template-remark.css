@@ -1,0 +1,44 @@
+/* Notes are edited in a top-layer popover so the map keeps its space. */
+html body.jd-task-editor-compact #refinedPrototype .rp-name-label {display:flex;align-items:center;justify-content:space-between;gap:8px;height:22px;font-size:14px;color:#697586}
+html body.jd-task-editor-compact .rp-remark-trigger {position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;width:auto;height:22px;padding:0 4px;border:0;border-radius:4px;background:transparent;color:#697586;font:inherit;font-size:12px!important;line-height:18px!important;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+html body.jd-task-editor-compact .rp-remark-trigger:hover,html body.jd-task-editor-compact .rp-remark-trigger[aria-expanded=true] {background:#f4f5f7;color:#a43c35}
+html body.jd-task-editor-compact .rp-remark-trigger:focus-visible {outline:2px solid #aeb8c5!important;outline-offset:2px}
+html body.jd-task-editor-compact .rp-remark-trigger.has-remark {color:#697586}
+html body.jd-task-editor-compact .rp-remark-dot {display:none;position:absolute;top:2px;right:0;width:4px;height:4px;border-radius:50%;background:#bc2720;box-shadow:0 0 0 2px #fff}
+html body.jd-task-editor-compact .rp-remark-trigger.has-remark .rp-remark-dot {display:block}
+html body.jd-task-editor-compact #rp-remark-popover {box-sizing:border-box;position:fixed;inset:auto;margin:0;width:min(340px,calc(100vw - 20px));padding:14px 16px 12px;border:1px solid #e5e8ed;border-radius:9px;background:#fff;color:#344054;box-shadow:0 8px 32px #1d29391a,0 2px 6px #1d29390a;overflow:visible;font:inherit}
+html body.jd-task-editor-compact .rp-remark-head {display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+html body.jd-task-editor-compact .rp-remark-head label {font-size:13px;font-weight:600}
+html body.jd-task-editor-compact .rp-remark-head label>span {margin-left:5px;font-size:12px;color:#98a2b3;font-weight:400}
+html body.jd-task-editor-compact #rp-close-remark {display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:4px;color:#8b95a3;background:transparent;cursor:pointer}
+html body.jd-task-editor-compact #rp-close-remark:hover {color:#344054;background:#f2f4f7}
+html body.jd-task-editor-compact #rp-close-remark:focus-visible {outline:2px solid #bc2720;outline-offset:2px}
+html body.jd-task-editor-compact #rp-template-remark {display:block;box-sizing:border-box;width:100%;height:88px;resize:none;border:1px solid #dfe3e8;border-radius:5px;padding:9px 10px;background:#fafbfc;color:#344054;font:inherit;font-size:13px!important;line-height:21px!important;outline:none;transition:border-color .15s,box-shadow .15s}
+html body.jd-task-editor-compact #rp-template-remark::placeholder {color:#98a2b3}
+html body.jd-task-editor-compact #rp-template-remark:focus {background:white;border-color:#bc2720;box-shadow:0 0 0 2px #bc272010}
+html body.jd-task-editor-compact .rp-remark-foot {display:flex;justify-content:space-between;gap:12px;margin-top:8px;color:#98a2b3;font-size:12px;line-height:18px;font-variant-numeric:tabular-nums}
+html body.jd-task-editor-compact #rp-remark-popover #rp-template-remark:focus {outline:none!important;border-color:#bc2720!important;box-shadow:0 0 0 2px #bc272010!important}
+
+html body.jd-task-editor-compact #refinedPrototype #rp-basic-config .rp-name-field {min-width:164px}
+
+html body.jd-task-editor-compact #rp-remark-trigger-text {font-size:12px!important;line-height:18px!important;font-weight:400!important}
+html body.jd-task-editor-compact #rp-remark-trigger>i {font-size:11px!important}
+html body.jd-task-editor-compact #refinedPrototype #rp-remark-trigger:focus {outline:none!important;box-shadow:none!important}
+html body.jd-task-editor-compact #refinedPrototype #rp-remark-trigger:focus-visible {outline:2px solid #aeb8c5!important;outline-offset:2px!important}
+@layer jd-list-system {
+html body.jd-task-editor-compact #refinedPrototype #rp-remark-trigger:focus {outline:none!important;box-shadow:none!important}
+html body.jd-task-editor-compact #refinedPrototype #rp-remark-trigger:focus-visible {outline:2px solid #aeb8c5!important;outline-offset:2px!important}
+}
+
+html body.jd-task-editor-compact .rp-remark-actions {display:flex;justify-content:flex-end;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eef0f3}
+html body.jd-task-editor-compact .rp-remark-actions button {display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:30px;padding:0 13px;border:1px solid #dfe3e8;border-radius:5px;background:#fff;color:#475467;font:inherit;font-size:12px!important;line-height:18px;cursor:pointer;transition:background .15s,border-color .15s}
+html body.jd-task-editor-compact #rp-cancel-remark:hover {background:#f7f8fa;border-color:#c7ced7}
+html body.jd-task-editor-compact #rp-save-remark {background:#bc2720;border-color:#bc2720;color:#fff}
+html body.jd-task-editor-compact #rp-save-remark:hover {background:#a6231d;border-color:#a6231d}
+@layer jd-list-system {
+html body.jd-task-editor-compact #rp-remark-popover .rp-remark-actions button:focus-visible {outline:2px solid #aeb8c5!important;outline-offset:2px!important}
+}
+@layer jd-list-system {
+html body.jd-task-editor-compact #rp-remark-popover #rp-template-remark:focus {outline:none!important;border-color:#bc2720!important;box-shadow:0 0 0 2px #bc272010!important}
+html body.jd-task-editor-compact #rp-remark-popover .rp-remark-actions button {font-size:12px!important}
+}

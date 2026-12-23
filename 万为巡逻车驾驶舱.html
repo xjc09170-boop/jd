@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>万为巡逻车驾驶舱</title>
+<style>
+body{margin:0;background:#050b16}
+iframe{display:block;width:100%;height:100dvh;border:0}
+</style>
+</head>
+<body>
+<iframe id="wanweiCockpit" title="万为巡逻车驾驶舱" allow="fullscreen" allowfullscreen></iframe>
+<script>
+const vehicle = new URLSearchParams(location.search).get('device');
+const params = new URLSearchParams({cockpit:'wanwei'});
+if(vehicle)params.set('device',vehicle);
+const frame = document.getElementById('wanweiCockpit');
+window.addEventListener('message', event => {
+ if(event.source===frame.contentWindow&&event.data==='wanwei-cockpit:exit'){
+  location.href='设备统一管理.html#robot';
+ }
+});
+frame.src='设备驾驶舱.html?'+params;
+</script>
+</body>
+</html>

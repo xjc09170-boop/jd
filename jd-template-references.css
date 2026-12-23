@@ -1,0 +1,5 @@
+@layer jd-list-system {
+html body #refinedPrototype .rp-template-reference-note {flex:none!important;margin:0!important;padding:10px 24px!important;border-bottom:1px solid #e6e8ed!important;background:#f7f8fa!important;color:#606b7b!important;font-size:13px!important;line-height:21px!important}
+html body #refinedPrototype .rp-template-reference-note[hidden] {display:none!important}
+@media(max-width:760px){html body #refinedPrototype .rp-template-reference-note {padding:10px 16px!important}}
+}

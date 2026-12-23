@@ -1,0 +1,26 @@
+/* Recognition detail: capture on the left, metadata and location map on the right. */
+html body .recognition-detail-layout {width:min(1040px,calc(100vw - 48px))!important;max-height:92dvh!important}
+html body .recognition-detail-layout :is(.detail-grid-rec,.detail-grid) {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:18px;flex:0 0 auto;align-items:stretch;min-height:0}
+html body .recognition-detail-layout :is(.detail-col-rec,.detail-col) {display:flex;flex-direction:column;gap:10px;min-width:0}
+html body .recognition-detail-layout :is(.detail-col-rec,.detail-col)>:is(.info-card-rec,.info-card) {flex:0 0 auto}
+html body .recognition-detail-layout :is(.img-preview-rec,.img-preview) {height:auto;min-height:280px;flex:1 1 auto}
+html body .recognition-detail-layout :is(.img-preview-rec,.img-preview) img {object-fit:contain}
+html body .recognition-detail-layout :is(.info-card-rec,.info-card) {padding:14px}
+html body .recognition-detail-layout :is(.info-card-title-rec,.info-card-title) {font-size:13px;margin-bottom:10px;padding-bottom:8px}
+html body .recognition-detail-layout :is(.info-grid-rec,.info-grid) {gap:10px 14px}
+html body .recognition-detail-layout :is(.info-grid-rec,.info-grid)>div {font-size:13px}
+html body .recognition-detail-layout :is(.info-grid-rec,.info-grid) :is(.lbl,.val) {font-size:13px;overflow-wrap:anywhere}
+html body .recognition-detail-layout :is(.grid-map-bg,#recognition-modal-map-body) {height:152px!important}
+html body .recognition-detail-layout :is(#recognition-modal-map-card,.detail-col>.info-card[style*="padding:0"])>:is(.info-card-title-rec,.info-card-title) {padding:10px 12px!important;min-height:40px;box-sizing:border-box;gap:6px}
+html body .recognition-detail-layout :is(#recognition-modal-map-name,.info-card-title>.info-card-title) {font-size:12px!important;min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+ html body .recognition-detail-layout {width:calc(100vw - 24px)!important}
+ html body .recognition-detail-layout :is(.detail-grid-rec,.detail-grid) {grid-template-columns:minmax(0,1fr)}
+}
+
+html body .recognition-detail-layout .recognition-inline-semantics {margin-top:7px;display:flex;flex-wrap:wrap;gap:5px}
+html body .recognition-detail-layout .recognition-inline-semantics .semantic-tag {font-size:12px;line-height:18px;padding:3px 7px;border-color:#e5e7eb;background:#f7f8fa;color:#596579;font-weight:400}
+html body .recognition-detail-layout .recognition-inline-semantics .semantic-empty {font-size:12px;color:#98a2b3}
+html body .recognition-detail-layout .dual-img-stack {display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
+html body .recognition-detail-layout .dual-img-preview {flex:1 1 0;min-height:200px}
+@media(max-width:760px){html body .recognition-detail-layout :is(.img-preview-rec,.img-preview){height:280px;flex:none}html body .recognition-detail-layout .dual-img-preview{height:200px;flex:none}}

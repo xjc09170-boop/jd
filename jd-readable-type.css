@@ -1,0 +1,32 @@
+@import url("jd-list-system.css?v=20261014-2");
+@import url("jd-interface-refresh.css?v=20261014-1");
+/* 所有原型共用的可读字号；不缩放整个页面或地图坐标。 */
+html body{font-size:16px;line-height:1.5}
+html body.jd-core-pages{font-size:16px!important}
+html body .text-xs,html body .text-\[10px\],html body .text-\[11px\],html body .text-\[12px\],html body small{font-size:14px!important;line-height:1.5!important}
+html body .text-sm,html body .text-base{font-size:16px!important;line-height:1.5!important}
+html body table,html body table th,html body table td,html body.jd-core-pages table th,html body.jd-core-pages table td{font-size:16px!important;line-height:1.5!important}
+html body input:not([type=checkbox]):not([type=radio]),html body select,html body textarea{font-size:16px!important;line-height:1.4!important;min-width:0}
+html body button:not(.btn-icon):not(.icon-btn):not(.cam-map-tool){font-size:15px}
+html body .tag,html body .pill,html body .algo-badge,html body .cap-tag,html body .cap-chip,html body .device-action-tags i{font-size:14px!important;line-height:1.5!important}
+html body .template-panel-head{height:auto;min-height:64px;padding-top:9px;padding-bottom:9px;gap:12px}
+html body .template-panel-head b,html body .compact-device-row b,html body .compact-action b,html body .sequence-name b{font-size:16px!important}
+html body .template-panel-head span,html body .template-panel-head>strong,html body .compact-action small,html body .sequence-params{font-size:14px!important;line-height:1.5!important}
+html body .compact-action{min-height:72px}
+html body .sequence-table-head{height:auto;min-height:42px;font-size:15px!important}
+html body .sequence-row{min-height:58px}
+html body .template-stage,html body .template-panel,html body .template-field,html body .rp-panel,html body .rp-field{min-width:0}
+html body .selected-device-note{height:auto;min-height:38px;padding-top:5px;padding-bottom:5px;font-size:14px!important}
+html body .device-action-tags{flex-wrap:wrap}
+html body .sequence-params{white-space:normal;overflow-wrap:anywhere}
+html body .jd-sidenav-sub-item{font-size:15px!important;line-height:1.5!important}
+html body .jd-sidenav-title,html body .jd-sidenav-user-role{font-size:14px!important}
+html body .jd-sidenav-group-title,html body .jd-sidenav-item{font-size:16px!important}
+html body .rp-route-tool-btn{white-space:nowrap!important;flex-shrink:0}
+html body .rp-panel-head{min-height:52px;height:auto}
+html body .rp-field>span{font-size:14px!important;line-height:1.5!important}
+html body .rp-point-card p,html body .rp-point-source,html body .rp-actions-count{font-size:14px!important;line-height:1.5!important}
+html body .rp-point-card b{font-size:16px!important;line-height:1.5!important}
+html body .jd-list-pagination,html body .pager,html body .res-pagination{font-size:15px!important}
+html body .cap-doc b{font-size:16px!important}
+html body .cap-doc span{font-size:14px!important}

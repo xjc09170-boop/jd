@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="stylesheet" href="jd-operation-text.css?v=20261117-quiet-actions">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - Robo-IFM平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#bc2720',
+                        secondary: '#36CFC9',
+                        success: '#36825a',
+                        warning: '#FAAD14',
+                        danger: '#FF4D4F',
+                        dark: '#1D2939',
+                        'dark-2': '#4E5969',
+                        'light-1': '#F2F3F5',
+                        'light-2': '#E5E6EB',
+                        'light-3': '#C9CDD4'
+                    },
+                    fontFamily: {
+                        inter: ['-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            body { @apply font-inter bg-light-1 text-dark overflow-hidden; }
+            .glass-panel { @apply bg-white border border-light-2 rounded-xl shadow-sm; }
+
+            /* 自定义滚动条 */
+            ::-webkit-scrollbar { width: 6px; height: 6px; }
+            ::-webkit-scrollbar-track { @apply bg-transparent; }
+            ::-webkit-scrollbar-thumb { @apply bg-light-3 rounded-full; }
+            ::-webkit-scrollbar-thumb:hover { @apply bg-dark-2; }
+
+            .input-std { @apply w-full px-3 py-2 border border-light-2 rounded-lg text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all bg-white text-dark disabled:bg-light-1 disabled:text-light-3 disabled:cursor-not-allowed; }
+
+            .btn { @apply transition-all duration-200 inline-flex items-center justify-center gap-2 font-medium rounded-lg whitespace-nowrap outline-none; }
+            .btn-primary { @apply bg-primary text-white border border-transparent shadow-sm hover:bg-primary/90 active:scale-95; }
+            .btn-outline { @apply bg-white text-dark-2 border border-light-2 hover:border-primary hover:text-primary hover:bg-primary/5 active:scale-95; }
+            .btn-danger { @apply bg-danger text-white border border-transparent hover:bg-danger/90 active:scale-95; }
+
+            .tab-item { @apply cursor-pointer border-b-2 border-transparent px-6 py-3 font-bold text-dark-2 transition-all; }
+            .tab-item:hover { @apply text-primary; }
+            .tab-item.active { @apply text-primary border-primary bg-primary/5; }
+
+            .role-card { @apply transition-all duration-300 border border-light-2 border-l-4 hover:shadow-md hover:border-l-primary; }
+            .role-card.system { @apply border-l-warning hover:border-l-yellow-600; }
+
+            .custom-checkbox { @apply w-4 h-4 text-primary border-light-3 rounded focus:ring-primary/20 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50; }
+            .custom-radio { @apply w-4 h-4 text-primary border-light-3 focus:ring-primary/20 transition-colors cursor-pointer; }
+            
+            .fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
+            .fade-enter-from, .fade-leave-to { opacity: 0; }
+
+            .tree-node-active { @apply bg-primary/10 text-primary border-r-2 border-primary font-bold; }
+
+        }
+    </style>
+<link rel="stylesheet" href="jd-unified-theme.css"><link rel="stylesheet" href="jd-readable-type.css?v=20261012">
+<link rel="stylesheet" href="jd-user-management.css?v=20261020-camera-tree1"><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-range3">
+<script defer src="jd-user-management-data.js?v=20261016-polish3"></script><script defer src="jd-platform-devices.js?v=20261020-camera-tree1"></script><script defer src="jd-user-access.js?v=20261020-camera-tree1"></script><script defer src="jd-user-identity.js?v=20261016-polish3"></script>
+<script defer src="jd-unified-nav.js?v=20261105-no-counts-fixed-nav"></script><script defer src="jd-compact-filters.js?v=20261015-range3"></script>
+<link rel="stylesheet" href="jd-delete-confirm.css?v=20261016-polish3"><script src="jd-delete-confirm.js?v=20261019-queue"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261016-tip1"><script defer src="jd-operation-tooltip.js?v=20261016-tip1"></script></head>
+<body class="jd-core-pages jd-consistent-lists jd-user-page"><div id="app" v-cloak>
+<main id="userManagementPage"><header class="user-page-head"><div><h1>{{ activeTab === 'roles' ? '角色与权限体系' : '组织架构与员工' }}</h1><p>{{ activeTab === 'roles' ? '配置组织与角色权限，管理明源云用户的默认访问范围' : '以京东 ERP 为唯一标识，管理员工与组织归属' }}</p></div>
+    <div v-if="activeTab === 'org'" class="user-main-actions">
+        <button type="button" @click="openImportModal" class="btn btn-outline"><i class="fa-solid fa-file-excel" aria-hidden="true"></i>Excel 导入</button>
+        <button @click="openUserModal()" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i>录入新员工</button>
+    </div>
+</header>
+<div class="glass-panel user-workspace flex-1 flex flex-col overflow-hidden bg-white" :class="{'user-org-workspace': activeTab === 'org'}">
+
+            <!-- ================= 租户视角：组织架构与员工 ================= -->
+            <div v-if="activeTab === 'org'" class="user-org-layout flex-1 flex overflow-hidden bg-gray-50/50">
+                <!-- 左侧部门树 -->
+                <div class="user-org-tree w-72 bg-white border-r border-light-2 flex flex-col shrink-0">
+                    <div class="user-tree-heading">
+                        <span class="font-bold text-dark text-sm"><i class="fa-solid fa-sitemap text-primary mr-1"></i> 组织架构</span>
+                        <button @click="openDeptModal(null)" class="text-primary hover:bg-primary/10 w-7 h-7 rounded flex items-center justify-center transition" title="添加顶级部门" aria-label="添加顶级部门">
+                            <i class="fa-solid fa-folder-plus"></i>
+                        </button>
+                    </div>
+                    <div class="user-tree-scroll flex-1 overflow-y-auto p-2">
+                        <button type="button" @click="selectDept('all')" :aria-pressed="selectedDept === 'all'" class="user-tree-all flex items-center gap-2 py-2.5 px-3 mb-2 rounded-lg cursor-pointer transition-colors" :class="selectedDept === 'all' ? 'bg-primary/10 text-primary font-bold border border-primary/20' : 'hover:bg-gray-100 text-dark-2'">
+                            <i class="fa-solid fa-users"></i>
+                            <span class="text-sm select-none">全部员工</span><span class="user-tree-count">{{ currentUsers.length }}</span>
+                        </button>
+                        
+                        <button type="button" @click="selectDept('unassigned')" :aria-pressed="selectedDept === 'unassigned'" class="user-tree-all user-tree-unassigned" :class="{'is-selected':selectedDept === 'unassigned'}"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>未分配部门</span><span class="user-tree-count">{{ unassignedUsers.length }}</span></button>
+                        <div v-for="dept in currentFlattenDepts" :key="dept.id" class="user-tree-row" :style="{'--dept-depth':dept.depth}" :class="{'is-selected':selectedDept !== 'all' && selectedDept?.id === dept.id}">
+                            <button type="button" @click="selectDept(dept)" :aria-pressed="selectedDept !== 'all' && selectedDept?.id === dept.id" class="user-tree-select" :title="dept.name">
+                                <i class="fa-regular fa-folder" aria-hidden="true"></i><span>{{ dept.name }}</span>
+                            </button>
+                            <button type="button" @click="openDeptModal(dept.id)" class="user-tree-add" :title="'在'+dept.name+'下添加子部门'" :aria-label="'在'+dept.name+'下添加子部门'"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                        </div>
+                        <div v-if="currentFlattenDepts.length === 0" class="text-center p-6 text-light-3 text-sm">暂无组织架构，请添加</div>
+                    </div>
+                    <div class="user-tree-footer">{{ currentFlattenDepts.length }} 个部门<span>选择部门查看直属员工</span></div>
+                </div>
+                
+                <!-- 右侧详细信息与员工列表 -->
+                <div class="user-org-content flex-1 flex flex-col overflow-hidden bg-white">
+                    <div class="user-directory-heading">
+                        <div class="user-directory-context"><div class="user-directory-title"><h2>{{ selectedDeptTitle }}</h2><span class="user-directory-count">{{ currentFilteredUsers.length }} 位员工</span></div><p>{{ selectedDept === 'all' ? '查看和维护平台员工的身份、组织与角色' : selectedDept === 'unassigned' ? '集中维护尚未归属部门的员工与明源云用户' : '当前展示部门直属员工；员工自动继承部门权限' }}</p></div>
+                        <div v-if="selectedDept && typeof selectedDept === 'object'" class="user-dept-actions" aria-label="部门管理">
+                            <button class="client-text-operation" @click="editDeptBasic(selectedDept)" title="编辑部门信息" aria-label="编辑部门信息">编辑</button>
+                            <button class="client-text-operation" @click="openPermModal(selectedDept, 'dept')" title="配置部门权限" aria-label="配置部门权限">配置权限</button>
+                            <button @click="deleteDept(selectedDept)" class="user-dept-delete client-text-operation" title="删除部门" aria-label="删除部门">删除</button>
+                        </div>
+                    </div>
+                    <div class="user-filter-bar p-4 border-b border-light-2 flex items-center justify-between shrink-0 flex-wrap gap-y-3">
+                        <div class="user-filter-fields">
+                            <div class="relative w-64 jd-compact-field jd-compact-search">
+                                <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-light-3 text-sm"></i>
+                                <input type="text" v-model="userFilters.query" @keyup.enter="applyUserFilters" placeholder="搜索京东 ERP / 姓名" class="input-std jd-compact-input pl-9 py-1.5 text-xs" aria-label="搜索京东ERP或姓名">
+                            </div>
+                            <select aria-label="按角色筛选员工" v-model="userFilters.role" class="input-std py-1.5 w-32 text-xs">
+                                <option value="">全部角色</option>
+                                <option v-for="r in currentRoles" :key="r.id" :value="r.id">{{ r.name }}</option>
+                            </select>
+                            <select aria-label="按状态筛选员工" v-model="userFilters.status" class="input-std py-1.5 w-28 text-xs">
+                                <option value="">全部状态</option>
+                                <option value="active">正常启用</option>
+                                <option value="disabled">已停用</option>
+                            </select>
+
+                            <button @click="applyUserFilters" class="btn btn-primary px-4 py-1.5 text-xs ml-1 shadow-sm"><i class="fa-solid fa-search" aria-hidden="true"></i>查询</button>
+                            <button @click="resetUserFilters" class="btn btn-outline px-4 py-1.5 text-xs"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>重置</button>
+                        </div>
+                    </div>
+                    <div class="user-table-scroll jd-unified-list flex-1 overflow-auto" tabindex="0" role="region" aria-label="员工列表">
+                        <table class="user-table w-full text-left text-sm whitespace-nowrap">
+                            <thead class="sticky top-0 z-10 bg-gray-50 text-dark-2 border-b border-light-2 shadow-sm">
+                                <tr>
+                                    <th class="px-6 py-3 font-bold">员工 / 京东 ERP</th>
+                                    <th class="px-6 py-3 font-bold">联系方式</th>
+                                    <th class="px-6 py-3 font-bold">所属部门</th>
+                                    <th class="px-6 py-3 font-bold">授予角色</th>
+                                    <th class="px-6 py-3 font-bold text-center">用户来源</th>
+                                    <th class="px-6 py-3 font-bold text-center">状态</th>
+                                    <th class="px-6 py-3 font-bold text-center">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-light-1">
+                                <tr v-for="user in currentFilteredUsers" :key="user.id" class="hover:bg-primary/5 transition-colors" :class="{'opacity-70': user.status === 'disabled'}">
+                                    <td class="px-6 py-3">
+                                        <div class="user-identity-name">{{ user.name }}<span v-if="user.isTenantAdmin" class="user-admin-label">主管理员</span></div>
+                                        <div class="user-identity-erp" :title="user.erp">{{ user.erp }}</div>
+                                    </td>
+                                    <td class="px-6 py-3"><div class="user-contact">
+                                        <span v-if="user.phone"><i class="fa-solid fa-phone" aria-hidden="true"></i>{{ user.phone }}</span>
+                                        <span v-if="user.email" :title="user.email"><i class="fa-regular fa-envelope" aria-hidden="true"></i>{{ user.email }}</span>
+                                        <span v-if="!user.phone && !user.email" class="user-muted">未填写</span>
+                                    </div></td>
+                                    <td class="px-6 py-3">
+                                        <template v-if="user.isTenantAdmin"><span class="text-xs text-light-3 italic">全局拥有</span></template>
+                                        <template v-else-if="!user.deptId"><span class="text-xs text-light-3 italic">未分配部门</span></template>
+                                        <span v-else class="px-2 py-0.5 bg-gray-100 text-dark-2 border border-light-2 rounded text-[11px] truncate max-w-[100px]" :title="getDeptName(user.deptId)">
+                                            {{ getDeptName(user.deptId) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-3">
+                                        <div class="flex flex-wrap gap-1 max-w-[200px]">
+                                            <template v-if="user.isTenantAdmin"><span class="text-xs text-light-3 italic">内置全部角色</span></template>
+                                            <template v-else-if="user.roleIds.length === 0"><span class="text-xs text-light-3 italic">无附加角色</span></template>
+                                            <span v-else v-for="rid in user.roleIds" :key="rid" class="px-2 py-0.5 bg-primary/10 text-primary border border-primary/20 rounded text-[11px] font-bold truncate max-w-[100px]" :title="getRoleName(rid)">
+                                                {{ getRoleName(rid) }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-3"><span class="user-source-tag">{{ sourceLabel(user.source) }}</span></td>
+                                    <td class="px-6 py-3 text-center">
+                                        <div class="user-status-switch-wrap" :class="{'is-locked': user.isTenantAdmin || isMingyuanUser(user)}"><button type="button" class="user-status-switch" :class="{active:user.status === 'active'}" :disabled="user.isTenantAdmin || isMingyuanUser(user)" @click="toggleUserStatus(user)" role="switch" :aria-checked="user.status === 'active'" :title="user.isTenantAdmin ? '主管理员保持启用' : isMingyuanUser(user) ? '明源云全权限成员保持启用' : user.status === 'active' ? '停用用户' : '启用用户'" :aria-label="user.name + '的启用状态'"><span></span></button><span class="user-status-text" :class="{active:user.status === 'active'}">{{ user.status === 'active' ? '已启用' : '已停用' }}</span></div>
+                                    </td>
+                                    <td class="px-6 py-3 text-center">
+                                        <div class="user-row-actions flex items-center justify-center gap-2">
+
+                                            <button @click="openUserModal(user)" class="text-primary hover:bg-primary/10 transition w-7 h-7 rounded flex items-center justify-center client-text-operation" title="查看/编辑员工" aria-label="查看/编辑员工">编辑</button>
+                                            <button v-if="!user.isTenantAdmin && !isMingyuanUser(user)" @click="deleteUser(user)" class="text-danger hover:bg-danger/10 transition w-7 h-7 rounded flex items-center justify-center client-text-operation" title="删除账号" aria-label="删除账号">删除</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr v-if="currentFilteredUsers.length === 0"><td colspan="7" class="px-6 py-12 text-center text-light-3 text-sm">暂无符合条件的员工，可调整筛选条件或录入新员工</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="user-list-footer"><span>共 {{ currentFilteredUsers.length }} 位员工</span><span>京东 ERP 为唯一身份标识</span></div>
+                </div>
+            </div>
+
+            <!-- ================= 租户视角：角色管理 ================= -->
+            <div v-if="activeTab === 'roles'" class="user-roles-layout flex-1 flex flex-col overflow-hidden bg-gray-50/30">
+                <div class="user-role-toolbar p-4 border-b border-light-2 bg-white flex items-center justify-between shrink-0">
+                    <div class="text-sm text-dark-2 flex items-center bg-primary/5 px-3 py-1.5 rounded-lg border border-primary/10">
+                        <i class="fa-solid fa-circle-info text-primary mr-2"></i> 角色通常用于跨部门的特定职能赋权。员工的最终权限 = 所属部门权限 ∪ 所属角色权限。
+                    </div>
+                    <button @click="openRoleModal()" class="btn btn-primary px-4 py-2 text-sm">
+                        <i class="fa-solid fa-shield-plus"></i> 创建职能角色
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto p-6">
+                    <div class="user-role-grid">
+                        <div v-for="role in currentRoles" :key="role.id" class="role-card bg-white rounded-xl p-5 flex flex-col relative" :class="{'system': role.isSystem, 'default-role':role.isDefault, 'mingyuan-role':role.isMingyuan}">
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 class="font-bold text-dark text-base">{{ role.name }}</h3>
+                                <div class="flex flex-col items-end gap-1">
+                                    <span v-if="role.isSystem || role.isImportDefault" class="px-2 py-0.5 bg-warning/10 text-warning border border-warning/20 rounded text-[10px] font-bold">{{ role.isMingyuan ? '明源云自动分配' : role.isImportDefault ? '导入默认' : '系统角色' }}</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-dark-2 mb-5 h-10 line-clamp-2 leading-relaxed">{{ role.desc }}</p>
+                            
+                            <button class="user-role-members-link" @click="openMembers(role)" :aria-label="'查看'+role.name+'的成员'"><span class="user-role-member-stat"><span>已分配成员</span><strong>{{ getRoleMembers(role.id).length }}</strong><span>人</span></span><span class="user-role-member-action">查看成员<i class="fa-solid fa-angle-right" aria-hidden="true"></i></span></button>
+                            <div class="mt-auto flex items-center gap-2 pt-4 border-t border-light-1">
+                                <button @click="openPermModal(role, 'role')" class="client-text-operation flex-1 btn btn-outline py-2 text-xs text-primary border-primary/30 hover:bg-primary/5 font-bold">
+                                     {{ role.isSystem ? '查看权限' : '配置权限' }}
+                                </button>
+                                <button v-if="!role.isSystem" @click="openRoleModal(role)" class="w-9 h-9 flex items-center justify-center rounded-lg border border-light-2 text-dark-2 hover:text-primary hover:border-primary transition bg-white client-text-operation" title="编辑角色" aria-label="编辑角色">编辑</button>
+                                <button v-if="!role.isSystem && !role.isImportDefault" @click="deleteRole(role)" class="w-9 h-9 flex items-center justify-center rounded-lg border border-light-2 text-dark-2 hover:text-danger hover:border-danger hover:bg-danger/5 transition bg-white client-text-operation" title="删除角色" aria-label="删除角色">删除</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div v-if="memberModal.isOpen" class="fixed inset-0 z-[100] flex items-center justify-center bg-dark/60 p-4" role="dialog" aria-modal="true" aria-labelledby="role-members-title">
+        <div class="user-members-dialog"><header><div class="user-members-heading"><span class="user-members-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span><div><h3 id="role-members-title">角色成员</h3><p>{{ memberRole?.name }}</p></div></div><button @click="memberModal.isOpen=false" class="user-icon-close" aria-label="关闭成员列表"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+            <div class="user-members-toolbar"><div class="user-members-search"><i class="fa-solid fa-search" aria-hidden="true"></i><input class="input-std" v-model="memberModal.query" placeholder="搜索姓名或京东 ERP" aria-label="搜索角色成员"></div><span>{{ memberModal.query ? '找到 ' + filteredRoleMembers.length + ' 位成员' : '共 ' + roleMembers.length + ' 位成员' }}</span></div>
+            <div class="user-members-body"><div class="user-members-table"><table><thead><tr><th>员工 / 京东 ERP</th><th>所属部门</th><th>启用状态</th><th>操作</th></tr></thead><tbody><tr v-for="user in filteredRoleMembers" :key="user.id"><td><div class="user-member-identity"><span class="user-member-avatar" aria-hidden="true">{{ user.name.slice(0,1) }}</span><div><span>{{ user.name }}</span><small>{{ user.erp }}</small></div></div></td><td><span class="user-member-dept">{{ user.deptId ? getDeptName(user.deptId) : '未分配部门' }}</span></td><td><span class="user-member-state" :class="{active:user.status === 'active'}"><span></span>{{ user.status === 'disabled' ? '已停用' : '已启用' }}</span></td><td><button class="user-member-view client-text-operation" @click="viewMember(user)" title="查看/编辑员工" aria-label="查看/编辑员工">编辑</button></td></tr><tr v-if="!filteredRoleMembers.length"><td colspan="4"><div class="user-members-empty"><i class="fa-regular fa-user" aria-hidden="true"></i><p>{{ memberModal.query ? '没有找到匹配的成员' : '该角色暂未分配成员' }}</p><small>{{ memberModal.query ? '试试其他姓名或 ERP 标识' : '可在员工信息中分配角色' }}</small></div></td></tr></tbody></table></div></div>
+            <footer><span>查看员工信息与最终访问权限</span><button class="btn btn-outline" @click="memberModal.isOpen=false">关闭</button></footer>
+        </div>
+    </div>
+
+    <!-- Employee information and effective access share a single dialog. -->
+    <transition name="fade">
+        <div v-if="userModal.isOpen" class="fixed inset-0 z-[100] flex items-center justify-center bg-dark/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="employee-dialog-title">
+            <div class="user-detail-dialog">
+                <header class="user-detail-header"><div><h3 id="employee-dialog-title">{{ userModal.isEdit ? '员工信息' : '录入新员工' }}</h3><p>维护基本信息与组织角色，实时查看最终访问权限</p></div><button @click="userModal.isOpen=false" class="user-icon-close" aria-label="关闭员工信息"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+                <div class="user-detail-body">
+                    <section class="user-detail-form" aria-label="基本信息与角色分配">
+                        <div class="user-detail-section-head"><h4>基本信息</h4><span v-if="userForm.isTenantAdmin" class="user-detail-tag">主管理员</span></div>
+                        <div class="user-detail-fields">
+                            <div><label for="employee-erp">京东 ERP <span>*</span></label><input id="employee-erp" class="input-std" v-model="userForm.erp" :disabled="userModal.isEdit" autocomplete="off"></div>
+                            <div><label for="employee-name">姓名 <span>*</span></label><input id="employee-name" class="input-std" v-model="userForm.name" autocomplete="off"></div>
+                            <div><label for="employee-phone">手机号</label><input id="employee-phone" class="input-std" type="tel" v-model="userForm.phone" placeholder="选填"></div>
+                            <div><label for="employee-email">邮箱</label><input id="employee-email" class="input-std" type="email" v-model="userForm.email" placeholder="选填"></div>
+                        </div>
+                        <div class="user-detail-assignment"><h4>组织与角色</h4><label for="employee-dept">所属部门</label><select id="employee-dept" class="input-std" v-model="userForm.deptId" :disabled="userForm.isTenantAdmin"><option :value="null">未分配部门</option><option v-for="dept in currentFlattenDepts" :key="dept.id" :value="dept.id">{{ '　'.repeat(dept.depth) + dept.name }}</option></select>
+                            <div class="user-detail-role-label">分配角色 <span>可多选</span></div>
+                            <div v-if="userForm.isTenantAdmin" class="user-detail-system"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>主管理员拥有全部权限</span></div>
+                            <template v-else><div v-if="userForm.isMingyuanUser" class="user-detail-system"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>明源云全权限<small>系统自动分配，保持启用</small></span></div>
+                                <div class="user-detail-role-list"><label v-for="role in assignableRoles" :key="role.id"><input class="custom-checkbox" type="checkbox" :value="role.id" v-model="userForm.roleIds"><span>{{ role.name }}</span></label><p v-if="!assignableRoles.length">暂无可分配角色</p></div>
+                            </template>
+                        </div>
+                    </section>
+                    <section class="user-detail-access" aria-label="最终权限预览">
+                        <div class="user-detail-section-head"><h4>最终权限</h4><span v-if="userForm.status === 'disabled'" class="user-access-disabled">用户已停用</span></div>
+                        <div class="user-detail-access-sources"><span v-for="source in userAccessPreview.sources" :key="source.id">{{ source.name }}</span><span v-if="!userAccessPreview.sources.length">尚未分配部门或角色</span></div>
+                        <div class="user-detail-permission-head"><h5>功能模块</h5><span>{{ previewPermissionModules.length }} 个模块 · {{ previewPermissionModules.reduce((n,m)=>n+m.actions.length,0) }} 项操作</span></div>
+                        <div class="user-detail-permissions"><div v-for="mod in previewPermissionModules" :key="mod.id" class="user-detail-module"><div class="user-module-title"><h6><i class="fa-solid fa-layer-group" aria-hidden="true"></i>{{ mod.name }}</h6><span>{{ mod.actions.length }} 项</span></div><div class="user-module-actions"><span v-for="action in mod.actions" :key="action.id" :title="'授权来源：' + action.sources.join('、')">{{ action.name }}</span></div></div><p v-if="!previewPermissionModules.length" class="user-detail-empty">选择部门或角色后，将在这里显示功能权限</p></div>
+                        <div class="user-detail-permission-head user-detail-devices-head"><h5>设备范围</h5><span>{{ userAccessPreview.allDevices ? '全量设备' : userAccessPreview.devices.length + ' 台设备' }}</span></div>
+                        <p v-if="userAccessPreview.allDevices" class="user-detail-all-devices"><i class="fa-solid fa-check" aria-hidden="true"></i>覆盖全部设备，包含后续新增设备</p>
+                        <div v-if="!userAccessPreview.allDevices && userAccessPreview.deviceGrants.length" class="user-device-grant-summary"><span>按范围授权</span><span v-for="grant in userAccessPreview.deviceGrants" :key="grant.id" class="user-device-grant-tag"><i class="fa-solid" :class="grant.type==='nvr'?'fa-server':'fa-folder'" aria-hidden="true"></i>{{grant.name}}</span><small>包含范围内后续新增设备</small></div>
+                        <div v-for="group in previewDeviceGroups" :key="group.id" class="user-detail-device-group"><h6>{{ group.name }}<span>{{ group.devices.length }} 台</span></h6><div class="user-detail-device-items"><div v-for="device in group.devices" :key="device.code" class="user-detail-device" :title="device.name"><span>{{ device.name }}</span></div></div></div>
+                        <p v-if="!userAccessPreview.devices.length" class="user-detail-empty">{{userAccessPreview.deviceGrants.length?'当前授权范围暂无设备，后续新增设备将自动纳入':'尚未授予设备访问范围'}}</p>
+
+                    </section>
+                </div>
+                <footer class="user-detail-footer"><span>权限随部门与角色调整实时更新，保存后生效</span><button class="btn btn-outline" @click="userModal.isOpen=false">取消</button><button class="btn btn-primary" @click="saveUser">保存</button></footer>
+            </div>
+        </div>
+    </transition>
+
+    <!-- 3. 新增/编辑部门基础信息 -->
+    <transition name="fade">
+        <div v-if="deptModal.isOpen" class="fixed inset-0 z-[100] flex items-center justify-center bg-dark/60 backdrop-blur-sm">
+            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-light-2 bg-gray-50 flex justify-between items-center">
+                    <h3 class="font-bold text-dark flex items-center gap-2 text-base">
+                        <span class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center"><i class="fa-solid fa-folder"></i></span>
+                        {{ deptModal.isEdit ? '修改部门基本信息' : '新建子部门' }}
+                    </h3>
+                    <button @click="deptModal.isOpen = false" class="text-light-3 hover:text-danger w-8 h-8 rounded-full flex items-center justify-center" aria-label="关闭"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div v-if="!deptModal.isEdit && deptModal.parentName" class="text-xs text-dark-2 bg-gray-50 p-2 rounded border border-light-2">
+                        将在 <b>{{ deptModal.parentName }}</b> 下创建：
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-xs font-bold text-dark-2">部门名称 <span class="text-danger">*</span></label>
+                        <input type="text" v-model="deptForm.name" class="input-std" placeholder="例如：安监处">
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-light-2 bg-gray-50 flex justify-end gap-3">
+                    <button @click="deptModal.isOpen = false" class="btn btn-outline px-6 py-2 text-sm" aria-label="关闭">取消</button>
+                    <button @click="saveDept" class="btn btn-primary px-6 py-2 text-sm">保存设置</button>
+                </div>
+            </div>
+        </div>
+    </transition>
+
+    <!-- 4. 创建角色弹窗 -->
+    <transition name="fade">
+        <div v-if="roleModal.isOpen" class="fixed inset-0 z-[100] flex items-center justify-center bg-dark/60 backdrop-blur-sm">
+            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-light-2 bg-gray-50 flex justify-between items-center">
+                    <h3 class="font-bold text-dark flex items-center gap-2 text-base">
+                        <span class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center"><i class="fa-solid fa-id-badge"></i></span>
+                        {{ roleModal.isEdit ? '修改角色信息' : '创建自定义角色' }}
+                    </h3>
+                    <button @click="roleModal.isOpen = false" class="text-light-3 hover:text-danger w-8 h-8 rounded-full flex items-center justify-center" aria-label="关闭"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                <div class="p-6 space-y-5">
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-xs font-bold text-dark-2">角色名称 <span class="text-danger">*</span></label>
+                        <input type="text" v-model="roleForm.name" class="input-std" placeholder="例如：外包检修员">
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-xs font-bold text-dark-2">角色职能描述</label>
+                        <textarea v-model="roleForm.desc" rows="3" class="input-std resize-none" placeholder="简要说明该角色的职责与能力范围..."></textarea>
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-light-2 bg-gray-50 flex justify-end gap-3">
+                    <button @click="roleModal.isOpen = false" class="btn btn-outline px-6 py-2 text-sm" aria-label="关闭">取消</button>
+                    <button @click="saveRole" class="btn btn-primary px-6 py-2 text-sm">保存角色</button>
+                </div>
+            </div>
+        </div>
+    </transition>
+
+    <!-- 5. 权限分配弹窗 (严格控制上下级边界) -->
+    <transition name="fade">
+        <div v-if="permModal.isOpen" class="fixed inset-0 z-[100] flex items-center justify-center bg-dark/60 backdrop-blur-sm">
+            <div class="bg-white w-full max-w-5xl h-[85vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-light-2 bg-gray-50 flex justify-between items-center shrink-0">
+                    <div>
+                        <h3 class="font-bold text-dark flex items-center gap-2 text-base">
+                            <span class="w-8 h-8 rounded-lg text-white flex items-center justify-center" :class="permModal.targetType === 'role' ? 'bg-warning' : 'bg-primary'">
+                                <i class="fa-solid" :class="permModal.targetType === 'role' ? 'fa-shield-halved' : 'fa-sitemap'"></i>
+                            </span>
+                            {{ permModal.targetType === 'role' ? '配置角色专属权限' : '配置部门基础权限' }}
+                        </h3>
+                        <p class="text-xs text-dark-2 mt-1 ml-10">当前配置主体：<span class="font-bold" :class="permModal.targetType === 'role' ? 'text-warning' : 'text-primary'">{{ permModal.targetName }}</span></p>
+                    </div>
+                    <button @click="permModal.isOpen = false" class="text-light-3 hover:text-danger w-8 h-8 rounded-full flex items-center justify-center transition-colors" aria-label="关闭"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+
+                <div class="flex border-b border-light-2 bg-white shrink-0 px-6 pt-2 gap-4">
+                    <div @click="permModal.activeTab = 'func'" class="cursor-pointer pb-3 px-2 font-bold text-sm transition-colors border-b-2" :class="permModal.activeTab === 'func' ? 'border-primary text-primary' : 'border-transparent text-dark-2 hover:text-primary'">
+                        <i class="fa-solid fa-layer-group mr-1.5"></i>功能操作权限
+                    </div>
+                    <div @click="permModal.activeTab = 'data'" class="cursor-pointer pb-3 px-2 font-bold text-sm transition-colors border-b-2" :class="permModal.activeTab === 'data' ? 'border-primary text-primary' : 'border-transparent text-dark-2 hover:text-primary'">
+                        <i class="fa-solid fa-robot mr-1.5"></i>设备与分组管辖权
+                    </div>
+                </div>
+                
+                <div class="flex-1 overflow-y-auto bg-gray-50/50 relative">
+                    <!-- 1. 功能操作权限 Tab -->
+                    <div v-show="permModal.activeTab === 'func'" class="p-6">
+                        <div v-if="tenantPermissionModules.length === 0" class="text-center py-10 text-dark-2 text-sm">
+                            <i class="fa-solid fa-triangle-exclamation text-warning text-3xl mb-3 block"></i>
+                            该租户未被平台开通任何功能模块权限，请联系平台超级管理员进行授权。
+                        </div>
+                        <div v-else class="flex flex-col gap-4">
+                            
+
+                            <!-- 权限级联说明条 -->
+                            <div class="bg-primary/5 text-primary text-xs p-3 rounded-lg border border-primary/20 flex items-start gap-2 leading-relaxed">
+                                <i class="fa-solid fa-code-branch mt-0.5"></i>
+                                <div>
+                                    <strong class="block mb-0.5 text-[13px]">权限级联与边界约束：</strong>
+                                    1. 勾选高级操作权限会自动为其补齐必须的基础权限；取消基础权限亦会自动剥离其依赖的高级操作权限。<br>
+                                    2. <b>部门权限向下继承：</b>下级部门的权限不得超出上级部门的授权范围（未授权项置灰）。更改上级权限将自动裁剪不合规的下级权限。
+                                </div>
+                            </div>
+                            
+                            <div v-for="mod in displayPermissionModules" :key="mod.id" class="bg-white border border-light-2 rounded-xl overflow-hidden shadow-sm">
+                                <div class="px-5 py-3 bg-gray-50 border-b border-light-1 flex items-center justify-between">
+                                    <div class="font-bold text-dark text-sm flex items-center gap-2"><i class="fa-solid fa-cube text-primary/70"></i> {{ mod.name }}</div>
+                                </div>
+                                <div class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                    <label v-for="act in mod.actions" :key="'pact_' + act.id" 
+                                           class="flex flex-col p-3 rounded-lg border transition-all cursor-pointer select-none"
+                                           :class="[
+                                               !permModal.availablePerms.includes(act.id) ? 'bg-gray-100 border-light-2 opacity-50 cursor-not-allowed' :
+                                               tempPerms.includes(act.id) ? 'bg-primary/5 border-primary/30' : 'bg-white border-light-2 hover:border-primary/30'
+                                           ]">
+                                        <div class="flex items-center gap-2">
+                                            <input type="checkbox" class="custom-checkbox" 
+                                                   :checked="tempPerms.includes(act.id)" 
+                                                   @change="tempPerms = togglePerm(act.id, $event.target.checked, tempPerms, permModal.availablePerms, false)"
+                                                   :disabled="permModal.readOnly || !permModal.availablePerms.includes(act.id)">
+                                            <span class="text-sm font-bold" :class="{'text-primary': tempPerms.includes(act.id)}">
+                                                {{ act.name }}
+                                                <span v-if="!permModal.availablePerms.includes(act.id)" class="text-danger text-xs font-normal ml-1">(上级未授权)</span>
+                                            </span>
+                                        </div>
+                                        <div class="text-[11px] mt-1 pl-6 leading-tight" :class="tempPerms.includes(act.id) ? 'text-primary/70' : 'text-light-3'" v-html="act.desc"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. 设备与分组管辖权 Tab -->
+                    <div v-show="permModal.activeTab === 'data'" class="p-6">
+                        <div class="bg-white border border-light-2 rounded-xl overflow-hidden shadow-sm p-6 space-y-6">
+                            <label class="font-bold text-dark text-sm flex items-center gap-2.5 cursor-pointer pb-4 border-b border-light-2">
+                                <input type="checkbox" class="custom-checkbox rounded-sm" :disabled="permModal.readOnly" :checked="tempDevicePerms.includes('all')" @change="toggleDeviceAll">
+                                <span class="text-warning"><i class="fa-solid fa-globe mr-1"></i> 授权管辖全量设备 (无限制)</span>
+                            </label>
+                            
+                            <div class="space-y-4" :class="{'opacity-50 pointer-events-none': tempDevicePerms.includes('all') && !permModal.readOnly}">
+                                <div v-for="group in deviceGroups.filter(g=>g.id!=='platform-cameras')" :key="group.id" class="border border-light-2 rounded-lg p-4 bg-gray-50/50">
+                                    <label class="flex items-center gap-2.5 text-sm cursor-pointer font-bold text-dark mb-3">
+                                        <input type="checkbox" class="custom-checkbox w-4 h-4" :checked="tempDevicePerms.includes('all') || tempDevicePerms.includes(group.id)" @change="toggleDevicePermission(group.id,$event.target.checked)" :disabled="permModal.readOnly || tempDevicePerms.includes('all')">
+                                        <i class="fa-solid fa-layer-group text-primary opacity-80"></i> {{ group.name }} 
+                                        <span class="text-xs font-normal text-light-3 ml-2">(选中整组将自动包含其下所有设备)</span>
+                                    </label>
+                                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pl-7" :class="{'opacity-50 pointer-events-none': tempDevicePerms.includes(group.id) && !permModal.readOnly}">
+                                        <label v-for="dev in group.devices" :key="dev.id"
+                                               class="flex items-center gap-2 text-xs cursor-pointer transition px-3 py-2.5 rounded-md select-none border shadow-sm"
+                                               :class="tempDevicePerms.includes('all') || tempDevicePerms.includes(dev.id) || tempDevicePerms.includes(group.id) ? 'text-primary font-bold bg-primary/10 border-primary/30' : 'text-dark-2 hover:bg-white border-light-2 bg-white'">
+                                            <input type="checkbox" class="custom-checkbox w-3.5 h-3.5" :checked="tempDevicePerms.includes('all') || tempDevicePerms.includes(group.id) || tempDevicePerms.includes(dev.id)" @change="toggleDevicePermission(dev.id,$event.target.checked)" :disabled="permModal.readOnly || tempDevicePerms.includes('all') || tempDevicePerms.includes(group.id)">
+                                            <i class="fa-solid fa-robot opacity-50"></i> {{ dev.name }}
+                                        </label>
+                                    </div>
+                                </div>
+                                <section class="user-camera-permissions" aria-label="固定摄像头组织授权">
+                                    <div class="user-camera-permissions-head"><h4><i class="fa-solid fa-video" aria-hidden="true"></i>固定摄像头</h4><label class="user-camera-permissions-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input v-model="cameraPermissionSearch" placeholder="搜索分组、NVR 或摄像头" aria-label="搜索摄像头授权目录"></label></div>
+                                    <p class="user-camera-permissions-hint">按设备管理中的组织架构授权；选中分组或 NVR，自动包含其下现有及后续新增摄像头。</p>
+                                    <div class="user-camera-permissions-tree">
+                                        <div v-for="node in cameraPermissionRows" :key="node.id" class="user-camera-permission-row" :class="{'is-selected':deviceSelection(node.id).checked,'is-branch':node.type!=='device'}" :style="{'--camera-depth':node.depth}">
+                                            <button v-if="node.children.length" type="button" class="user-camera-permission-expand" @click="toggleCameraPermissionNode(node.id)" :aria-label="(node.expanded?'收起':'展开')+node.name" :aria-expanded="node.expanded"><i class="fa-solid" :class="node.expanded?'fa-chevron-down':'fa-chevron-right'" aria-hidden="true"></i></button><span v-else class="user-camera-permission-spacer"></span>
+                                            <input type="checkbox" class="custom-checkbox" :id="'camera-scope-'+node.id" :data-camera-permission="node.id" :checked="deviceSelection(node.id).checked" :indeterminate.prop="deviceSelection(node.id).partial" :disabled="permModal.readOnly||tempDevicePerms.includes('all')" @change="toggleDevicePermission(node.id,$event.target.checked)">
+                                            <label :for="'camera-scope-'+node.id"><i class="fa-solid" :class="node.type==='nvr'?'fa-server':node.type==='device'?'fa-video':'fa-folder'" aria-hidden="true"></i><span>{{node.name}}</span></label>
+                                            <span class="user-camera-permission-kind">{{node.type==='nvr'?'NVR':node.type==='device'?'摄像头':node.type==='root'?'全部':'分组'}}</span><span v-if="node.type!=='device'" class="user-camera-permission-count">{{node.count}} 台</span>
+                                        </div>
+                                        <p v-if="!cameraPermissionRows.length" class="user-camera-permission-empty">未找到匹配的分组、NVR 或摄像头</p>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-6 py-4 border-t border-light-2 bg-gray-50 flex justify-end gap-3 shrink-0">
+                    <button @click="permModal.isOpen = false" class="btn btn-outline px-6 py-2 text-sm" aria-label="关闭">{{ permModal.readOnly ? '关闭' : '取消配置' }}</button>
+                    <button v-if="!permModal.readOnly" @click="savePermissions" class="btn btn-primary px-8 py-2 text-sm font-bold shadow-md">确认保存赋权</button>
+                </div>
+            </div>
+        </div>
+    </transition>
+
+
+    <div v-if="importModal.isOpen" class="fixed inset-0 z-[100] flex items-center justify-center bg-dark/60 p-4" role="dialog" aria-modal="true" aria-labelledby="user-import-title">
+      <div class="user-import-dialog" :class="{'has-preview':importModal.rows.length > 0}">
+        <header class="user-import-header"><div class="user-import-heading"><span class="user-import-heading-icon"><i class="fa-solid fa-file-excel" aria-hidden="true"></i></span><div><h3 id="user-import-title">批量导入员工</h3><p>只需填写京东 ERP 和姓名，其他信息可后续维护</p></div></div><button class="user-icon-close" @click="importModal.isOpen=false" :disabled="importModal.busy" aria-label="关闭导入"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+        <div class="user-import-body">
+          <div class="user-import-defaults"><div><span class="user-import-rule-label">部门留空</span><strong>未分配部门</strong></div><div><span class="user-import-rule-label">角色留空</span><strong>{{ importDefaultRole?.name || '默认角色' }}</strong><span class="user-import-rule-note">权限可在角色管理中配置</span></div></div>
+          <div v-if="importModal.done" class="user-import-complete" role="status"><span><i class="fa-solid fa-check" aria-hidden="true"></i></span><div><strong>成功导入 {{ importModal.imported }} 位员工</strong><p>{{ invalidImportRows.length ? invalidImportRows.length + ' 行未通过校验，已跳过；请按预览中的提示修正后重新导入。' : '员工已加入列表，可继续分配部门与调整角色。' }}</p></div></div>
+          <template v-else>
+            <div class="user-import-upload-heading"><h4>上传员工名单</h4><button type="button" @click="downloadImportTemplate" class="user-import-template-link"><i class="fa-solid fa-download" aria-hidden="true"></i>下载模板</button></div>
+            <div class="user-import-upload" :class="{'has-file':importModal.fileName,'is-busy':importModal.busy}"><span class="user-import-file-icon"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></span><div><strong>{{ importModal.fileName || '选择填写好的 Excel 文件' }}</strong><p>{{ importModal.busy ? '正在读取并校验，请稍候…' : '支持 .xlsx / .xls · 最多 5000 行 · 10 MB 以内' }}</p></div><button class="btn btn-primary" @click="$refs.importFile.click()" :disabled="importModal.busy"><i class="fa-solid" :class="importModal.busy ? 'fa-spinner fa-spin' : 'fa-arrow-up-from-bracket'" aria-hidden="true"></i>{{ importModal.busy ? '正在校验' : importModal.fileName ? '重新选择' : '选择文件' }}</button><input ref="importFile" type="file" accept=".xlsx,.xls" @change="onImportFile" hidden></div>
+            <details class="user-import-instructions"><summary>查看选填字段说明<i class="fa-solid fa-angle-down" aria-hidden="true"></i></summary><div><p><b>部门、角色均为选填，整列不提供也可以。</b>留空时按上方规则自动分配；填写时使用平台已有名称。</p><p>手机号、邮箱可留空；状态可填写“启用”或“停用”，留空默认启用。重复 ERP 会被拦截，已有员工不会被覆盖。</p></div></details>
+          </template>
+          <p v-if="importModal.error" class="user-import-error" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>{{ importModal.error }}</p>
+          <section v-if="importModal.rows.length" class="user-import-preview" aria-label="导入数据预览">
+            <div class="user-import-preview-heading"><h4>数据预览</h4></div>
+            <div class="user-import-result-filters" aria-label="筛选校验结果"><button type="button" :class="{active:importModal.previewFilter === 'all'}" @click="importModal.previewFilter='all'">全部 <b>{{ importModal.rows.length }}</b></button><button type="button" :class="{active:importModal.previewFilter === 'valid'}" @click="importModal.previewFilter='valid'"><span class="user-import-count-dot valid"></span>可导入 <b>{{ validImportRows.length }}</b></button><button type="button" :class="{active:importModal.previewFilter === 'errors'}" @click="importModal.previewFilter='errors'"><span class="user-import-count-dot invalid"></span>需处理 <b>{{ invalidImportRows.length }}</b></button></div>
+            <div class="user-import-table"><table><thead><tr><th>行号</th><th>员工 / 京东 ERP</th><th>所属部门</th><th>分配角色</th><th>校验结果</th></tr></thead><tbody><tr v-for="row in importPreviewRows.slice(0,200)" :key="row.row"><td>{{ row.row }}</td><td><strong class="user-import-person">{{ row.name || '—' }}</strong><small>{{ row.erp || '未填写 ERP' }}</small></td><td><span :class="{'user-import-fallback':!row.department}">{{ row.department || '未分配部门' }}</span></td><td><span>{{ row.roles || importDefaultRole?.name || '默认角色' }}</span><small v-if="!row.roles" class="user-import-auto-label">自动分配</small></td><td><span :class="row.errors.length?'user-import-error-text':'user-import-valid'"><i class="fa-solid" :class="row.errors.length?'fa-circle-exclamation':'fa-circle-check'" aria-hidden="true"></i>{{ row.errors.join('；') || '校验通过' }}</span></td></tr><tr v-if="!importPreviewRows.length"><td colspan="5" class="user-import-no-results">当前分类没有记录</td></tr></tbody></table></div>
+            <p v-if="importPreviewRows.length>200" class="user-import-preview-note">仅预览当前分类的前 200 行，导入将处理全部有效记录。</p>
+          </section>
+        </div>
+        <footer class="user-import-footer"><span>{{ importModal.done ? '导入完成，关闭后可在员工列表查看' : importModal.rows.length ? '仅导入有效记录，需处理的行会跳过' : '必填项：京东 ERP、姓名' }}</span><template v-if="importModal.done"><button class="btn btn-outline" @click="openImportModal">继续导入</button><button class="btn btn-primary" @click="importModal.isOpen=false">完成</button></template><template v-else><button class="btn btn-outline" @click="importModal.isOpen=false" :disabled="importModal.busy">取消</button><button class="btn btn-primary" @click="commitImport" :disabled="importModal.busy || !validImportRows.length">{{ validImportRows.length ? '导入 ' + validImportRows.length + ' 位员工' : '确认导入' }}</button></template></footer>
+      </div>
+    </div>
+
+    <!-- 全局提示 (Toast) -->
+    <div v-if="toast.show" class="fixed top-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-2.5 px-6 py-3.5 rounded-xl shadow-xl text-sm font-bold transition-all" 
+         :class="toast.type === 'success' ? 'bg-white text-success border border-success/20' : 'bg-white text-danger border border-danger/20'">
+        <i class="fa-solid text-lg" :class="toast.type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+        {{ toast.message }}
+    </div>
+
+</div>
+
+<script defer src="assets/vendor/xlsx.full.min.js"></script>
+<script defer src="jd-user-management.js?v=20261020-camera-tree1"></script>
+</body></html>

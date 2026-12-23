@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="stylesheet" href="jd-operation-text.css?v=20261117-quiet-actions"><script src="jd-task-rules.js?v=20261203-preset-tts"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>固定任务模版 - Robo-IFM平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E1251B',
+            secondary: '#36CFC9',
+            success: '#52C41A',
+            warning: '#FAAD14',
+            danger: '#FF4D4F',
+            info: '#40A9FF',
+            dark: '#1D2129',
+            'dark-2': '#4E5969',
+            'light-1': '#F2F3F5',
+            'light-2': '#E5E6EB',
+            'light-3': '#C9CDD4'
+          },
+          fontFamily: { inter: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .scrollbar-thin { scrollbar-width: thin; }
+      .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+      .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #E5E6EB; border-radius: 3px; }
+      .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: #C9CDD4; }
+
+      /* 表格行 hover */
+      .table-row-hover { @apply transition-colors duration-150 hover:bg-primary/[0.025]; }
+
+      /* 操作按钮 (图标型) */
+      .btn-icon { @apply w-8 h-8 inline-flex items-center justify-center rounded-lg text-dark-2 hover:bg-light-1 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed; }
+      .btn-icon:hover:not(:disabled) { @apply shadow-sm; }
+      .btn-icon.btn-edit:hover:not(:disabled)   { @apply bg-primary/10 text-primary; }
+      .btn-icon.btn-delete:hover:not(:disabled) { @apply bg-danger/10 text-danger; }
+
+      /* 表单组件 */
+      .form-label { @apply block text-xs font-semibold text-dark-2 mb-1.5; }
+      .form-input { @apply w-full px-3 py-1.5 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm h-9 bg-white; }
+      .form-select { @apply w-full pl-3 pr-8 py-1.5 border border-light-2 rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm h-9 bg-white; }
+
+      /* Toggle 开关组件 */
+      .toggle-switch {
+        @apply relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none;
+      }
+      .toggle-switch.active { @apply bg-primary; }
+      .toggle-switch.inactive { @apply bg-light-2 hover:bg-light-3; }
+      .toggle-switch.disabled-mode { @apply bg-light-1 border border-light-2 cursor-not-allowed; }
+      .toggle-thumb {
+        @apply pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out;
+      }
+      .toggle-switch.active .toggle-thumb { @apply translate-x-4; }
+      .toggle-switch.inactive .toggle-thumb,
+      .toggle-switch.disabled-mode .toggle-thumb { @apply translate-x-0; }
+
+      /* 状态徽标 (行内用) */
+      .pill { @apply inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border gap-1 whitespace-nowrap; }
+      .pill-success   { @apply bg-success/10  border-success/30  text-success; }
+      .pill-warning   { @apply bg-warning/10  border-warning/30  text-warning; }
+      .pill-primary   { @apply bg-primary/10  border-primary/30  text-primary; }
+      .pill-secondary { @apply bg-secondary/10 border-secondary/30 text-secondary; }
+      .pill-neutral   { @apply bg-light-1     border-light-2     text-dark-2; }
+    }
+  </style>
+  <style>
+    #legacyFilter,#legacyTemplateList{display:none!important}
+    html,body{height:100%;overflow:hidden}
+    #templatePage{height:100vh;min-height:0;overflow:hidden;box-sizing:border-box}
+    .template-type-tabs{display:flex;align-items:center;gap:4px;padding:0 24px;margin-bottom:14px;background:#fff;border-bottom:1px solid #E5E7EB;flex-shrink:0}
+    .template-type-tab{display:inline-flex;align-items:center;gap:7px;position:relative;padding:12px 18px;border:0;border-bottom:2px solid transparent;background:transparent;color:#6B7280;font-size:16px;font-weight:500;cursor:pointer;transition:all .2s ease}
+    .template-type-tab:hover{color:#111827}.template-type-tab.active{color:#E1251B;border-bottom-color:#E1251B;font-weight:600}
+    .template-type-tab i{font-size:15px}.template-type-tab .tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#F3F4F6;color:#6B7280;font-size:14px;font-weight:600}.template-type-tab.active .tab-count{background:#FFF1F0;color:#E1251B}
+    .tree-filter{display:flex;align-items:end;gap:12px;padding:18px 20px;margin-bottom:16px;border:1px solid #E5E6EB;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .tree-filter label{display:flex;flex-direction:column;gap:6px;color:#4E5969;font-size:14px;font-weight:600}.tree-filter .form-input,.tree-filter .form-select{height:36px}.tree-filter .search-field{width:260px}.tree-filter .map-field{width:230px}.tree-filter .status-field{width:150px}
+    .map-task-tree{display:flex;flex:1;min-height:0;flex-direction:column;gap:12px;padding:18px 20px 22px;border:1px solid #E5E6EB;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);overflow-y:auto;overflow-x:hidden}
+    .tree-summary{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #F2F3F5;color:#4E5969;font-size:14px}.tree-summary b{color:#E1251B}
+    .map-tree-node{position:relative;padding-left:30px}.map-tree-node:before{content:"";position:absolute;left:12px;top:22px;bottom:-18px;width:1px;background:#D9E2F2}.map-tree-node:last-child:before{bottom:calc(100% - 24px)}
+    .map-node-head{position:relative;display:flex;align-items:center;gap:12px;min-height:54px;padding:9px 12px;border:1px solid #E5E6EB;border-radius:10px;background:#FAFBFC;cursor:pointer;transition:.18s}.map-node-head:hover{border-color:#93B4F8;background:#F7F9FF}
+    .map-node-head:before{content:"";position:absolute;left:-18px;top:26px;width:18px;height:1px;background:#D9E2F2}
+    .map-node-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#FFF1F0;color:#E1251B;flex:none}.map-node-main{min-width:0;flex:1}.map-node-name{color:#1D2129;font-size:15.5px;font-weight:700}.map-node-meta{margin-top:2px;color:#86909C;font-size:14px}.map-node-count{padding:3px 8px;border-radius:6px;background:#FFF1F0;color:#E1251B;font-size:14px;font-weight:700}.map-node-toggle{width:28px;height:28px;display:grid;place-items:center;color:#86909C;transition:.18s}.map-tree-node.collapsed .map-node-toggle{transform:rotate(-90deg)}
+    .map-template-children{position:relative;display:flex;flex-direction:column;gap:8px;padding:10px 0 2px 22px}.map-tree-node.collapsed .map-template-children{display:none}.map-template-children:before{content:"";position:absolute;left:12px;top:0;bottom:18px;width:1px;background:#D9E2F2}
+    .template-leaf{position:relative;display:grid;grid-template-columns:minmax(260px,1.2fr) minmax(150px,.65fr) minmax(180px,.8fr) 110px;align-items:center;gap:14px;min-height:66px;padding:11px 12px;border:1px solid #F0F1F3;border-radius:9px;background:#fff;transition:.18s}.template-leaf:before{content:"";position:absolute;left:-10px;top:50%;width:10px;height:1px;background:#D9E2F2}.template-leaf:hover{border-color:#93B4F8;box-shadow:0 3px 10px rgba(225,37,27,.06)}
+    .leaf-title{display:flex;align-items:center;gap:10px;min-width:0}.leaf-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#FFF5F5;color:#E1251B;flex:none}.leaf-name{overflow:hidden;color:#1D2129;font-size:15px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}.leaf-code{margin-top:2px;color:#86909C;font-size:14px}.leaf-detail{min-width:0;color:#4E5969;font-size:14px}.leaf-detail .k{display:block;margin-bottom:3px;color:#86909C;font-size:14px}.leaf-actions{display:flex;justify-content:flex-end;gap:5px}.tree-icon-btn{width:30px;height:30px;display:grid;place-items:center;border:1px solid #E5E6EB;border-radius:6px;background:#fff;color:#4E5969}.tree-icon-btn:hover{border-color:#E1251B;color:#E1251B;background:#FFF5F5}.tree-icon-btn.danger:hover{border-color:#FFCCC7;color:#F53F3F;background:#FFF2F0}
+    .exec-mode-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:6px;background:#FFF5F5;color:#E1251B;font-size:14px;font-weight:650;white-space:nowrap}.schedule-rule{color:#4E5969;font-size:14px;line-height:1.45}.loop-count{display:inline-flex;align-items:baseline;gap:3px;color:#4E5969;font-size:14px;white-space:nowrap}.loop-count b{color:#E1251B;font-size:16px;font-variant-numeric:tabular-nums}.next-run{color:#1D2129;font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap}.next-run.muted{color:#A9B0BB}.fixed-task-table th,.fixed-task-table td{padding-left:12px;padding-right:12px}
+    .tree-empty{padding:54px 20px;text-align:center;color:#86909C}.tree-empty i{display:block;margin-bottom:10px;color:#C9CDD4;font-size:32px}
+    .map-template-children{padding:10px 0 2px 22px;overflow-x:auto}
+    .template-table{width:100%;min-width:920px;border-collapse:separate;border-spacing:0;font-size:14px}.template-table th{padding:10px 12px;background:#F7F8FA;color:#697586;font-weight:600;text-align:left;border-top:1px solid #E5E6EB;border-bottom:1px solid #E5E6EB}.template-table th:first-child{border-left:1px solid #E5E6EB;border-radius:8px 0 0 0}.template-table th:last-child{border-right:1px solid #E5E6EB;border-radius:0 8px 0 0;text-align:center}.template-table td{padding:12px;border-bottom:1px solid #F0F1F3;background:#fff;color:#4E5969;vertical-align:middle}.template-table td:first-child{border-left:1px solid #F0F1F3}.template-table td:last-child{border-right:1px solid #F0F1F3}.template-table tbody tr:last-child td:first-child{border-radius:0 0 0 8px}.template-table tbody tr:last-child td:last-child{border-radius:0 0 8px 0}.template-table tbody tr:hover td{background:#FAFBFF}.template-main{display:flex;align-items:center;gap:10px;min-width:220px}.template-main .leaf-icon{width:32px;height:32px}.readonly-note{display:inline-flex;align-items:center;gap:5px;color:#86909C;font-size:14px}.chip-cloud,.step-list{display:flex;flex-wrap:wrap;gap:4px;max-width:300px}.data-chip{padding:2px 6px;border-radius:5px;background:#F2F3F5;color:#4E5969;white-space:nowrap}.step-item{white-space:nowrap;color:#4E5969}.step-item:not(:last-child):after{content:"›";margin-left:5px;color:#C9CDD4}.view-only-btn{min-width:58px;height:30px;padding:0 10px;border:1px solid #D9E2F2;border-radius:6px;background:#fff;color:#E1251B;font-size:14px;white-space:nowrap}.view-only-btn:hover{border-color:#E1251B;background:#FFF5F5}.create-hidden{visibility:hidden;pointer-events:none}
+    .template-view-dialog{width:min(680px,calc(100vw - 40px));padding:0;border:0;border-radius:12px;background:#fff;box-shadow:0 18px 50px rgba(15,23,42,.22)}.template-view-dialog::backdrop{background:rgba(15,23,42,.45)}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #E5E6EB}.dialog-head h3{font-size:18px;font-weight:700;color:#1D2129}.dialog-close{width:30px;height:30px;border:0;border-radius:6px;background:#F2F3F5;color:#4E5969}.dialog-body{padding:22px}.dialog-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.dialog-item{min-width:0}.dialog-item.full{grid-column:1/-1}.dialog-label{display:block;margin-bottom:6px;color:#86909C;font-size:14px}.dialog-value{color:#1D2129;font-size:15px;line-height:1.7}.dialog-foot{display:flex;justify-content:flex-end;padding:14px 22px;border-top:1px solid #E5E6EB}.dialog-foot button{height:34px;padding:0 18px;border:1px solid #E5E6EB;border-radius:7px;background:#fff;color:#4E5969}
+    .template-view-dialog{width:min(720px,calc(100vw - 40px));max-height:calc(100vh - 40px);border-radius:16px;overflow:hidden;box-shadow:0 24px 70px rgba(15,23,42,.26)}.template-view-dialog[open]{display:flex;flex-direction:column}.template-view-dialog::backdrop{background:rgba(15,23,42,.52)}.dialog-head{flex:none;padding:20px 24px;background:#F7FAFF;border-bottom:1px solid #E6EEFA}.dialog-title-wrap{display:flex;align-items:center;gap:12px}.dialog-title-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#E1251B;color:#fff;box-shadow:0 6px 14px rgba(225,37,27,.2)}.dialog-head h3{font-size:18px}.dialog-subtitle{margin-top:2px;color:#86909C;font-size:14px}.dialog-close{background:#fff;border:1px solid #E5E6EB;transition:.18s}.dialog-close:hover{border-color:#C9D9F5;color:#E1251B}.dialog-body{min-height:0;overflow-y:auto;padding:24px}.dialog-overview{display:grid;grid-template-columns:1.25fr .75fr;gap:0;border:1px solid #E5E6EB;border-radius:10px;overflow:hidden}.dialog-overview>div{padding:14px 16px}.dialog-overview>div+div{border-left:1px solid #E5E6EB}.dialog-template-name{color:#1D2129;font-size:17px;font-weight:700}.dialog-template-id{margin-top:4px;color:#86909C;font-size:14px}.dialog-section{padding-top:22px}.dialog-section-title{display:flex;align-items:center;gap:7px;margin-bottom:11px;color:#1D2129;font-size:15px;font-weight:700}.dialog-section-title i{color:#E1251B}.dialog-meta-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dialog-meta{padding:12px 14px;border-radius:8px;background:#F7F8FA}.dialog-label{margin-bottom:5px}.dialog-capabilities{display:flex;flex-wrap:wrap;gap:8px}.dialog-capability{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid #D9E6FA;border-radius:6px;background:#FFF7F6;color:#315D9D;font-size:14px}.dialog-steps{display:flex;flex-direction:column}.dialog-step{position:relative;display:flex;align-items:flex-start;gap:11px;padding:0 0 14px}.dialog-step:last-child{padding-bottom:0}.dialog-step:not(:last-child):before{content:"";position:absolute;left:12px;top:24px;bottom:0;width:1px;background:#D9E2F2}.dialog-step-no{position:relative;z-index:1;width:25px;height:25px;display:grid;place-items:center;flex:none;border-radius:50%;background:#FFF1F0;color:#E1251B;font-size:14px;font-weight:700}.dialog-step-text{padding-top:3px;color:#1D2129;font-size:15px}.dialog-foot{flex:none;padding:14px 24px;background:#FAFBFC}.dialog-foot button{min-width:76px;border-color:#E1251B;background:#E1251B;color:#fff}.dialog-foot button:hover{background:#C8161D}
+    .map-template-children{overflow:visible}.template-table{min-width:0;table-layout:fixed}.template-main{min-width:0}.template-main>div{min-width:0}.template-table .leaf-name{white-space:normal;line-height:1.35}.template-table .chip-cloud,.template-table .step-list{max-width:none}.template-table .data-chip{padding:2px 5px}.template-table .step-item{white-space:normal}.template-pagination{display:flex;flex:none;align-items:center;justify-content:space-between;padding:12px 20px;margin-top:12px;border:1px solid #E5E6EB;border-radius:10px;background:#fff;color:#4E5969;font-size:14px}.pagination-count b{color:#E1251B}.pagination-controls{display:flex;align-items:center;gap:6px}.page-btn{width:32px;height:32px;display:grid;place-items:center;border:1px solid #E5E6EB;border-radius:7px;background:#fff;color:#4E5969}.page-btn.current{border-color:#E1251B;background:#E1251B;color:#fff}.page-btn:disabled{cursor:not-allowed;color:#C9CDD4;background:#F7F8FA}.map-task-tree::-webkit-scrollbar{width:6px}.map-task-tree::-webkit-scrollbar-track{background:transparent}.map-task-tree::-webkit-scrollbar-thumb{background:#C9CDD4;border-radius:3px}.map-task-tree::-webkit-scrollbar-thumb:hover{background:#A9B0BB}
+    @media(max-width:1000px){.tree-filter{align-items:stretch;flex-wrap:wrap}.template-leaf{grid-template-columns:minmax(220px,1fr) minmax(140px,.7fr) 100px}.template-leaf .leaf-detail:nth-child(3){display:none}}
+  </style>
+
+  <!-- ============== 统一侧边导航栏 (跨原型) ============== -->
+  <style>
+    body.jd-sidenav-active { padding-left: 256px; }
+
+    .jd-sidenav {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: 256px;
+      background: #0F172A;
+      color: #CBD5E1;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Inter", sans-serif;
+      z-index: 50;
+      display: flex; flex-direction: column;
+    }
+    .jd-sidenav::-webkit-scrollbar { width: 4px; }
+    .jd-sidenav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    .jd-sidenav::-webkit-scrollbar-track { background: transparent; }
+
+    .jd-sidenav-brand {
+      height: 64px;
+      display: flex; align-items: center; gap: 14px;
+      padding: 0 24px;
+      border-bottom: 1px solid #1E293B;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .jd-sidenav-collapse-handle {
+      margin-left: auto;
+      color: #94A3B8;
+      font-size: 15px;
+      opacity: 0.6;
+      transition: opacity 0.15s, color 0.15s;
+    }
+    .jd-sidenav-brand:hover .jd-sidenav-collapse-handle { opacity: 1; color: #FFFFFF; }
+    .jd-sidenav.collapsed .jd-sidenav-collapse-handle { display: none; }
+    .jd-sidenav-brand-mark {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: #E1251B;
+      display: grid; place-items: center; flex-shrink: 0;
+      color: #FFFFFF;
+      font-size: 20px; font-weight: 800; letter-spacing: 0.5px;
+    }
+    .jd-sidenav-brand-text {
+      font-size: 20px; font-weight: 700;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .jd-sidenav-menu {
+      flex: 1; overflow-y: auto; padding: 8px 14px 16px;
+    }
+    .jd-sidenav-menu::-webkit-scrollbar { width: 4px; }
+    .jd-sidenav-menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    .jd-sidenav-menu::-webkit-scrollbar-track { background: transparent; }
+
+    .jd-sidenav-title {
+      padding: 20px 14px 8px;
+      font-size: 14px;
+      color: #64748B;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+    .jd-sidenav-title:first-child { padding-top: 8px; }
+
+    .jd-sidenav-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 11px 14px;
+      margin: 4px 0;
+      font-size: 18px;
+      color: #CBD5E1;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .jd-sidenav-item i {
+      width: 20px; flex-shrink: 0; font-weight: 900;
+      font-size: 20px;
+      text-align: center;
+    }
+    .jd-sidenav-item:hover { background: #1E293B; color: #FFFFFF; }
+    .jd-sidenav-item.active {
+      background: #E1251B;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(225,37,27,0.35);
+    }
+    .jd-sidenav-item.active i { color: #FFFFFF; }
+
+    /* 设备管理 accordion 子菜单 */
+    .jd-sidenav-group { margin: 4px 0; }
+    .jd-sidenav-parent { position: relative; }
+    .jd-sidenav-caret {
+      margin-left: auto;
+      font-size: 14px !important;
+      width: 12px !important;
+      transition: transform 0.2s ease;
+      opacity: 0.6;
+    }
+    .jd-sidenav-parent.expanded .jd-sidenav-caret { transform: rotate(180deg); }
+    .jd-sidenav-sub { display: none; padding: 2px 0 4px 14px; }
+    .jd-sidenav-sub.open { display: block; }
+    .jd-sidenav-sub-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 14px 8px 28px;
+      font-size: 16px;
+      color: #94A3B8;
+      text-decoration: none;
+      border-radius: 6px;
+      transition: background 0.18s ease, color 0.18s ease;
+      margin: 2px 0;
+    }
+    .jd-sidenav-sub-item:hover { background: #1E293B; color: #FFFFFF; }
+    .jd-sidenav-sub-item.active {
+      background: rgba(225, 37, 27, 0.18);
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+    .jd-sidenav-sub-item i { font-size: 16px; width: 16px; flex-shrink: 0; font-weight: 900; }
+    /* 折叠态(sidenav 收起)时也隐藏子菜单 */
+    .jd-sidenav.collapsed .jd-sidenav-sub { display: none !important; }
+
+    .jd-sidenav-foot {
+      border-top: 1px solid #1E293B;
+      padding: 16px 22px;
+      display: flex; align-items: center; gap: 14px;
+      flex-shrink: 0;
+    }
+    .jd-sidenav-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E1251B, #F04438);
+      display: grid; place-items: center;
+      color: #FFFFFF; font-weight: 700; font-size: 17px;
+      flex-shrink: 0;
+    }
+    .jd-sidenav-user { line-height: 1.3; }
+    .jd-sidenav-user .n { font-size: 17px; color: #FFFFFF; font-weight: 600; }
+    .jd-sidenav-user .r { font-size: 15px; color: #64748B; margin-top: 3px; }
+
+    /* ====== 侧边栏折叠状态 ====== */
+    .jd-sidenav { transition: width 0.25s ease; overflow: hidden; }
+    .jd-sidenav.collapsed { width: 64px; }
+    .jd-sidenav.collapsed .jd-sidenav-brand-text,
+    .jd-sidenav.collapsed .jd-sidenav-title,
+    .jd-sidenav.collapsed .jd-sidenav-item span,
+    .jd-sidenav.collapsed .jd-sidenav-user { display: none; }
+    .jd-sidenav.collapsed .jd-sidenav-brand { justify-content: center; padding: 0; gap: 0; }
+    .jd-sidenav.collapsed .jd-sidenav-item { justify-content: center; padding: 11px 0; gap: 0; }
+    .jd-sidenav.collapsed .jd-sidenav-item i { margin: 0; }
+    .jd-sidenav.collapsed .jd-sidenav-foot { padding: 16px 0; justify-content: center; }
+    body.jd-sidenav-active { transition: padding-left 0.25s ease; }
+    body.jd-sidenav-active.sidenav-collapsed { padding-left: 64px !important; }
+    /* 折叠按钮已迁移到品牌区 (jd-sidenav-brand 上的 .jd-sidenav-collapse-handle 图标) */
+
+    @media (max-width: 768px) {
+      body.jd-sidenav-active { padding-left: 0; }
+      .jd-sidenav { transform: translateX(-100%); transition: transform 0.25s ease; }
+      .jd-sidenav.jd-sidenav-open { transform: translateX(0); }
+    }
+  </style>
+
+  <link rel="stylesheet" href="jd-unified-theme.css">
+  <script defer src="jd-user-management-data.js?v=20261016-polish3"></script><script defer src="jd-platform-devices.js?v=20261020-camera-tree1"></script><script defer src="jd-user-access.js?v=20261020-camera-tree1"></script><script defer src="jd-user-identity.js?v=20261016-polish3"></script>
+<script defer src="jd-unified-nav.js?v=20261105-no-counts-fixed-nav"></script>
+  <style>
+    :root{--ui-font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;--ui-text:#1D2129;--ui-line:#E5E6EB;--ui-primary:#E1251B}
+    html,body,button,input,select,textarea{font-family:var(--ui-font)!important}body{font-size:16px;color:var(--ui-text)}h1.text-2xl{font-size:26px!important;line-height:32px!important;font-weight:700!important;letter-spacing:-.01em}.form-label{font-size:14px!important;line-height:18px!important;font-weight:600!important}.form-input,.form-select{height:36px!important;font-size:14px!important;border-radius:8px!important}
+    #createTemplateBtn,#treeSearchBtn,#treeResetBtn,.view-only-btn,.dialog-foot button{height:36px!important;min-height:36px!important;padding:0 14px!important;border-radius:8px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;font-size:14px!important;font-weight:600!important;line-height:1!important;white-space:nowrap!important;box-shadow:none!important;transition:background-color .18s,border-color .18s,color .18s,transform .18s!important}
+    #createTemplateBtn:active,#treeSearchBtn:active,#treeResetBtn:active,.view-only-btn:active,.dialog-foot button:active{transform:translateY(1px)}.tree-icon-btn,.btn-icon,.dialog-close{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;border-radius:8px!important;display:inline-grid!important;place-items:center!important;font-size:15px!important;line-height:1!important}
+    .template-table{font-size:14px!important}.template-table th{height:42px;padding:0 12px!important;font-size:14px!important;font-weight:600!important}.template-table td{height:58px;font-size:14px!important}.leaf-name{font-size:14px!important;font-weight:600!important}.leaf-code{font-size:14px!important}.tree-summary{font-size:14px!important}
+    .template-pagination{height:58px!important;padding:0 20px!important;margin-top:12px!important;border:1px solid var(--ui-line)!important;border-radius:10px!important;background:#fff!important;font-size:14px!important}.pagination-controls{gap:6px!important}.page-btn{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;border:1px solid var(--ui-line)!important;border-radius:8px!important;background:#fff!important;color:#4E5969!important;font-size:14px!important;display:grid!important;place-items:center!important;box-shadow:none!important}.page-btn.current{border-color:var(--ui-primary)!important;background:var(--ui-primary)!important;color:#fff!important}.page-btn:disabled{background:#F7F8FA!important;color:#C9CDD4!important;opacity:1!important}
+  </style>
+<link rel="stylesheet" href="jd-core-pages-ui.css">
+<link rel="stylesheet" href="jd-readable-type.css?v=20261012"><link rel="stylesheet" href="jd-business-lists.css?v=20261012-3"><link rel="stylesheet" href="jd-controls-layout.css?v=20261012-4"><script src="jd-task-map-catalog.js?v=20261019-maps"></script><script src="jd-task-algorithms.js?v=20261205-road-parking"></script><script src="jd-task-template-plan-store.js?v=20261204-no-point-evidence"></script><link rel="stylesheet" href="jd-fixed-lists.css?v=20261016-ref1"><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-range3"><script defer src="jd-compact-filters.js?v=20261015-range3"></script><link rel="stylesheet" href="jd-delete-confirm.css?v=20261207-reference-compact"><script src="jd-delete-confirm.js?v=20261207-reference-compact"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261016-tip1"><script defer src="jd-operation-tooltip.js?v=20261016-tip1"></script><link rel="stylesheet" href="jd-task-drafts.css?v=20261016-draft1"><link rel="stylesheet" href="jd-template-change-confirm.css?v=20261019"><script src="jd-template-change-confirm.js?v=20261019"></script></head><body class="font-inter bg-light-1 text-dark min-h-screen flex flex-col jd-sidenav-active jd-core-pages jd-consistent-lists" data-list-kind="template">  <main id="templatePage" class="flex-1 container mx-auto px-6 py-6 flex flex-col">
+
+    <!-- 页面标题 -->
+    <div class="mb-5 flex items-center justify-between gap-5 flex-wrap">
+      <div class="template-title-block">
+        <h1 class="text-2xl font-bold text-dark flex items-center gap-2">
+          <i class="fa fa-clipboard text-primary"></i> 固定任务模版
+        </h1><p class="fixed-list-description">配置巡检任务的地图、设备与执行内容</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="createTemplateBtn" class="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg text-sm font-bold transition-all flex items-center gap-1.5 shadow-md shadow-primary/20 active:scale-95 jd-action-btn jd-action-primary">
+          <i class="fa fa-plus"></i> 新建固定任务模版
+        </button>
+      </div>
+    </div>
+
+    <section class="tree-filter" aria-label="任务列表筛选">
+      <label class="search-field">模版名称<input class="form-input" id="treeKeyword" placeholder="搜索模版名称或编号"></label>
+      <label class="map-field">所属地图<select class="form-select" id="treeMapFilter"><option value="">全部地图</option></select></label>
+      <label class="map-field"><span id="treeSecondaryLabel">绑定设备</span><select class="form-select" id="treeSecondaryFilter"></select></label>
+      <label class="status-field"><span id="treeStatusLabel">启用状态</span><select class="form-select" id="treeStatusFilter"></select></label>
+      <div class="list-filter-actions"><button class="px-4 py-1.5 bg-primary text-white rounded-lg text-sm font-medium h-9 jd-action-btn jd-action-primary" id="treeSearchBtn"><i class="fa fa-search"></i>查询</button>
+      <button class="px-4 py-1.5 bg-white border border-light-2 text-dark-2 rounded-lg text-sm font-medium h-9 jd-action-btn jd-action-secondary" id="treeResetBtn"><i class="fa fa-refresh"></i>重置</button></div>
+    </section>
+    <div class="jd-list-head standalone-list-head"><span>固定任务模版列表</span><span class="fixed-list-meta"><span id="fixed-status-summary"></span><span class="list-bar-count">共 <b id="listHeaderTotal">0</b> 条结果</span></span></div><section class="map-task-tree jd-unified-list" id="mapTaskTree" tabindex="0" role="region" aria-label="任务列表，可滚动查看更多"></section>
+    <div class="jd-list-pagination template-pagination" id="templatePagination"><span class="pagination-count">共 <b id="paginationTotal">0</b> 条结果</span><div class="pagination-controls"><button class="page-btn" disabled aria-label="上一页"><i class="fa fa-angle-left"></i></button><button class="page-btn current" aria-current="page">1</button><button class="page-btn" disabled aria-label="下一页"><i class="fa fa-angle-right"></i></button></div></div>
+</main><div id="listNotice" role="status" hidden></div><style>
+html,body{height:100%;margin:0;overflow:hidden}#templatePage{max-width:none!important;width:100%!important;display:flex;flex-direction:column;padding:24px 28px!important}.tree-filter{flex:none}.map-task-tree{padding:0!important;gap:0!important}.template-table{margin:0!important;table-layout:fixed}.template-table th{position:sticky;top:0;z-index:2}.template-table th,.template-table td{text-align:center!important}.template-main{justify-content:center}.leaf-actions{justify-content:center}.template-table .leaf-name{font-size:16px!important;font-weight:500!important;color:#1D2129!important;line-height:1.5}.template-table .leaf-code{font-size:14px!important;color:#697586!important}.template-table th,.template-table td{font-size:16px!important}.template-table td{padding:16px 12px!important}.schedule-rule{font-size:15px;line-height:1.6;white-space:normal}.tree-empty{padding:50px}.template-pagination{margin-top:16px!important}.page-btn{cursor:pointer}.task-op-icon{cursor:pointer}#listNotice{position:fixed;top:24px;left:50%;transform:translateX(-50%);padding:12px 20px;border:1px solid #E5E6EB;border-radius:8px;background:#fff;color:#1D2129;font-size:16px;z-index:800}.template-view-dialog{max-width:500px}#deleteConfirm{background:#E1251B;color:#fff}.tree-filter label{font-weight:400}.plan-state{display:inline-flex;padding:3px 8px;border-radius:5px;background:#F2F3F5;color:#4E5969;font-size:14px}.plan-state.saved{background:#E8F7EE;color:#237B4B}.plan-state.draft{background:#FFF7E8;color:#8B5A16}
+</style><script>
+(function(){
+ const isPlan=document.body.dataset.listKind==='plan',$=id=>document.getElementById(id),store=window.JDTaskStore,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let page=1,noticeTimer,lastRenderSignature='';
+ const isDraft=r=>r.status==='draft';
+ const enabled=r=>!isDraft(r)&&r.enabled===true;
+ function data(){const templates=store.getTemplates();return isPlan?store.getPlans().map(p=>({...p,template:templates.find(t=>t.id===p.templateId)})):templates}
+ function notify(message){clearTimeout(noticeTimer);$('listNotice').textContent=message;$('listNotice').hidden=false;noticeTimer=setTimeout(()=>$('listNotice').hidden=true,2500)}
+ function fillFilters(){const templates=store.getTemplates(),maps=[...new Set(templates.map(t=>t.map))],devices=[...new Set(templates.map(t=>t.device))];$('treeMapFilter').innerHTML='<option value="">全部地图</option>'+maps.map(m=>'<option>'+esc(m)+'</option>').join('');$('treeSecondaryFilter').innerHTML='<option value="">全部设备</option>'+devices.map(d=>'<option>'+esc(d)+'</option>').join('');$('treeStatusFilter').innerHTML='<option value="">全部启用状态</option><option value="enabled">已启用</option><option value="disabled">已停用</option>'}
+ function filtered(){const keyword=$('treeKeyword').value.trim().toLowerCase(),map=$('treeMapFilter').value,device=$('treeSecondaryFilter').value,status=$('treeStatusFilter').value;return data().filter(r=>{const t=isPlan?r.template:r,name=isPlan?(r.name||t?.name||'未命名计划'):(t?.name||'关联模版已删除');return (!keyword||(name+' '+r.id+(isPlan?' '+r.templateId+' '+(t?.name||''):'')).toLowerCase().includes(keyword))&&(!map||t?.map===map)&&(!device||t?.device===device)&&(!status||(enabled(r)?'enabled':'disabled')===status)})}
+ function rule(p){if(p.mode==='immediate')return '立即执行';const times=(p.times||[]).join('、');if(p.repeat==='once')return (p.date||'待配置')+' '+(times||'待配置');if(p.repeat==='daily')return '每天 · '+(times||'待配置');if(p.repeat==='weekly')return '每周'+(p.weekDays||[]).map(d=>['','一','二','三','四','五','六','日'][d]).join('、')+' · '+(times||'待配置');return '每月'+(p.monthDays||[]).join('、')+'日 · '+(times||'待配置')}
+ function statusCell(r){const on=enabled(r),draft=isDraft(r),locked=!!r.completedOnce;return '<div class="status-switch-wrap"><button type="button" class="toggle-switch task-enable-switch '+(on?'active':'inactive')+'" '+(draft||locked?'disabled aria-disabled="true" ':'')+'onclick="toggleFixedStatus(this.dataset.enable)" data-enable="'+esc(r.id)+'" title="'+(locked?'单次计划已结束，请编辑未来执行时间后保存':draft?'草稿不能启用，请先正式保存':on?'点击停用':'点击启用')+'" aria-label="'+(on?'停用':'启用')+esc(isPlan?r.name||r.template?.name||r.id:r.name)+'" role="switch" aria-checked="'+on+'" aria-pressed="'+on+'"><span class="toggle-thumb"></span></button><span class="status-text '+(on?'on':'off')+'">'+(draft?'未启用':on?'已启用':'已停用')+'</span></div>'}
+ const pendingStatus=new Set();
+ window.toggleFixedStatus=async function(id){const r=data().find(x=>x.id===id);if(!r||pendingStatus.has(id))return;if(isDraft(r))return notify('草稿不能启用，请先正式保存');pendingStatus.add(id);try{const value=!enabled(r);const changed=isPlan?await JDTemplateChangeConfirm.submit(token=>store.setPlanEnabled(id,value,{confirmedConfigToken:token}),{previewUrl:'编辑任务计划.html?id='+encodeURIComponent(id)}):store.setTemplateEnabled(id,value);if(!changed)return;render();notify(value?'已启用':'已停用')}catch(e){notify(e.message)}finally{pendingStatus.delete(id)}};
+ function ops(r){const editLabel=!isPlan&&store.getTemplateReferences(r.id,true).length?'编辑并另存为新模版':'编辑',remove='<button type="button" class="task-op-icon danger client-text-operation" data-tooltip="删除" aria-label="删除" data-delete="'+esc(r.id)+'">删除</button>';return '<div class="leaf-actions"><button type="button" class="task-op-icon client-text-operation" data-tooltip="'+editLabel+'" aria-label="'+editLabel+'" data-edit="'+esc(r.id)+'">编辑</button>'+remove+'</div>'}
+
+ function render(){const rows=filtered(),pages=Math.max(1,Math.ceil(rows.length/10));page=Math.min(page,pages);const visible=rows.slice((page-1)*10,page*10);let headers=isPlan?['计划编号','计划名称','关联模版','关联地图','绑定设备','执行安排','循环次数','预计完成时长','启用状态','操作']:['模版编号','模版名称','关联地图','绑定设备','预计完成时长','启用状态','操作'];
+  const body=visible.map(r=>{const t=isPlan?r.template:r;
+   const main='<td class="fixed-id-column" title="'+esc(r.id)+'">'+esc(r.id)+'</td><td><div class="task-name-with-draft"><div class="leaf-name" title="'+esc(isPlan?(r.name||t?.name||'未命名计划'):(t?.name||'关联模版已删除'))+'">'+esc(isPlan?(r.name||t?.name||'未命名计划'):(t?.name||'关联模版已删除'))+'</div>'+(isDraft(r)?'<span class="task-draft-badge">草稿</span>':'')+'</div></td>';
+   const map='<td><div class="fixed-map-name">'+esc(t?.map||'—')+'</div></td>';
+   const device='<td><div class="fixed-device-name">'+esc(t?.device||'—')+'</div></td>';
+   const related=isPlan?'<td><div class="fixed-record-code" title="'+esc(r.templateId)+'">'+esc(r.templateId)+'</div><div class="fixed-related-name">'+esc(t?.name||'未找到模版')+'</div></td>':'';
+   const schedule=isPlan?'<td><div class="fixed-execution-mode">'+(r.mode==='scheduled'?'定时执行':'立即执行')+'</div><div class="fixed-execution-rule">'+esc(rule(r))+'</div></td><td><span class="fixed-loop-count">'+esc(r.loopCount)+' <small>次</small></span></td>':'';
+   return '<tr>'+main+related+map+device+schedule+'<td class="expected-duration-cell">'+(t?.expectedMinutes?esc(t.expectedMinutes)+' min':'—')+'</td><td>'+statusCell(r)+'</td><td>'+ops(r)+'</td></tr>'
+  }).join('');
+  // Keep the existing table and its applied layout while polling unchanged data.
+  const renderSignature=JSON.stringify([headers,body,page,pages,rows.length,rows.filter(enabled).length,rows.filter(isDraft).length]);
+  if(renderSignature===lastRenderSignature)return;
+  lastRenderSignature=renderSignature;
+  $('mapTaskTree').innerHTML='<table class="template-table fixed-task-table"><thead><tr>'+headers.map((h,i)=>'<th'+(i===headers.length-1?' style="width:100px"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+(body||'<tr><td colspan="'+headers.length+'"><div class="tree-empty">'+(isPlan?'暂无符合条件的固定任务计划':'暂无符合条件的固定任务模版')+'</div></td></tr>')+'</tbody></table>';
+  $('fixed-status-summary').textContent='已启用 '+rows.filter(enabled).length+' · 已停用 '+rows.filter(r=>!enabled(r)&&!isDraft(r)).length+' · 草稿 '+rows.filter(isDraft).length;$('paginationTotal').textContent=rows.length;$('listHeaderTotal').textContent=rows.length;const controls=$('templatePagination').querySelector('.pagination-controls');controls.innerHTML='<button class="page-btn" type="button" data-page="'+(page-1)+'" '+(page===1?'disabled':'')+' aria-label="上一页"><i class="fa fa-angle-left"></i></button>'+Array.from({length:pages},(_,i)=>'<button class="page-btn '+(i+1===page?'current':'')+'" type="button" data-page="'+(i+1)+'" '+(i+1===page?'aria-current="page"':'')+'>'+(i+1)+'</button>').join('')+'<button class="page-btn" type="button" data-page="'+(page+1)+'" '+(page===pages?'disabled':'')+' aria-label="下一页"><i class="fa fa-angle-right"></i></button>';
+
+  document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=Number(b.dataset.page);render();$('mapTaskTree').scrollTop=0});document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{location.href=(isPlan?'编辑任务计划.html':'编辑固定任务.html')+'?id='+encodeURIComponent(b.dataset.edit)});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const id=b.dataset.delete,r=rows.find(x=>x.id===id);if(!r)return;const confirmed=await (isPlan?JDDeleteConfirm.open():JDDeleteConfirm.openForTemplate(store,id));if(confirmed)removeRecord(id)});
+
+ }
+ $('createTemplateBtn').onclick=()=>{location.href=isPlan?'编辑任务计划.html':'编辑固定任务.html'};$('treeSearchBtn').onclick=()=>{page=1;render()};$('treeKeyword').onkeydown=e=>{if(e.key==='Enter'){page=1;render()}};$('treeResetBtn').onclick=()=>{['treeKeyword','treeMapFilter','treeSecondaryFilter','treeStatusFilter'].forEach(id=>$(id).value='');page=1;render()};
+ function removeRecord(id){try{if(isPlan)store.deletePlan(id);else store.deleteTemplate(id);const status=$('treeStatusFilter').value,map=$('treeMapFilter').value,device=$('treeSecondaryFilter').value;fillFilters();$('treeStatusFilter').value=status;$('treeMapFilter').value=map;$('treeSecondaryFilter').value=device;render();notify('已删除')}catch(e){notify(e.message)}}
+
+ fillFilters();render();setInterval(render,5000);
+})();
+</script><style>
+.status-switch-wrap{display:flex;align-items:center;gap:9px;white-space:nowrap}.toggle-switch{position:relative;display:inline-flex;width:36px;height:20px;padding:0;border:0;border-radius:999px;background:#e5e6eb;cursor:pointer;transition:background-color .2s}.toggle-switch.active{background:var(--red)}.toggle-switch.inactive:hover{background:#c9cdd4}.toggle-switch:focus-visible{outline:2px solid rgba(225,37,27,.25);outline-offset:2px}.toggle-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}.toggle-switch.active .toggle-thumb{transform:translateX(16px)}.status-text{font-size:14px;font-weight:600}.status-text.on{color:#00875a}.status-text.off{color:#697586}
+html body.jd-core-pages #mapTaskTree .status-switch-wrap{justify-content:center;gap:9px}
+html body.jd-core-pages #mapTaskTree .task-enable-switch{position:relative!important;display:inline-flex!important;width:36px!important;min-width:36px!important;height:20px!important;min-height:20px!important;padding:0!important;border:0!important;border-radius:999px!important;background:#E5E6EB!important;cursor:pointer!important;pointer-events:auto!important;flex:none!important}
+html body.jd-core-pages #mapTaskTree .task-enable-switch.active{background:#E1251B!important}
+html body.jd-core-pages #mapTaskTree .task-enable-switch.inactive:hover{background:#C9CDD4!important}
+html body.jd-core-pages #mapTaskTree .task-enable-switch .toggle-thumb{position:absolute!important;top:2px!important;left:2px!important;display:block!important;width:16px!important;height:16px!important;border-radius:50%!important;background:#fff!important;pointer-events:none!important;transform:translateX(0)!important}
+html body.jd-core-pages #mapTaskTree .task-enable-switch.active .toggle-thumb{transform:translateX(16px)!important}
+.task-id-column{white-space:nowrap;font-family:inherit;color:#4E5969;font-size:15px!important}.template-table th:first-child{width:175px}@media(prefers-reduced-motion:reduce){.toggle-thumb{transition:none!important}}
+</style></body></html>

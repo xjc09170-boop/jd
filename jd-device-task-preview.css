@@ -1,0 +1,182 @@
+@layer jd-list-system {
+html body.jd-core-pages #drawerWrap .drawer.device-task-preview-open {display:flex!important;flex-direction:column!important;width:min(1180px,calc(100vw - 40px))!important;height:min(760px,calc(100dvh - 40px))!important;max-height:calc(100dvh - 40px)!important;overflow:hidden!important;border-radius:10px!important}
+html body.jd-core-pages #drawerWrap .drawer.device-task-preview-open .drawer-head {flex:none!important;padding:16px 22px!important;min-height:88px!important}
+html body.jd-core-pages #drawerWrap .drawer.device-task-preview-open #drawerBody {flex:1!important;min-height:0!important;display:flex!important;overflow:hidden!important;padding:0!important;background:#fff!important}
+html body.jd-core-pages #drawerWrap .dtp-shell {display:flex!important;flex-direction:column!important;flex:1!important;min-width:0!important;min-height:0!important;font-size:13px!important;line-height:1.5!important;color:#344054!important}
+html body.jd-core-pages #drawerWrap .dtp-toolbar {display:flex!important;align-items:center!important;gap:12px!important;padding:12px 20px!important;min-height:66px!important;flex:none!important;border-top:1px solid #eef0f3!important;border-bottom:1px solid #e7e9ed!important;background:#fafbfc!important}
+html body.jd-core-pages #drawerWrap .dtp-toolbar button,html body.jd-core-pages #drawerWrap .dtp-related-head button {display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:none!important;border:0!important;background:transparent!important;padding:5px 0!important;font:inherit!important;font-size:12px!important;color:#667085!important;cursor:pointer!important;white-space:nowrap!important}
+html body.jd-core-pages #drawerWrap #deviceTaskBack {padding-right:14px!important;border-right:1px solid #e2e6eb!important}
+html body.jd-core-pages #drawerWrap .dtp-task-heading {min-width:0!important}
+html body.jd-core-pages #drawerWrap .dtp-task-heading h2 {margin:0!important;font-size:14px!important;line-height:21px!important;font-weight:600!important;color:#252b35!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;max-width:320px!important}
+html body.jd-core-pages #drawerWrap .dtp-task-heading>span {display:block!important;font-size:11px!important;color:#86909c!important;line-height:18px!important}
+html body.jd-core-pages #drawerWrap .dtp-status {flex:none!important;display:inline-flex!important;align-items:center!important;border:1px solid #efdfb9!important;border-radius:4px!important;padding:2px 7px!important;background:#fff9ec!important;color:#97711f!important;font-size:11px!important;white-space:nowrap!important}
+html body.jd-core-pages #drawerWrap .dtp-links {margin-left:auto!important;display:flex!important;gap:16px!important}
+html body.jd-core-pages #drawerWrap .dtp-links button {color:#a43c35!important}
+html body.jd-core-pages #drawerWrap .dtp-links button:disabled {color:#98a2b3!important;cursor:default!important}
+html body.jd-core-pages #drawerWrap .dtp-toolbar button:not(:disabled):hover,html body.jd-core-pages #drawerWrap .dtp-related-head button:hover {color:#bc2720!important}
+html body.jd-core-pages #drawerWrap .dtp-layout {display:grid!important;grid-template-columns:minmax(0,1fr) 350px!important;flex:1!important;min-height:0!important;min-width:0!important}
+html body.jd-core-pages #drawerWrap .dtp-map {display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;background:#fff!important}
+html body.jd-core-pages #drawerWrap .dtp-map>header {display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;flex:none!important;min-height:50px!important;padding:12px 18px!important}
+html body.jd-core-pages #drawerWrap .dtp-map>header>div {display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important}
+html body.jd-core-pages #drawerWrap .dtp-map>header b {font-size:13px!important;font-weight:500!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+html body.jd-core-pages #drawerWrap .dtp-map>header span {font-size:11px!important;color:#86909c!important;white-space:nowrap!important}
+html body.jd-core-pages #drawerWrap .dtp-map-stage {position:relative!important;flex:1!important;min-height:0!important;margin:0 16px!important;background:#f1f3f5!important;border-radius:5px!important;overflow:hidden!important}
+html body.jd-core-pages #drawerWrap .dtp-map-canvas {position:absolute!important}
+html body.jd-core-pages #drawerWrap .dtp-map-canvas>img {display:block!important;width:100%!important;height:100%!important;user-select:none!important}
+html body.jd-core-pages #drawerWrap .dtp-map>footer {min-height:44px!important;flex:none!important;display:flex!important;align-items:center!important;padding:10px 18px!important;font-size:12px!important;color:#788494!important;line-height:18px!important}
+html body.jd-core-pages #drawerWrap .dtp-map-point {position:absolute!important;transform:translate(-50%,-50%)!important;display:grid!important;place-items:center!important;width:26px!important;height:26px!important;padding:0!important;border:2px solid #fff!important;border-radius:50%!important;background:#64748b!important;color:#fff!important;box-shadow:0 2px 6px #1d293933!important;font-size:12px!important;line-height:20px!important;font-weight:600!important;cursor:pointer!important;z-index:1!important}
+html body.jd-core-pages #drawerWrap .dtp-map-point.selected {background:#bc2720!important;box-shadow:0 0 0 4px #bc272033!important;z-index:2!important}
+html body.jd-core-pages #drawerWrap .dtp-map-point-name {position:absolute!important;bottom:calc(100% + 9px)!important;left:50%!important;transform:translateX(-50%)!important;max-width:200px!important;padding:4px 7px!important;border:1px solid #e3e6eb!important;border-radius:4px!important;background:#fffffff2!important;color:#344054!important;font-size:12px!important;font-weight:400!important;line-height:18px!important;white-space:nowrap!important;pointer-events:none!important}
+html body.jd-core-pages #drawerWrap .dtp-map-point>i {position:absolute!important;left:30px!important;top:3px!important;color:#bc2720!important;font-size:15px!important;pointer-events:none!important}
+html body.jd-core-pages #drawerWrap .dtp-sidebar {overflow:auto!important;min-width:0!important;min-height:0!important;border-left:1px solid #e7e9ed!important;background:#fff!important;scrollbar-width:thin!important;scrollbar-color:#d5dbe2 transparent!important}
+html body.jd-core-pages #drawerWrap .dtp-section {padding:16px 18px!important;border-bottom:1px solid #edf0f3!important}
+html body.jd-core-pages #drawerWrap .dtp-section:last-child {border-bottom:0!important}
+html body.jd-core-pages #drawerWrap .dtp-section>h3 {margin:0 0 12px!important;font-size:13px!important;font-weight:600!important;line-height:20px!important;color:#344054!important}
+html body.jd-core-pages #drawerWrap .dtp-kv {margin:0!important;display:grid!important;gap:9px!important}
+html body.jd-core-pages #drawerWrap .dtp-kv>div {display:grid!important;grid-template-columns:90px minmax(0,1fr)!important;gap:10px!important}
+html body.jd-core-pages #drawerWrap .dtp-kv dt {font-size:12px!important;font-weight:400!important;color:#86909c!important;line-height:19px!important}
+html body.jd-core-pages #drawerWrap .dtp-kv dd {margin:0!important;font-size:12px!important;color:#475467!important;line-height:19px!important;overflow-wrap:anywhere!important}
+html body.jd-core-pages #drawerWrap .dtp-point-list {display:flex!important;flex-direction:column!important;gap:5px!important}
+html body.jd-core-pages #drawerWrap .dtp-point-row {display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;border:1px solid transparent!important;border-radius:5px!important;background:transparent!important;text-align:left!important;padding:8px!important;cursor:pointer!important}
+html body.jd-core-pages #drawerWrap .dtp-point-row.selected {background:#fff8f7!important;border-color:#efd9d6!important}
+html body.jd-core-pages #drawerWrap .dtp-point-row:hover {background:#f6f7f9!important}
+html body.jd-core-pages #drawerWrap .dtp-point-number {display:grid!important;place-items:center!important;flex:none!important;width:22px!important;height:22px!important;border-radius:50%!important;background:#eff1f4!important;color:#788494!important;font-size:11px!important}
+html body.jd-core-pages #drawerWrap .dtp-point-row.selected .dtp-point-number {background:#f7e5e2!important;color:#bc2720!important}
+html body.jd-core-pages #drawerWrap .dtp-point-row>span:nth-child(2) {flex:1!important;min-width:0!important}
+html body.jd-core-pages #drawerWrap .dtp-point-row b {display:block!important;color:#475467!important;font-size:12px!important;font-weight:500!important;line-height:20px!important;overflow-wrap:anywhere!important}
+html body.jd-core-pages #drawerWrap .dtp-point-row small {display:block!important;color:#8993a2!important;font-size:11px!important;line-height:18px!important}
+html body.jd-core-pages #drawerWrap .dtp-point-row>i {color:#a0a8b4!important}
+html body.jd-core-pages #drawerWrap .dtp-action-list {list-style:none!important;display:grid!important;gap:9px!important;margin:0!important;padding:0!important}
+html body.jd-core-pages #drawerWrap .dtp-action-list li {display:grid!important;grid-template-columns:58px minmax(0,1fr)!important;gap:8px!important}
+html body.jd-core-pages #drawerWrap .dtp-action-list li>span {font-size:12px!important;color:#667085!important;line-height:19px!important}
+html body.jd-core-pages #drawerWrap .dtp-action-list p {margin:0!important;font-size:12px!important;color:#475467!important;line-height:19px!important;overflow-wrap:anywhere!important}
+html body.jd-core-pages #drawerWrap .dtp-config-group+.dtp-config-group {margin-top:12px!important}
+html body.jd-core-pages #drawerWrap .dtp-config-group h4 {font-size:12px!important;font-weight:400!important;color:#8993a2!important;margin:0 0 7px!important;line-height:18px!important}
+html body.jd-core-pages #drawerWrap .dtp-chips {display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+html body.jd-core-pages #drawerWrap .dtp-chips>span {padding:2px 6px!important;border-radius:4px!important;border:1px solid #e8ebef!important;background:#f7f8fa!important;color:#667085!important;font-size:11px!important;line-height:18px!important}
+html body.jd-core-pages #drawerWrap :is(.dtp-remark,.dtp-value,.dtp-muted) {margin:0!important;font-size:12px!important;line-height:20px!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;color:#667085!important}
+html body.jd-core-pages #drawerWrap .dtp-muted {color:#8993a2!important}
+html body.jd-core-pages #drawerWrap .dtp-related-head {padding:14px 18px!important;border-bottom:1px solid #e7e9ed!important;background:#fafbfc!important}
+html body.jd-core-pages #drawerWrap .dtp-related-head h2 {margin:8px 0 0!important;font-size:14px!important;font-weight:600!important}
+html body.jd-core-pages #drawerWrap .dtp-area-list {display:grid!important;gap:9px!important;list-style:none!important;margin:0!important;padding:0!important;font-size:12px!important;color:#667085!important}
+html body.jd-core-pages #drawerWrap .dtp-area-list i {margin-right:7px!important;color:#8993a2!important}
+html body.jd-core-pages #drawerWrap .dtp-empty {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;height:100%!important;padding:24px!important;color:#8993a2!important;text-align:center!important}
+html body.jd-core-pages #drawerWrap .dtp-empty i {font-size:28px!important;color:#b6bfc9!important}
+html body.jd-core-pages #drawerWrap .dtp-empty b {font-size:14px!important;color:#667085!important;font-weight:500!important}
+html body.jd-core-pages #drawerWrap .dtp-empty span {font-size:12px!important}
+html body.jd-core-pages #drawerWrap .dtp-shell button:focus-visible {outline:2px solid #aeb8c5!important;outline-offset:2px!important}
+html body.jd-core-pages #drawerWrap .dtp-shell h2:focus {outline:none!important}
+@media(max-width:900px){
+html body.jd-core-pages #drawerWrap .dtp-layout {grid-template-columns:minmax(0,1fr) 300px!important}
+html body.jd-core-pages #drawerWrap .dtp-toolbar {gap:8px!important;padding:10px 14px!important;flex-wrap:wrap!important}
+html body.jd-core-pages #drawerWrap .dtp-links {gap:12px!important}
+}
+@media(max-width:640px){
+html body.jd-core-pages #drawerWrap .drawer.device-task-preview-open {width:calc(100vw - 24px)!important;height:calc(100dvh - 24px)!important;max-height:calc(100dvh - 24px)!important}
+html body.jd-core-pages #drawerWrap .drawer.device-task-preview-open .drawer-head {padding:12px!important;min-height:112px!important;gap:8px!important}
+html body.jd-core-pages #drawerWrap .dtp-layout {grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(160px,42%) minmax(0,1fr)!important}
+html body.jd-core-pages #drawerWrap .dtp-sidebar {border-left:0!important;border-top:1px solid #e7e9ed!important}
+html body.jd-core-pages #drawerWrap .dtp-task-heading {flex:1!important}
+html body.jd-core-pages #drawerWrap .dtp-task-heading h2 {font-size:13px!important;max-width:170px!important}
+html body.jd-core-pages #drawerWrap .dtp-toolbar {gap:7px!important}
+html body.jd-core-pages #drawerWrap #deviceTaskBack {font-size:11px!important;padding-right:8px!important}
+html body.jd-core-pages #drawerWrap .dtp-links {width:100%!important;justify-content:flex-end!important}
+html body.jd-core-pages #drawerWrap .dtp-map>header {padding:8px 12px!important;min-height:36px!important}
+html body.jd-core-pages #drawerWrap .dtp-map-stage {margin:0 10px!important}
+html body.jd-core-pages #drawerWrap .dtp-map>footer {min-height:34px!important;padding:7px 12px!important;font-size:11px!important}
+html body.jd-core-pages #drawerWrap .dtp-section {padding:12px 14px!important}
+}
+}
+
+@layer jd-list-system {html body.jd-core-pages #drawerWrap .upcoming-table :is(th,td):last-child {text-align:center!important}html body.jd-core-pages #drawerWrap .device-upcoming-ops .row-actions {display:flex!important;justify-content:center!important}}
+
+@layer jd-list-system {html body.jd-core-pages #drawerWrap .dtp-task-heading>span {max-width:320px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}
+
+@layer jd-list-system {
+html body.jd-core-pages #drawerWrap .dtp-layout {grid-template-columns:minmax(0,1fr) 300px!important}
+html body.jd-core-pages #drawerWrap .dtp-type-badge {display:inline-flex!important;align-items:center!important;flex:none!important;margin-left:auto!important;border-radius:4px!important;padding:3px 8px!important;font-size:12px!important;line-height:18px!important;white-space:nowrap!important}
+html body.jd-core-pages #drawerWrap .dtp-type-badge.dtp-is-fixed {background:#f0f2f5!important;color:#667085!important}
+html body.jd-core-pages #drawerWrap .dtp-type-badge.dtp-is-event {background:#edf4ff!important;color:#466b98!important}
+html body.jd-core-pages #drawerWrap .dtp-type-description {margin:0 0 16px!important;font-size:12px!important;color:#86909c!important;line-height:20px!important}
+html body.jd-core-pages #drawerWrap .dtp-map-point {width:28px!important;height:28px!important;background:#63758d!important}
+html body.jd-core-pages #drawerWrap .dtp-map-point:hover,html body.jd-core-pages #drawerWrap .dtp-map-point.is-point-open {background:#bc2720!important;box-shadow:0 0 0 4px #bc272026!important;z-index:3!important}
+html body.jd-core-pages #drawerWrap #deviceTaskPointPopover {position:fixed!important;inset:auto;margin:0!important;box-sizing:border-box!important;width:min(300px,calc(100vw - 24px))!important;max-height:min(340px,calc(100dvh - 24px))!important;overflow:auto!important;border:1px solid #e1e5eb!important;border-radius:8px!important;background:#fff!important;box-shadow:0 8px 28px #1d293923!important;color:#344054!important;padding:14px!important;scrollbar-width:thin!important}
+html body.jd-core-pages #drawerWrap #deviceTaskPointPopover>header {display:flex!important;align-items:center!important;gap:10px!important;padding-bottom:12px!important;border-bottom:1px solid #edf0f3!important}
+html body.jd-core-pages #drawerWrap .dtp-tip-number {display:grid!important;place-items:center!important;width:26px!important;height:26px!important;flex:none!important;border-radius:50%!important;background:#f9e9e7!important;color:#a43c35!important;font-size:12px!important;font-weight:600!important}
+html body.jd-core-pages #drawerWrap #deviceTaskPointPopover>header b {display:block!important;font-size:13px!important;font-weight:600!important;line-height:20px!important;overflow-wrap:anywhere!important}
+html body.jd-core-pages #drawerWrap #deviceTaskPointPopover>header div>span {display:block!important;font-size:11px!important;color:#8993a2!important;line-height:18px!important}
+html body.jd-core-pages #drawerWrap .dtp-tip-body {padding-top:12px!important}
+html body.jd-core-pages #drawerWrap .dtp-sequence {display:flex!important;flex-direction:column!important;gap:0!important;list-style:none!important;margin:0!important;padding:0!important}
+html body.jd-core-pages #drawerWrap .dtp-sequence>li {position:relative!important;display:flex!important;align-items:flex-start!important;gap:10px!important;padding:0 0 16px!important;min-height:42px!important}
+html body.jd-core-pages #drawerWrap .dtp-sequence>li:last-child {padding-bottom:0!important}
+html body.jd-core-pages #drawerWrap .dtp-sequence>li:not(:last-child):before {content:''!important;position:absolute!important;left:10px!important;top:24px!important;bottom:3px!important;width:1px!important;background:#e4e8ed!important}
+html body.jd-core-pages #drawerWrap .dtp-sequence-number {display:grid!important;place-items:center!important;flex:none!important;width:22px!important;height:22px!important;border:1px solid #e4e8ed!important;border-radius:50%!important;background:#f7f8fa!important;color:#788494!important;font-size:11px!important;line-height:18px!important}
+html body.jd-core-pages #drawerWrap .dtp-sequence>li>div {min-width:0!important;padding-top:1px!important}
+html body.jd-core-pages #drawerWrap .dtp-sequence b {display:block!important;color:#475467!important;font-size:12px!important;font-weight:500!important;line-height:20px!important}
+html body.jd-core-pages #drawerWrap .dtp-sequence p {margin:4px 0 0!important;color:#8993a2!important;font-size:12px!important;line-height:19px!important;overflow-wrap:anywhere!important;white-space:pre-wrap!important}
+html body.jd-core-pages #drawerWrap .dtp-event-marker {position:absolute!important;transform:translate(-50%,-100%)!important;color:#bc2720!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important}
+html body.jd-core-pages #drawerWrap .dtp-event-marker>i {font-size:30px!important;filter:drop-shadow(0 2px 2px #fff)!important}
+html body.jd-core-pages #drawerWrap .dtp-event-marker>span {position:absolute!important;bottom:calc(100% + 8px)!important;left:50%!important;transform:translateX(-50%)!important;background:#fffffff2!important;border:1px solid #e6e9ee!important;border-radius:4px!important;padding:4px 8px!important;font-size:12px!important;line-height:18px!important;color:#475467!important;white-space:nowrap!important}
+html body.jd-core-pages #drawerWrap .device-pending-count {font-size:12px!important;font-weight:400!important;color:#8993a2!important;white-space:nowrap!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-table-wrap {overflow-x:auto!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table {width:100%!important;min-width:650px!important;table-layout:auto!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table th {font-size:12px!important;font-weight:500!important;white-space:nowrap!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table td {font-size:12px!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table td:first-child {width:31%!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table td:first-child>b {font-size:13px!important;font-weight:500!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table td:last-child {width:124px!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table .cell-sub {font-size:11px!important;line-height:18px!important;margin-top:3px!important;color:#8993a2!important}
+html body.jd-core-pages #drawerWrap .device-pending-type {display:inline-flex!important;padding:2px 7px!important;border-radius:4px!important;font-size:12px!important;line-height:18px!important;white-space:nowrap!important}
+html body.jd-core-pages #drawerWrap .device-pending-type.dtp-is-fixed {background:#f0f2f5!important;color:#667085!important}
+html body.jd-core-pages #drawerWrap .device-pending-type.dtp-is-event {background:#edf4ff!important;color:#466b98!important}
+html body.jd-core-pages #drawerWrap .device-pending-status {display:inline-flex!important;align-items:center!important;gap:5px!important;color:#97711f!important;font-size:12px!important;white-space:nowrap!important}
+html body.jd-core-pages #drawerWrap .device-pending-status:before {content:''!important;display:block!important;width:5px!important;height:5px!important;border-radius:50%!important;background:#c49a42!important}
+html body.jd-core-pages #drawerWrap .device-pending-time {font-size:12px!important;color:#667085!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+html body.jd-core-pages #drawerWrap .device-queue-label {font-size:12px!important;color:#667085!important;white-space:nowrap!important}
+html body.jd-core-pages #drawerWrap .dtp-pending-empty {display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;padding:28px 16px!important;text-align:center!important;color:#8993a2!important}
+html body.jd-core-pages #drawerWrap .dtp-pending-empty>i {font-size:23px!important;color:#a8b0bc!important}
+html body.jd-core-pages #drawerWrap .dtp-pending-empty>b {font-size:13px!important;font-weight:500!important;color:#667085!important}
+html body.jd-core-pages #drawerWrap .dtp-pending-empty>span {font-size:12px!important}
+@media(max-width:640px){
+html body.jd-core-pages #drawerWrap .dtp-layout {grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(160px,48%) minmax(0,1fr)!important}
+html body.jd-core-pages #drawerWrap .dtp-type-badge {margin-left:0!important;font-size:11px!important;padding:2px 6px!important}
+html body.jd-core-pages #drawerWrap .dtp-task-heading {flex:1!important;flex-basis:calc(100% - 110px)!important}
+html body.jd-core-pages #drawerWrap .dtp-status {margin-left:auto!important}
+html body.jd-core-pages #drawerWrap .dtp-toolbar {padding:10px 12px!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .section-head {gap:8px!important;flex-wrap:wrap!important}
+}
+}
+
+@layer jd-list-system {
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table {min-width:760px!important;table-layout:fixed!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table th:first-child,html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table td:first-child {width:26%!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table th:nth-child(2) {width:12%!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table th:nth-child(3) {width:11%!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table th:nth-child(4) {width:166px!important}
+html body.jd-core-pages #drawerWrap .device-upcoming-section .upcoming-table th:last-child {width:124px!important}
+html body.jd-core-pages #drawerWrap .device-pending-template {font-size:12px!important;color:#667085!important;overflow-wrap:anywhere!important}
+}
+@layer jd-list-system {
+html body.jd-core-pages #drawerWrap .dtp-clean-area {position:absolute!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;padding:6px!important;min-width:0!important;min-height:0!important;border:1px dashed #657d97!important;border-radius:4px!important;background:#51729420!important;color:#3f5976!important;cursor:default!important}
+html body.jd-core-pages #drawerWrap .dtp-clean-area-number {position:absolute!important;top:5px!important;left:5px!important;display:grid!important;place-items:center!important;width:22px!important;height:22px!important;border:1px solid #ffffffd9!important;border-radius:50%!important;background:#63758d!important;color:#fff!important;font-size:12px!important;line-height:18px!important;font-weight:600!important;box-shadow:0 1px 3px #1d293926!important}
+html body.jd-core-pages #drawerWrap .dtp-clean-area-name {display:block!important;max-width:100%!important;margin-top:15px!important;padding:2px 5px!important;background:#ffffffd9!important;border-radius:3px!important;color:#475467!important;font-size:12px!important;line-height:18px!important;font-weight:500!important;text-align:center!important;overflow-wrap:anywhere!important}
+html body.jd-core-pages #drawerWrap .dtp-clean-description {margin:0 0 12px!important;color:#8993a2!important;font-size:12px!important;line-height:18px!important}
+html body.jd-core-pages #drawerWrap .dtp-clean-order {list-style:none!important;display:grid!important;gap:7px!important;margin:0!important;padding:0!important}
+html body.jd-core-pages #drawerWrap .dtp-clean-row {display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:52px!important;border:1px solid #e9edf1!important;border-radius:5px!important;padding:9px 10px!important;background:#fff!important;text-align:left!important;cursor:default!important}
+html body.jd-core-pages #drawerWrap .dtp-clean-number {display:grid!important;place-items:center!important;flex:none!important;width:24px!important;height:24px!important;border-radius:50%!important;background:#f0f2f5!important;color:#788494!important;font-size:12px!important;line-height:18px!important;font-weight:500!important}
+html body.jd-core-pages #drawerWrap .dtp-clean-row>span:nth-child(2) {min-width:0!important;flex:1!important}
+html body.jd-core-pages #drawerWrap .dtp-clean-row b {display:block!important;color:#475467!important;font-size:12px!important;font-weight:500!important;line-height:20px!important;overflow-wrap:anywhere!important}
+html body.jd-core-pages #drawerWrap .dtp-clean-row small {display:block!important;color:#8993a2!important;font-size:11px!important;line-height:18px!important;margin-top:2px!important}
+@media(max-width:640px){
+html body.jd-core-pages #drawerWrap .dtp-clean-area-name {display:none!important}
+html body.jd-core-pages #drawerWrap .dtp-clean-area-number {width:20px!important;height:20px!important;font-size:11px!important;top:3px!important;left:3px!important}
+}
+}
+
+@layer jd-list-system {
+html body.jd-core-pages #drawerWrap #deviceUpcomingTasks .upcoming-table :is(th,td):last-child {box-sizing:border-box!important;width:124px!important;padding-inline:12px!important;text-align:center!important}
+html body.jd-core-pages #drawerWrap #deviceUpcomingTasks .device-upcoming-ops .row-actions {width:100%!important;min-width:0!important;justify-content:center!important;margin:0!important}
+html body.jd-core-pages #drawerWrap #deviceUpcomingTasks .device-upcoming-ops button {white-space:nowrap!important;flex:none!important}
+html body.jd-core-pages #drawerWrap #deviceUpcomingTasks .device-upcoming-table-wrap {padding:12px 16px 14px!important;min-width:0!important}
+html body.jd-core-pages #drawerWrap #deviceUpcomingTasks .upcoming-table td {overflow-wrap:anywhere!important}
+}

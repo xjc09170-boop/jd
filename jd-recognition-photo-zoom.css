@@ -1,0 +1,16 @@
+[data-recognition-photo] > img{transform-origin:center;user-select:none}
+[data-recognition-photo].jd-photo-zoomed{cursor:grab;touch-action:none}
+[data-recognition-photo].jd-photo-dragging{cursor:grabbing}
+.jd-recognition-photo-tools{
+ position:absolute;right:10px;bottom:10px;z-index:2;display:flex;align-items:center;gap:2px;
+ border:1px solid #ffffff40;border-radius:6px;padding:3px;background:#172132eb;color:#fff;cursor:default;
+}
+.jd-recognition-photo-tools[hidden]{display:none}
+.jd-recognition-photo-tools button{
+ display:grid;place-items:center;min-width:30px;height:28px;border:0;border-radius:4px;background:transparent;
+ color:inherit;font:600 16px/1 system-ui;cursor:pointer
+}
+.jd-recognition-photo-tools button:nth-child(2){min-width:49px;font-size:11px;font-variant-numeric:tabular-nums}
+.jd-recognition-photo-tools button:hover:not(:disabled){background:#ffffff26}
+.jd-recognition-photo-tools button:focus-visible{outline:2px solid #b9d5ff;outline-offset:-2px}
+.jd-recognition-photo-tools button:disabled{opacity:.4;cursor:default}

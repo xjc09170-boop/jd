@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="stylesheet" href="jd-operation-text.css?v=20261117-quiet-actions">
+<script>location.replace('任务结果.html?type=temp');</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>事件处置结果 - Robo-IFM平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E1251B',
+                        secondary: '#36CFC9',
+                        success: '#52C41A',
+                        warning: '#FAAD14',
+                        danger: '#FF4D4F',
+                        info: '#40A9FF',
+                        dark: '#1D2129',
+                        'dark-2': '#4E5969',
+                        'light-1': '#F2F3F5',
+                        'light-2': '#E5E6EB',
+                        'light-3': '#C9CDD4'
+                    },
+                    fontFamily: { inter: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .scrollbar-thin { scrollbar-width: thin; }
+            .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+            .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #E5E6EB; border-radius: 3px; }
+            .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: #C9CDD4; }
+
+            .table-row-hover { @apply transition-colors duration-150 hover:bg-primary/[0.025]; }
+
+            .form-label { @apply block text-xs font-semibold text-dark-2 mb-1.5; }
+            .form-input { @apply w-full px-3 py-1.5 border border-light-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm h-9 bg-white; }
+            .form-select { @apply w-full pl-3 pr-8 py-1.5 border border-light-2 rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm h-9 bg-white; }
+
+            .pill { @apply inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border gap-1 whitespace-nowrap; }
+            .pill-success   { @apply bg-success/10  border-success/30  text-success; }
+            .pill-warning   { @apply bg-warning/10  border-warning/30  text-warning; }
+            .pill-primary   { @apply bg-primary/10  border-primary/30  text-primary; }
+            .pill-danger    { @apply bg-danger/10   border-danger/30   text-danger; }
+            .pill-neutral   { @apply bg-light-1     border-light-2     text-dark-2; }
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        body { background-color: #F7F8FA; color: #1D2129; font-size: 16px; line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+        button { font-family: inherit; }
+
+        /* ====== 统一侧边导航栏 ====== */
+        .jd-sidenav { position: fixed; inset: 0 auto 0 0; width: 256px; background: #0F172A; color: #CBD5E1; z-index: 50; display: flex; flex-direction: column; transition: width 0.25s ease; overflow: hidden; }
+        .jd-sidenav::-webkit-scrollbar { width: 4px; }
+        .jd-sidenav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+        .jd-sidenav-brand { height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 24px; border-bottom: 1px solid #1E293B; color: #FFFFFF; flex-shrink: 0; cursor: pointer; user-select: none; }
+        .jd-sidenav-brand-mark { width: 44px; height: 44px; border-radius: 10px; background: #E1251B; display: grid; place-items: center; color: #FFFFFF; font-size: 20px; font-weight: 800; letter-spacing: 0.5px; flex-shrink: 0; }
+        .jd-sidenav-brand-text { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; color: #FFFFFF; }
+        .jd-sidenav-collapse-handle { margin-left: auto; color: #94A3B8; font-size: 15px; opacity: 0.6; transition: opacity .15s, color .15s; }
+        .jd-sidenav-brand:hover .jd-sidenav-collapse-handle { opacity: 1; color: #FFFFFF; }
+        .jd-sidenav.collapsed .jd-sidenav-collapse-handle { display: none; }
+        .jd-sidenav-menu { flex: 1; overflow-y: auto; padding: 8px 14px 16px; }
+        .jd-sidenav-menu::-webkit-scrollbar { width: 4px; }
+        .jd-sidenav-menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+        .jd-sidenav-title { padding: 20px 14px 8px; font-size: 14px; color: #64748B; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
+        .jd-sidenav-title:first-child { padding-top: 8px; }
+        .jd-sidenav-item { display: flex; align-items: center; gap: 14px; padding: 11px 14px; border-radius: 8px; color: #CBD5E1; text-decoration: none; font-size: 18px; font-weight: 500; transition: background 0.18s, color 0.18s, box-shadow 0.18s; margin: 4px 0; }
+        .jd-sidenav-item i { width: 20px; flex-shrink: 0; text-align: center; font-size: 20px; color: #94A3B8; font-weight: 900; }
+        .jd-sidenav-item:hover { background: #1E293B; color: #FFFFFF; }
+        .jd-sidenav-item:hover i { color: #FFFFFF; }
+        .jd-sidenav-item.active { background: #E1251B; color: #FFFFFF; font-weight: 600; box-shadow: 0 2px 8px rgba(225,37,27,0.35); }
+        .jd-sidenav-item.active i { color: #FFFFFF; }
+
+        /* 设备管理 accordion 子菜单 */
+        .jd-sidenav-group { margin: 4px 0; }
+        .jd-sidenav-parent { position: relative; }
+        .jd-sidenav-caret {
+            margin-left: auto;
+            font-size: 14px !important;
+            width: 12px !important;
+            transition: transform 0.2s ease;
+            opacity: 0.6;
+        }
+        .jd-sidenav-parent.expanded .jd-sidenav-caret { transform: rotate(180deg); }
+        .jd-sidenav-sub { display: none; padding: 2px 0 4px 14px; }
+        .jd-sidenav-sub.open { display: block; }
+        .jd-sidenav-sub-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 14px 8px 28px;
+            font-size: 16px;
+            color: #94A3B8;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.18s ease, color 0.18s ease;
+            margin: 2px 0;
+        }
+        .jd-sidenav-sub-item:hover { background: #1E293B; color: #FFFFFF; }
+        .jd-sidenav-sub-item.active {
+            background: rgba(225, 37, 27, 0.18);
+            color: #FFFFFF;
+            font-weight: 500;
+        }
+        .jd-sidenav-sub-item i { font-size: 16px; width: 16px; flex-shrink: 0; font-weight: 900; }
+        /* 折叠态(sidenav 收起)时也隐藏子菜单 */
+        .jd-sidenav.collapsed .jd-sidenav-sub { display: none !important; }
+        .jd-sidenav-foot { border-top: 1px solid #1E293B; padding: 16px 22px; display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+        .jd-sidenav-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #E1251B, #F04438); display: grid; place-items: center; color: #FFFFFF; font-weight: 700; font-size: 17px; flex-shrink: 0; }
+        .jd-sidenav-user { line-height: 1.3; min-width: 0; }
+        .jd-sidenav-user .n { color: #FFFFFF; font-weight: 600; font-size: 17px; }
+        .jd-sidenav-user .r { color: #64748B; font-size: 15px; margin-top: 3px; }
+        .jd-sidenav.collapsed { width: 64px; }
+        .jd-sidenav.collapsed .jd-sidenav-brand-text,
+        .jd-sidenav.collapsed .jd-sidenav-title,
+        .jd-sidenav.collapsed .jd-sidenav-item span,
+        .jd-sidenav.collapsed .jd-sidenav-user { display: none; }
+        .jd-sidenav.collapsed .jd-sidenav-brand { justify-content: center; padding: 0; gap: 0; }
+        .jd-sidenav.collapsed .jd-sidenav-item { justify-content: center; padding: 11px 0; gap: 0; }
+        .jd-sidenav.collapsed .jd-sidenav-item i { margin: 0; }
+        .jd-sidenav.collapsed .jd-sidenav-foot { padding: 16px 0; justify-content: center; }
+        body.jd-sidenav-active { padding-left: 256px; transition: padding-left 0.25s ease; }
+        body.jd-sidenav-active.sidenav-collapsed { padding-left: 64px !important; }
+        @media (max-width: 768px) { body.jd-sidenav-active { padding-left: 0; } .jd-sidenav { transform: translateX(-100%); transition: transform 0.25s ease; } .jd-sidenav.jd-sidenav-open { transform: translateX(0); } }
+
+        /* ====== 数据面板 (固定底部分页) ====== */
+        .data-panel { display: flex; flex-direction: column; overflow: hidden; background: #FFFFFF; }
+        .data-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+        .data-scroll::-webkit-scrollbar { width: 6px; }
+        .data-scroll::-webkit-scrollbar-thumb { background: #E5E6EB; border-radius: 3px; }
+
+        /* ====== 表格 ====== */
+        .data-table tbody td { padding: 14px 16px; border-bottom: 1px solid #F2F3F5; color: #1D2129; vertical-align: middle; }
+        .data-table tbody tr { transition: background 0.12s; }
+        .data-table tbody tr:hover { background: #F7F8FA; }
+        .data-table .row-id { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; color: #4E5969; }
+
+        /* ====== 联动规则 pill ====== */
+        .rule-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 500; background: #FFF5F5; color: #E1251B; border: 1px solid #BFDBFE; gap: 5px; max-width: 200px; }
+        .rule-pill i { font-size: 14px; }
+
+        /* ====== Modal 弹窗 ====== */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); z-index: 100; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.2s ease; }
+        .modal-container { background: #FFFFFF; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); width: min(820px, 94vw); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; animation: slideUp 0.25s ease; }
+        .modal-header { padding: 18px 22px; border-bottom: 1px solid #F2F3F5; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .modal-title { font-size: 18px; font-weight: 700; color: #1D2129; display: flex; align-items: center; gap: 8px; }
+        .modal-title i { color: #E1251B; }
+        .modal-subtitle { font-size: 14px; color: #94A3B8; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+        .modal-close { width: 32px; height: 32px; border-radius: 6px; border: none; background: transparent; color: #94A3B8; cursor: pointer; transition: background 0.15s, color 0.15s; flex-shrink: 0; }
+        .modal-close:hover { background: #F2F3F5; color: #FF4D4F; }
+        .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+        .modal-body::-webkit-scrollbar { width: 6px; }
+        .modal-body::-webkit-scrollbar-thumb { background: #E5E6EB; border-radius: 3px; }
+        .modal-footer { padding: 14px 22px; border-top: 1px solid #F2F3F5; display: flex; justify-content: flex-end; gap: 8px; background: #FAFBFC; }
+        .modal-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 24px; padding: 16px; background: #FAFBFC; border-radius: 8px; margin-bottom: 16px; border: 1px solid #F2F3F5; }
+        .modal-info-cell { display: flex; flex-direction: column; gap: 4px; }
+        .modal-info-label { font-size: 14px; color: #94A3B8; font-weight: 600; }
+        .modal-info-value { font-size: 15px; color: #1D2129; font-weight: 500; }
+        .modal-section-title { font-size: 15px; font-weight: 700; color: #1D2129; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .modal-section-title i { color: #E1251B; }
+        .execution-sequence { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 15px; color: #1D2129; }
+        .execution-sequence th, .execution-sequence td { padding: 12px 10px; text-align: center; vertical-align: middle; border-bottom: 1px solid #E5E6EB; overflow-wrap: anywhere; }
+        .execution-sequence th { background: #F9FAFB; color: #4E5969; font-weight: 600; }
+        .execution-sequence tbody tr:last-child td { border-bottom: 0; }
+        .execution-sequence .execution-reason { margin-top: 5px; color: #C7352C; font-size: 14px; line-height: 1.5; }
+        .execution-sequence .execution-status { display: inline-flex; padding: 3px 8px; border-radius: 4px; font-size: 14px; white-space: nowrap; background: #F2F3F5; color: #4E5969; }
+        .execution-sequence .execution-status.success { background: #E8F7EE; color: #237B4B; }
+        .execution-sequence .execution-status.failed { background: #FFF0EF; color: #C7352C; }
+        .temp-video-backdrop{z-index:160}.temp-video-modal{width:min(1120px,94vw);max-height:90vh;background:#fff;border-radius:14px;box-shadow:0 26px 80px rgba(15,23,42,.34);overflow:hidden;display:flex;flex-direction:column}.temp-video-head{height:66px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E5E6EB}.temp-video-head b,.temp-video-head span{display:block}.temp-video-head b{font-size:18px;color:#1D2129;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.temp-video-head b i{color:#E1251B;margin-right:7px}.temp-video-head span{font-size:14px;color:#697586;margin-top:4px;font-family:ui-monospace,monospace}.temp-video-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:500px}.temp-video-stage{position:relative;background:#080C12;padding:18px;display:flex;align-items:center;justify-content:center;min-width:0}.temp-video-stage video{display:block;width:100%;height:100%;min-height:440px;max-height:64vh;object-fit:contain;background:#030509;border-radius:8px;box-shadow:0 14px 38px rgba(0,0,0,.38)}.temp-video-caption{position:absolute;left:30px;bottom:30px;padding:7px 10px;border-radius:6px;background:rgba(5,10,18,.76);color:#e8eef8;font-size:14px}.temp-video-caption i{font-size:7px;color:#FF4D4F;margin-right:5px}.temp-video-points{border-left:1px solid #E5E6EB;background:#F9FAFC;padding:0 12px 14px;overflow-y:auto}.temp-video-points-head{height:48px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E5E6EB;margin:0 -12px 10px;padding:0 14px}.temp-video-points-head b{font-size:15px}.temp-video-points-head b i{color:#E1251B;margin-right:5px}.temp-video-points-head span{font-size:14px;color:#86909C}.temp-video-point{width:100%;display:grid;grid-template-columns:30px 1fr 18px;gap:10px;align-items:center;padding:11px 10px;margin-bottom:7px;background:#fff;border:1px solid #E5E6EB;border-radius:8px;text-align:left;cursor:pointer;transition:.18s}.temp-video-point:hover{border-color:#91CAFF;background:#FFF5F5;transform:translateX(-2px)}.temp-video-point em{width:28px;height:28px;border-radius:7px;background:#E8F3FF;color:#E1251B;display:grid;place-items:center;font-size:14px;font-style:normal;font-weight:700}.temp-video-point span b,.temp-video-point span small{display:block}.temp-video-point span b{font-size:14px;color:#1D2129}.temp-video-point span small{font-size:14px;color:#86909C;margin-top:3px;font-family:ui-monospace,monospace}.temp-video-point>i{color:#94A3B8}.temp-video-footer{height:56px;padding:0 20px;border-top:1px solid #E5E6EB;display:flex;align-items:center;justify-content:space-between}.temp-video-footer span{font-size:14px;color:#697586}.temp-video-footer span i{color:#E1251B;margin-right:5px}.temp-video-footer button{height:34px;padding:0 18px;border:1px solid #D9DEE7;background:#fff;color:#4E5969;border-radius:7px;cursor:pointer}.temp-video-footer button:hover{border-color:#E1251B;color:#E1251B}@media(max-width:850px){.temp-video-layout{grid-template-columns:1fr}.temp-video-points{border-left:0;border-top:1px solid #E5E6EB;max-height:220px}.temp-video-stage video{min-height:300px}}
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ====== Toast ====== */
+        .toast-host { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 200; pointer-events: none; }
+        .toast-msg { background: #FFFFFF; border: 1px solid #BFDBFE; color: #E1251B; padding: 10px 18px; border-radius: 8px; font-size: 15px; font-weight: 500; box-shadow: 0 6px 16px rgba(29,33,41,0.12); margin-bottom: 8px; animation: toastIn 0.25s ease-out; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ====== 空状态 ====== */
+        .empty-state { padding: 60px 20px; text-align: center; color: #94A3B8; }
+        .empty-state i { font-size: 50px; color: #C9CDD4; margin-bottom: 12px; }
+        .empty-state .title { font-size: 16px; color: #4E5969; font-weight: 500; }
+        .empty-state .sub { font-size: 14px; color: #94A3B8; margin-top: 6px; }
+
+        /* ====== 触发告警 ID 链接 & 只读告警详情弹窗 ====== */
+        .alarm-id-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .alarm-id-link { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; padding: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 600; color: #E1251B; cursor: pointer; text-decoration: none; border-bottom: 1px dashed rgba(225,37,27,0.45); line-height: 1.35; transition: color .15s, border-color .15s; }
+        .alarm-id-link:hover { color: #b91c1c; border-bottom-color: #b91c1c; }
+        .alarm-id-link i { font-size: 12px; opacity: .85; }
+        .alarm-src-chip { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; line-height: 1.6; background: #F2F3F5; color: #4E5969; }
+        .alarm-src-chip.is-camera { background: #EEF4FF; color: #1D4ED8; }
+        .alarm-src-chip.is-robot { background: #FFF1F0; color: #C81E15; }
+        .alarm-copy-btn { border: 1px solid #E5E6EB; background: #fff; color: #6B7280; border-radius: 4px; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 11px; transition: all .15s; }
+        .alarm-copy-btn:hover { color: #E1251B; border-color: #FCA5A5; background: #FFF5F5; }
+
+        .alarm-trace-backdrop { z-index: 120 !important; background: rgba(15, 23, 42, 0.52); }
+        .alarm-trace-modal { width: min(980px, 94vw); max-height: 90vh; background: #fff; border-radius: 14px; box-shadow: 0 24px 64px rgba(15,23,42,0.28); display: flex; flex-direction: column; overflow: hidden; animation: slideUp .18s ease-out; }
+        .alarm-trace-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 22px; border-bottom: 1px solid #E5E6EB; background: #fff; }
+        .alarm-trace-head h3 { margin: 0; font-size: 17px; font-weight: 700; color: #1D2129; display: flex; align-items: center; gap: 8px; }
+        .alarm-trace-body { padding: 18px 22px; overflow-y: auto; background: #F7F8FA; display: flex; flex-direction: column; gap: 14px; }
+        .alarm-trace-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; border: 1px solid #E5E6EB; border-radius: 10px; padding: 11px 16px; }
+        .alarm-trace-banner .t-title { font-size: 16px; font-weight: 700; color: #111827; }
+        .alarm-trace-banner .t-algo { padding: 2px 9px; border-radius: 5px; font-size: 12px; font-weight: 600; background: #FFF1F0; color: #C81E15; border: 1px solid #FFCCC7; }
+        .alarm-trace-banner .t-res { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 5px; font-size: 12px; font-weight: 600; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+        .alarm-trace-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+        @media (max-width: 820px) { .alarm-trace-grid { grid-template-columns: 1fr; } }
+        .alarm-trace-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .alarm-trace-photo { position: relative; flex: 1; min-height: 300px; border-radius: 10px; overflow: hidden; background: #0F172A; border: 1px solid #E5E6EB; display: flex; align-items: center; justify-content: center; }
+        .alarm-trace-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .alarm-trace-dual { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+        .alarm-trace-dual .alarm-trace-photo { min-height: 196px; }
+        .alarm-trace-tag { position: absolute; top: 10px; left: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; background: rgba(15,23,42,0.72); backdrop-filter: blur(4px); }
+        .alarm-trace-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: #F97316; }
+        .alarm-trace-tag.is-visible .dot { background: #38BDF8; }
+        .alarm-trace-noimg { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #94A3B8; padding: 36px 16px; text-align: center; }
+        .alarm-trace-noimg i { font-size: 34px; opacity: .65; }
+        .alarm-trace-card { background: #fff; border: 1px solid #E5E6EB; border-radius: 10px; padding: 14px 16px; }
+        .alarm-trace-card-title { font-size: 14px; font-weight: 700; color: #1D2129; display: flex; align-items: center; gap: 7px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid #F1F5F9; }
+        .alarm-trace-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+        .alarm-trace-info-grid .lbl { font-size: 12px; color: #86909C; margin-bottom: 3px; }
+        .alarm-trace-info-grid .val { font-size: 14px; color: #1D2129; word-break: break-word; }
+        .alarm-trace-info-grid .val.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .alarm-trace-sem { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        .alarm-trace-sem span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 4px; font-size: 12px; background: #F2F3F5; color: #4E5969; }
+        .alarm-trace-map { height: 185px; position: relative; background-color: #EEF2F7; background-image: linear-gradient(rgba(148,163,184,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 24px 24px; }
+        .alarm-trace-pin { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: #E1251B; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(225,37,27,0.22); transform: translate(-50%, -50%); }
+        .alarm-trace-foot { padding: 12px 22px; border-top: 1px solid #E5E6EB; background: #fff; display: flex; justify-content: flex-end; }
+    </style>
+  <link rel="stylesheet" href="jd-unified-theme.css">
+  <script defer src="jd-user-management-data.js?v=20261016-polish3"></script><script defer src="jd-platform-devices.js?v=20261020-camera-tree1"></script><script defer src="jd-user-access.js?v=20261020-camera-tree1"></script><script defer src="jd-user-identity.js?v=20261016-polish3"></script>
+<script defer src="jd-unified-nav.js?v=20261105-no-counts-fixed-nav"></script>
+<link rel="stylesheet" href="jd-core-pages-ui.css">
+<link rel="stylesheet" href="jd-readable-type.css?v=20261012"><link rel="stylesheet" href="jd-business-lists.css?v=20261012-3"><link rel="stylesheet" href="jd-controls-layout.css?v=20261012-4"><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-range3"><script defer src="jd-compact-filters.js?v=20261015-range3"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261016-tip1"><script defer src="jd-operation-tooltip.js?v=20261016-tip1"></script></head>
+<body class="font-inter bg-light-1 text-dark h-screen overflow-hidden flex flex-col jd-sidenav-active jd-core-pages temp-result-page">
+
+    <!-- ============== 统一侧边导航栏 ============== -->
+    <aside class="jd-sidenav" aria-label="统一侧边导航">
+      <div class="jd-sidenav-brand" onclick="toggleSidenav()" title="折叠/展开侧边栏" aria-label="折叠或展开侧边栏">
+        <div class="jd-sidenav-brand-mark">JD</div>
+        <div class="jd-sidenav-brand-text">Robo-IFM平台</div>
+        <i class="fa fa-angle-double-left jd-sidenav-collapse-handle"></i>
+      </div>
+
+      <div class="jd-sidenav-menu">
+        <div class="jd-sidenav-title">设备管理</div>
+        <div class="jd-sidenav-group" data-group="device">
+          <a class="jd-sidenav-item jd-sidenav-parent" href="设备统一管理.html">
+            <i class="fa fa-cube"></i>
+            <span>设备统一管理</span>
+            <i class="fa fa-chevron-down jd-sidenav-caret"></i>
+          </a>
+          <div class="jd-sidenav-sub" id="deviceSub">
+            <a class="jd-sidenav-sub-item" href="设备统一管理.html#robot" data-tab="robot">
+              <i class="fa fa-android"></i>
+              <span>机器人设备管理</span>
+            </a>
+            <a class="jd-sidenav-sub-item" href="设备统一管理.html#camera" data-tab="camera">
+              <i class="fa fa-video-camera"></i>
+              <span>固定摄像头管理</span>
+            </a>
+          <a class="jd-sidenav-sub-item" href="设备统一管理.html#capability" data-tab="capability">
+            <i class="fa fa-connectdevelop"></i>
+            <span>设备接入能力中心</span>
+          </a>
+          </div>
+        </div>
+
+        <!-- 2. 地图服务 -->
+        <div class="jd-sidenav-title">地图服务</div>
+      <a class="jd-sidenav-item" href="统一地图服务.html">
+        <i class="fa fa-map"></i>
+        <span>统一地图服务</span>
+      </a>
+
+        <div class="jd-sidenav-title">任务管理</div>
+        <a class="jd-sidenav-item" href="固定任务.html">
+          <i class="fa fa-clipboard"></i>
+          <span>固定任务</span>
+        </a>
+        <a class="jd-sidenav-item" href="临时任务.html">
+          <i class="fa fa-bolt"></i>
+          <span>事件作业模版</span>
+        </a>
+        <a class="jd-sidenav-item" href="固定任务记录.html">
+          <i class="fa fa-list-alt"></i>
+          <span>固定任务结果</span>
+        </a>
+        <a class="jd-sidenav-item active" href="临时记录.html">
+          <i class="fa fa-history"></i>
+          <span>事件处置结果</span>
+        </a>
+
+
+        <div class="jd-sidenav-title">识别中心</div>
+        <a class="jd-sidenav-item" href="识别结果管理.html">
+          <i class="fa fa-eye"></i>
+          <span>识别结果管理</span>
+        </a>
+
+      </div>
+
+      <div class="jd-sidenav-foot">
+        <div class="jd-sidenav-avatar">A</div>
+        <div class="jd-sidenav-user">
+          <div class="n">Admin</div>
+          <div class="r">超级管理员</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============== 主内容区 ============== -->
+    <main id="app" class="flex-1 container mx-auto px-6 py-6 flex flex-col min-h-0">
+
+        <!-- 页面标题 -->
+        <div class="shrink-0 flex items-end justify-between gap-4 flex-wrap mb-5">
+            <div>
+                <h1 class="text-2xl font-bold text-dark flex items-center gap-2">
+                    <i class="fa fa-history text-primary"></i> 事件处置结果
+                </h1>
+            </div>
+        </div>
+
+        <!-- 综合筛选栏 -->
+        <div class="task-filter-unified bg-white rounded-xl shadow-sm border border-light-2 p-5 mb-5">
+            <div class="flex items-end gap-3 flex-wrap">
+                    <div class="flex flex-col">
+                        <label class="form-label">搜索查询</label>
+                        <div class="relative w-56">
+                            <i class="fa fa-search absolute left-3 top-2.5 text-dark-2/50"></i>
+                            <input type="text" v-model="filters.keyword" @keyup.enter="applyFilters"
+                                   placeholder="搜索任务名称 / 编号 / 告警ID / 关联模版" class="form-input pl-9">
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label">执行设备</label>
+                        <div class="relative w-44">
+                            <i class="fa fa-microchip absolute left-3 top-2.5 text-dark-2/50"></i>
+                            <select v-model="filters.device" class="form-select pl-9 pr-8">
+                                <option value="all">全部设备</option>
+                                <option v-for="device in deviceOptions" :key="device" :value="device">{{ device }}</option>
+                            </select>
+                            <i class="fa fa-chevron-down absolute right-3 top-2.5 text-xs text-dark-2 pointer-events-none"></i>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label">执行状态</label>
+                        <div class="relative w-36">
+                            <select v-model="filters.status" class="form-select pr-8">
+                                <option value="all">全部状态</option>
+                                <option v-for="status in statusOptions" :key="status" :value="status">{{ status }}</option>
+                            </select>
+                            <i class="fa fa-chevron-down absolute right-3 top-2.5 text-xs text-dark-2 pointer-events-none"></i>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label">执行区间</label>
+                        <div class="jd-date-range" role="group" aria-label="执行日期区间">
+                            <input type="date" v-model="filters.startDate" class="border-none bg-transparent text-sm focus:outline-none text-dark cursor-pointer">
+                            <span class="text-dark-2 text-xs">至</span>
+                            <input type="date" v-model="filters.endDate" class="border-none bg-transparent text-sm focus:outline-none text-dark cursor-pointer">
+                        </div>
+                    </div>
+                    <div class="h-8 w-px bg-light-2 mx-2 hidden lg:block"></div>
+                    <div class="flex gap-2">
+                        <button @click="applyFilters" class="px-4 py-1.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all text-sm font-medium shadow-sm h-9 flex items-center justify-center jd-action-btn jd-action-primary"><i class="fa fa-search"></i> 查询</button>
+                        <button @click="resetFilters" class="px-4 py-1.5 bg-white border border-light-2 text-dark-2 rounded-lg hover:text-primary hover:border-primary transition-all text-sm font-medium h-9 flex items-center justify-center jd-action-btn jd-action-secondary"><i class="fa fa-refresh"></i> 重置</button>
+                    </div>
+                </div>
+            </div>
+
+        <!-- 数据面板 -->
+        <div class="data-panel bg-white rounded-xl shadow-sm border border-light-2 flex flex-col flex-1 min-h-0 overflow-hidden jd-unified-list">
+                <!-- 列表工具栏 -->
+                <div class="px-6 py-3 border-b border-light-2 flex items-center justify-between bg-white flex-shrink-0 jd-list-head">
+                    <div class="text-sm text-dark-2 flex items-center gap-2">
+                        <i class="fa fa-list-ul text-primary"></i>
+                        <span>事件处置结果列表</span>
+                        <span class="text-light-3">·</span>
+                        <span class="text-xs">共 <span class="text-primary font-bold">{{ filtered.length }}</span> 条结果</span>
+                    </div>
+                </div>
+
+                <!-- 列表内容 (可滚动) -->
+                <div class="data-scroll scrollbar-thin">
+                    <table v-if="paginated.length > 0" class="data-table w-full text-sm text-left border-collapse min-w-[1080px]">
+                        <thead class="bg-light-1/60 text-dark-2 sticky top-0 z-10">
+                            <tr class="text-xs uppercase tracking-wide">
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">任务ID</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">事件处置</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">关联模版</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">执行设备</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">开始时间</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">结束时间</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">状态</th>
+                                <th class="px-4 py-3.5 font-semibold whitespace-nowrap text-center w-[190px]">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template v-for="t in paginated" :key="t.rId">
+                                <tr class="table-row-hover">
+                                    <td class="row-id">{{ t.rId }}</td>
+                                    <td>
+                                        <div class="font-semibold text-dark">{{ t.displayName }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="rule-pill" :title="t.ruleName">
+                                            <i class="fa fa-bolt"></i>
+                                            <span class="truncate">{{ t.ruleName }}</span>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <i class="fa fa-microchip text-light-3 mr-1 text-xs"></i>
+                                        <span class="text-sm">{{ t.device }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="time-cell">{{ formatDate(t.start) }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="time-cell">{{ formatDate(t.end) }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="pill" :class="statusClass(t.status)">
+                                            <i :class="statusIcon(t.status)"></i> {{ t.status }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="task-record-ops">
+                                            <button class="task-op-icon client-text-operation" data-tooltip="查看详情" aria-label="查看详情" @click="openTaskModal(t)">查看详情</button>
+                                            <button class="task-op-icon client-text-operation" data-tooltip="查看视频" aria-label="查看视频" @click="openVideo(t)">查看视频</button>
+                                            <button v-if="isRunning(t)" class="task-op-icon client-text-operation" data-tooltip="暂停" aria-label="暂停" @click="requestTaskControl(t,'pause')">暂停</button>
+                                            <button v-if="isPaused(t)" class="task-op-icon client-text-operation" data-tooltip="继续" aria-label="继续" @click="requestTaskControl(t,'resume')">继续</button>
+                                            <button v-if="isRunning(t) || isPaused(t)" class="task-op-icon client-text-operation" data-tooltip="取消" aria-label="取消" @click="requestTaskControl(t,'cancel')">取消</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+
+                    <!-- 空状态 -->
+                    <div v-else class="empty-state">
+                        <i class="fa fa-folder-open-o"></i>
+                        <div class="title">未查询到符合条件的事件处置结果</div>
+                        <div class="sub">请调整筛选条件或重置后再试</div>
+                    </div>
+                </div>
+            </div>
+
+                <!-- 分页 -->
+                <div class="jd-list-pagination core-pagination px-6 py-3.5 border border-light-2 rounded-xl flex items-center justify-between bg-white flex-shrink-0">
+                    <div class="text-xs text-dark-2">
+                        共 <span class="text-primary font-bold">{{ filtered.length }}</span> 条结果
+
+
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-light-2 text-dark-2 disabled:opacity-40 hover:border-primary hover:text-primary transition-colors"
+                                :disabled="currentPage === 1" @click="goToPage(currentPage - 1)">
+                            <i class="fa fa-angle-left text-xs"></i>
+                        </button>
+                        <button v-for="p in pageNumbers" :key="p"
+                                :class="p === currentPage
+                                    ? 'w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-white text-sm font-medium shadow-sm'
+                                    : 'w-8 h-8 flex items-center justify-center rounded-lg border border-light-2 text-dark-2 hover:border-primary hover:text-primary transition-colors'"
+                                @click="goToPage(p)">{{ p }}</button>
+                        <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-light-2 text-dark-2 disabled:opacity-40 hover:border-primary hover:text-primary transition-colors"
+                                :disabled="currentPage === totalPages" @click="goToPage(currentPage + 1)">
+                            <i class="fa fa-angle-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+        <div v-if="taskControl.isOpen" class="modal-backdrop" @click.self="closeTaskControl">
+            <div class="modal-container" style="width:min(460px,92vw)" role="dialog" aria-modal="true" aria-labelledby="temp-control-title">
+                <header class="modal-header"><h2 id="temp-control-title" class="modal-title">确认{{ controlLabel(taskControl.action) }}任务</h2><button type="button" class="modal-close" aria-label="关闭" @click="closeTaskControl"><i class="fa fa-times"></i></button></header>
+                <div class="modal-body"><p class="text-base font-medium">{{ taskControl.task?.displayName }}</p><p class="text-sm text-dark-2 mt-3">{{ taskControl.action === 'cancel' ? '取消后，本次任务不再继续执行。已经产生的执行结果将保留。' : taskControl.action === 'pause' ? '暂停本次执行，保留当前执行进度，后续可继续。' : '继续本次执行，沿用暂停前的执行进度。' }}</p></div>
+                <footer class="modal-footer"><button type="button" class="btn-secondary" @click="closeTaskControl">返回</button><button type="button" class="btn-primary" @click="confirmTaskControl">确认{{ controlLabel(taskControl.action) }}</button></footer>
+            </div>
+        </div>
+
+        <!-- ============== 查看详情弹窗 ============== -->
+        <div v-if="modalTask" class="modal-backdrop" @click.self="closeTaskModal">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <div class="min-w-0 flex-1">
+                        <h2 class="modal-title">
+                            <i class="fa fa-bolt"></i>
+                            <span class="truncate">{{ modalTask.displayName }}</span>
+                        </h2>
+                        <div class="modal-subtitle">任务ID: {{ modalTask.rId }} · 触发依据 {{ modalTask.triggerRef }}</div>
+                    </div>
+                    <button @click="closeTaskModal" class="modal-close" title="关闭">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <!-- 基础信息网格 -->
+                    <div class="modal-info-grid">
+                        <div class="modal-info-cell">
+                            <span class="modal-info-label">关联模版</span>
+                            <span class="modal-info-value">{{ modalTask.ruleName }}</span>
+                        </div>
+                        <div class="modal-info-cell">
+                            <span class="modal-info-label">执行设备</span>
+                            <span class="modal-info-value">
+                                <i class="fa fa-microchip text-light-3 mr-1 text-xs"></i>{{ modalTask.device }}
+                            </span>
+                        </div>
+                        <div class="modal-info-cell">
+                            <span class="modal-info-label">开始时间</span>
+                            <span class="modal-info-value font-mono">{{ modalTask.start }}</span>
+                        </div>
+                        <div class="modal-info-cell">
+                            <span class="modal-info-label">结束时间</span>
+                            <span class="modal-info-value font-mono">{{ modalTask.end }}</span>
+                        </div>
+                        <div class="modal-info-cell">
+                            <span class="modal-info-label">执行状态</span>
+                            <span class="modal-info-value">
+                                <span class="pill" :class="statusClass(modalTask.status)">
+                                    <i :class="statusIcon(modalTask.status)"></i> {{ modalTask.status }}
+                                </span>
+                            </span>
+                        </div>
+                        <div class="modal-info-cell">
+                            <span class="modal-info-label">触发告警ID</span>
+                            <span class="modal-info-value">
+                                <span v-if="modalTask.triggerRef" class="alarm-id-wrap">
+                                    <button type="button" class="alarm-id-link" @click="openAlarmDetail(modalTask.triggerRef)" title="点击查看关联告警详情">
+                                        <span>{{ modalTask.triggerRef }}</span>
+                                        <i class="fa fa-external-link"></i>
+                                    </button>
+                                    <span :class="['alarm-src-chip', alarmSourceType(modalTask.triggerRef) === 'camera' ? 'is-camera' : 'is-robot']">
+                                        {{ alarmSourceType(modalTask.triggerRef) === 'camera' ? '固定摄像头' : '机器人识别' }}
+                                    </span>
+                                    <button type="button" class="alarm-copy-btn" @click="copyAlarmId(modalTask.triggerRef)" title="复制告警ID" aria-label="复制告警ID">
+                                        <i class="fa fa-copy"></i>
+                                    </button>
+                                </span>
+                                <span v-else style="color:#9ca3af;">—</span>
+                            </span>
+                        </div>
+                    </div>
+                    <h3 class="modal-section-title"><i class="fa fa-list-ol"></i> 动作执行序列</h3>
+                    <table class="execution-sequence" aria-label="本次事件处置动作执行序列">
+                        <thead><tr><th style="width:10%">序号</th><th style="width:25%">执行动作</th><th style="width:65%">动作参数</th></tr></thead>
+                        <tbody>
+                            <tr v-for="(step, index) in (modalTask.steps || [])" :key="index">
+                                <td>{{ index + 1 }}</td>
+                                <td>{{ step.name || step.text }}</td>
+                                <td>{{ step.params || '无需配置参数' }}</td>
+                            </tr>
+                            <tr v-if="!modalTask.steps?.length"><td colspan="3">本次任务暂无动作序列</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button @click="closeTaskModal"
+                            class="px-5 py-1.5 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                        关闭
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============== 关联告警只读详情弹窗 ============== -->
+        <div v-if="traceAlarm" class="modal-backdrop alarm-trace-backdrop" @click.self="closeAlarmDetail">
+            <div class="alarm-trace-modal" role="dialog" aria-modal="true">
+                <div class="alarm-trace-head">
+                    <h3>
+                        <i :class="traceAlarm.source === 'normal' ? 'fa fa-video-camera' : 'fa fa-exclamation-triangle'" :style="traceAlarm.source === 'normal' ? 'color:#E1251B;' : 'color:#ea580c;'"></i>
+                        {{ traceAlarm.source === 'normal' ? '固定摄像头识别告警详情' : '机器人识别结果详情' }}
+                    </h3>
+                    <button type="button" @click="closeAlarmDetail" class="modal-close" title="关闭"><i class="fa fa-times"></i></button>
+                </div>
+                <div class="alarm-trace-body">
+                    <div class="alarm-trace-banner">
+                        <span class="t-title">{{ traceAlarm.algoName }}</span>
+                        <span class="t-algo">{{ traceAlarm.source === 'normal' ? '固定摄像头识别告警' : '机器人识别结果' }}</span>
+                        <span class="t-res"><i class="fa fa-exclamation-triangle"></i> 异常</span>
+                        <span style="margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#6b7280; background:#f3f4f6; border:1px solid #e5e7eb; padding:3px 10px; border-radius:6px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">
+                            <span style="color:#9ca3af;">{{ traceAlarm.source === 'normal' ? '告警ID' : '识别ID' }}</span>
+                            <strong style="color:#1f2937; font-weight:600;">{{ traceAlarm.id }}</strong>
+                        </span>
+                    </div>
+                    <div class="alarm-trace-grid">
+                        <div class="alarm-trace-col">
+                            <template v-if="traceAlarm.infraredImg || traceAlarm.visibleImg">
+                                <div class="alarm-trace-dual">
+                                    <div class="alarm-trace-photo">
+                                        <span class="alarm-trace-tag"><span class="dot"></span>红外图</span>
+                                        <img v-if="traceAlarm.infraredImg" :src="traceAlarm.infraredImg" alt="红外热成像抓拍">
+                                        <div v-else class="alarm-trace-noimg"><i class="fa fa-image"></i><span>暂无红外抓拍图片</span></div>
+                                    </div>
+                                    <div class="alarm-trace-photo">
+                                        <span class="alarm-trace-tag is-visible"><span class="dot"></span>可见光图</span>
+                                        <img v-if="traceAlarm.visibleImg" :src="traceAlarm.visibleImg" alt="可见光抓拍">
+                                        <div v-else class="alarm-trace-noimg"><i class="fa fa-image"></i><span>暂无可见光抓拍图片</span></div>
+                                    </div>
+                                </div>
+                                <div style="text-align:center; font-size:12px; color:#86909C;">红外热成像与可见光同步抓拍</div>
+                            </template>
+                            <template v-else>
+                                <div class="alarm-trace-photo">
+                                    <img v-if="traceAlarm.img" :src="traceAlarm.img" alt="告警现场抓拍">
+                                    <div v-else class="alarm-trace-noimg">
+                                        <i class="fa fa-image"></i>
+                                        <span>暂无现场抓拍图片</span>
+                                        <span style="font-size:12px; color:#64748B;">摄像头抓拍失败 / 视频截图不可用</span>
+                                    </div>
+                                </div>
+                                <div style="text-align:center; font-size:12px; color:#86909C;">{{ traceAlarm.img ? '告警现场高清抓拍' : '该记录暂无可用图片' }}</div>
+                            </template>
+                        </div>
+                        <div class="alarm-trace-col">
+                            <div class="alarm-trace-card">
+                                <div class="alarm-trace-card-title"><i class="fa fa-info-circle" style="color:#E1251B;"></i> 基本信息</div>
+                                <div class="alarm-trace-info-grid">
+                                    <div>
+                                        <div class="lbl">识别算法</div>
+                                        <div class="val" style="font-weight:600;">{{ traceAlarm.algoName }}</div>
+                                    </div>
+                                    <div v-if="traceAlarm.source === 'task'">
+                                        <div class="lbl">识别结果</div>
+                                        <div class="val"><span style="color:#DC2626; font-weight:600;"><i class="fa fa-exclamation-triangle"></i> 异常</span></div>
+                                    </div>
+                                    <div v-if="traceAlarm.maxTemp">
+                                        <div class="lbl">最高温度</div>
+                                        <div class="val mono" style="font-weight:700; color:#DC2626;">{{ traceAlarm.maxTemp }}</div>
+                                    </div>
+                                    <div v-if="traceAlarm.tempThreshold">
+                                        <div class="lbl">温度阈值</div>
+                                        <div class="val mono" style="font-weight:600; color:#374151;">{{ traceAlarm.tempThreshold }}</div>
+                                    </div>
+                                    <div>
+                                        <div class="lbl">{{ traceAlarm.source === 'normal' ? '识别时间' : '发生时间' }}</div>
+                                        <div class="val mono">{{ traceAlarm.time }}</div>
+                                    </div>
+                                    <div>
+                                        <div class="lbl">发现设备</div>
+                                        <div class="val" style="font-weight:600;">{{ traceAlarm.device }}</div>
+                                    </div>
+                                    <div v-if="traceAlarm.source === 'task' && traceAlarm.taskName">
+                                        <div class="lbl">关联任务</div>
+                                        <div class="val"><i class="fa fa-tasks" style="color:#9ca3af; margin-right:4px;"></i>{{ traceAlarm.taskName }}</div>
+                                    </div>
+                                    <div>
+                                        <div class="lbl">关联地图</div>
+                                        <div class="val"><i class="fa fa-map-marker" style="color:#9ca3af; margin-right:4px;"></i>{{ traceAlarm.map || '—' }}</div>
+                                        <div v-if="traceAlarm.semantics?.length" class="alarm-trace-sem">
+                                            <span v-for="s in traceAlarm.semantics" :key="s"><i class="fa fa-map-signs"></i>{{ s }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alarm-trace-card" style="padding:0; overflow:hidden;">
+                                <div class="alarm-trace-card-title" style="padding:11px 16px; margin-bottom:0;">
+                                    <i class="fa fa-crosshairs" style="color:#E1251B;"></i> 定位地图
+                                    <span style="margin-left:auto; font-size:12px; color:#9ca3af; font-weight:normal;">{{ traceAlarm.map || '马驹桥园区·园区总图' }}</span>
+                                </div>
+                                <div class="alarm-trace-map"><div class="alarm-trace-pin"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="alarm-trace-foot">
+                    <button type="button" @click="closeAlarmDetail" class="px-5 py-1.5 bg-white border border-light-2 text-dark rounded-lg text-sm font-medium hover:border-primary hover:text-primary transition-colors">关闭</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============== 事件处置全程录像 ============== -->
+        <div v-if="videoTask" class="modal-backdrop temp-video-backdrop" @click.self="closeVideo">
+            <div class="temp-video-modal">
+                <header class="temp-video-head">
+                    <div class="min-w-0"><b><i class="fa fa-file-video-o"></i> {{ videoTask.displayName }}</b><span>{{ videoTask.device }} · {{ videoTask.start }} 至 {{ videoTask.end }}</span></div>
+                    <button @click="closeVideo" class="modal-close" title="关闭"><i class="fa fa-times"></i></button>
+                </header>
+                <div class="temp-video-layout" style="grid-template-columns: minmax(0, 1fr);">
+                    <section class="temp-video-stage">
+                        <video ref="videoPlayer" controls autoplay preload="metadata"><source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">您的浏览器不支持视频播放。</video>
+                        <div class="temp-video-caption"><i class="fa fa-circle"></i> 全程录像</div>
+                    </section>
+                </div>
+                <footer class="temp-video-footer"><span><i class="fa fa-link"></i> 联动规则：{{ videoTask.ruleName }}</span><button @click="closeVideo">关闭</button></footer>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast 容器 -->
+    <div class="toast-host" id="toastHost"></div>
+
+    <script>
+        // ====== 侧边栏折叠/展开 ======
+        (function(){
+            function applyState(collapsed){
+                var nav = document.querySelector('.jd-sidenav');
+                if (nav) nav.classList.toggle('collapsed', collapsed);
+                document.body.classList.toggle('sidenav-collapsed', collapsed);
+            }
+            window.toggleSidenav = function(){
+                var nav = document.querySelector('.jd-sidenav');
+                if (!nav) return;
+                var collapsed = !nav.classList.contains('collapsed');
+                applyState(collapsed);
+                try { localStorage.setItem('jd-sidenav-collapsed', collapsed ? '1' : '0'); } catch(e){}
+            };
+            try {
+                if (localStorage.getItem('jd-sidenav-collapsed') === '1') applyState(true);
+            } catch(e){}
+        })();
+
+        // 事件处置由上层业务平台二次确认后，按照事件作业模版下发；动作记录为此次执行快照。
+        const mockTempTasks = [
+    {
+        "rId": "TR001",
+        "name": "1号月台烟火告警处置",
+        "ruleName": "1号月台烟火告警处置",
+        "triggerRef": "CAM-20261216-0003",
+        "device": "智元 D1 MAX 巡检狗 01",
+        "start": "2026-10-09 09:45:23",
+        "end": "2026-10-09 09:53:23",
+        "duration": "8分",
+        "status": "已完成",
+        "totalSteps": 3,
+        "successSteps": 3,
+        "failedSteps": 0,
+        "steps": [
+            {
+                "text": "前往月台消防区",
+                "result": "success",
+                "time": "09:45:23"
+            },
+            {
+                "text": "拍照取证3张",
+                "result": "success",
+                "time": "09:53:23"
+            },
+            {
+                "text": "声光警示60秒，安保人员到场",
+                "result": "success",
+                "time": "09:53:23"
+            }
+        ]
+    },
+    {
+        "rId": "TR002",
+        "name": "北门人员入侵处置",
+        "ruleName": "北门人员入侵处置",
+        "triggerRef": "CAM-20261216-0001",
+        "device": "万为巡逻车 01",
+        "start": "2026-10-09 03:12:54",
+        "end": "2026-10-09 03:20:54",
+        "duration": "8分",
+        "status": "已完成",
+        "totalSteps": 3,
+        "successSteps": 3,
+        "failedSteps": 0,
+        "steps": [
+            {
+                "text": "前往北门缓冲区",
+                "result": "success",
+                "time": "03:12:54"
+            },
+            {
+                "text": "录制视频30秒",
+                "result": "success",
+                "time": "03:20:54"
+            },
+            {
+                "text": "语音喊话2次，通知人员离开",
+                "result": "success",
+                "time": "03:20:54"
+            }
+        ]
+    },
+    {
+        "rId": "TR003",
+        "name": "消防通道占用应急处置",
+        "ruleName": "消防通道占用应急处置",
+        "triggerRef": "CAM-20261215-0001",
+        "device": "九识无人车 01",
+        "start": "2026-10-09 10:15:00",
+        "end": "2026-10-09 10:18:00",
+        "duration": "3分",
+        "status": "执行失败",
+        "totalSteps": 3,
+        "successSteps": 1,
+        "failedSteps": 1,
+        "steps": [
+            {
+                "text": "接收任务，装载警示标识牌",
+                "result": "success",
+                "time": "10:15:00"
+            },
+            {
+                "text": "前往东侧消防通道",
+                "result": "failed",
+                "time": "10:18:00",
+                "failReason": "消防通道被货车占用，设备安全停车"
+            },
+            {
+                "text": "安全停车，等待人工清障",
+                "result": "failed",
+                "time": "10:18:00",
+                "failReason": "消防通道被货车占用，设备安全停车"
+            }
+        ]
+    },
+    {
+        "rId": "TR004",
+        "name": "2号月台垃圾清扫处置",
+        "ruleName": "2号月台垃圾清扫处置",
+        "triggerRef": "ROB-20261216-0003",
+        "device": "有鹿清洁车 01",
+        "start": "2026-10-09 14:32:08",
+        "end": "2026-10-09 14:51:24",
+        "duration": "19分16秒",
+        "status": "已完成",
+        "totalSteps": 3,
+        "successSteps": 3,
+        "failedSteps": 0,
+        "steps": [
+            {
+                "text": "前往2号仓库月台",
+                "result": "success",
+                "time": "14:32:08"
+            },
+            {
+                "text": "区域清扫，避让装卸车辆",
+                "result": "success",
+                "time": "14:51:24"
+            },
+            {
+                "text": "拍照2张，上传清扫后现场",
+                "result": "success",
+                "time": "14:51:24"
+            }
+        ]
+    }
+];
+
+        const tempTaskBusinessNames = {"TR001":["1号仓库月台消防区","烟火告警自动处理"],"TR002":["北门缓冲区","人员入侵自动处理"],"TR003":["东侧消防通道","消防通道占用自动处理"],"TR004":["2号仓库装卸月台","垃圾堆积自动处理"]};
+        const executedTaskActions = {
+            TR001: [
+                { name: '云台拍照', params: '拍照张数：3张', result: 'success', time: '09:51:23' },
+                { name: '红蓝灯警示', params: '持续时长：60秒', result: 'success', time: '09:51:30' },
+                { name: '喊话', params: '内容：请远离烟火区域，保持消防通道畅通；循环次数：2次', result: 'success', time: '09:52:30' }
+            ],
+            TR002: [
+                { name: '云台录像', params: '录制时长：30秒', result: 'success', time: '03:18:00' },
+                { name: '喊话', params: '内容：请离开北门缓冲区；循环次数：2次', result: 'success', time: '03:18:30' },
+                { name: '双向对讲', params: '持续时长：60秒', result: 'success', time: '03:19:00' }
+            ],
+            TR003: [
+                { name: '云台拍照', params: '拍照张数：3张', result: 'failed', time: '10:18:00', failReason: '消防通道被货车占用，设备未到达现场，拍照动作未完成' },
+                { name: '爆闪', params: '持续时长：20秒', result: 'skipped', time: null, failReason: '任务已中止，后续动作未执行' }
+            ],
+            TR004: [
+                { name: '照明', params: '开启时长：60秒', result: 'success', time: '14:49:30' },
+                { name: '云台拍照', params: '拍照张数：2张', result: 'success', time: '14:50:30' },
+                { name: '双向对讲', params: '持续时长：30秒', result: 'success', time: '14:50:50' }
+            ]
+        };
+        mockTempTasks.forEach(task => {
+            const business = tempTaskBusinessNames[task.rId] || ['未知地点','临时事件自动处理'];
+            const sourceSteps = executedTaskActions[task.rId] || task.steps || [];
+            task.location = business[0];
+            task.ruleName = business[1];
+            task.eventName = business[1].replace(/自动处理$/,'');
+            task.displayName = `${task.location} · ${task.eventName}`;
+            task.steps = sourceSteps;
+            task.totalSteps = sourceSteps.length;
+            task.successSteps = sourceSteps.filter(step => step.result === 'success').length;
+            task.failedSteps = sourceSteps.filter(step => step.result === 'failed').length;
+        });
+
+        // Active execution examples make state-dependent controls visible in the prototype.
+        mockTempTasks.push(
+            {...mockTempTasks[0],rId:'TR005',triggerRef:'ROB-20261221-0001',start:'2026-10-13 10:20:00',end:'—',duration:'—',status:'进行中',steps:mockTempTasks[0].steps.map(({name,params})=>({name,params}))},
+            {...mockTempTasks[1],rId:'TR006',triggerRef:'CAM-20261216-0002',start:'2026-10-13 09:50:00',end:'—',duration:'—',status:'暂停中',steps:mockTempTasks[1].steps.map(({name,params})=>({name,params}))}
+        );
+
+        // ====== Vue 3 应用 ======
+        // 与识别中心一致的告警索引，供事件处置详情内点击触发告警ID直接弹窗追溯
+        const alarmDetailCatalog = {
+            'CAM-20261216-0003': { id: 'CAM-20261216-0003', source: 'normal', algoName: '烟火', device: '1号月台固定摄像头 05', time: '2026-12-16 15:24:19', map: '马驹桥园区·园区总图', semantics: ['装卸月台', '物流园区'], img: '' },
+            'CAM-20261216-0002': { id: 'CAM-20261216-0002', source: 'normal', algoName: '抽烟', device: '北门固定摄像头 01', time: '2026-12-16 13:47:05', map: '马驹桥园区·园区总图', semantics: ['北门禁烟区', '物流园区'], img: '' },
+            'CAM-20261216-0001': { id: 'CAM-20261216-0001', source: 'normal', algoName: '人员聚集', device: '北门固定摄像头 01', time: '2026-12-16 11:09:44', map: '马驹桥园区·园区总图', semantics: ['北门缓冲区', '物流园区'], img: '' },
+            'CAM-20261215-0002': { id: 'CAM-20261215-0002', source: 'normal', algoName: '道路垃圾', device: '消防通道固定摄像头 03', time: '2026-12-15 18:33:51', map: '马驹桥园区·园区总图', semantics: ['消防通道', '物流园区'], img: '' },
+            'CAM-20261215-0001': { id: 'CAM-20261215-0001', source: 'normal', algoName: '违停', device: '货车停车区固定摄像头 02', time: '2026-12-15 15:16:28', map: '马驹桥园区·园区总图', semantics: ['停车区入口', '物流园区'], img: '' },
+            'ROB-20261221-0001': { id: 'ROB-20261221-0001', source: 'task', algoName: '温度上报', device: '智元 D1 MAX 巡检狗 01', time: '2026-12-21 10:18:42', taskName: '高压配电室红外测温巡检', map: '马驹桥园区·园区总图', semantics: ['1号配电室', '高压开关柜区'], maxTemp: '78.6℃', tempThreshold: '0℃ ~ 65.0℃', infraredImg: 'camera-card-assets/power-room-infrared.jpg', visibleImg: 'camera-card-assets/power-room.jpg' },
+            'ROB-20261216-0003': { id: 'ROB-20261216-0003', source: 'task', algoName: '道路垃圾', device: '万为巡逻车 01', time: '2026-12-16 10:37:54', taskName: '消防通道巡逻', map: '马驹桥园区·园区总图', semantics: ['消防通道', '物流作业区'], img: '' }
+        };
+
+        const { createApp, ref, computed, reactive } = Vue;
+        createApp({
+            setup() {
+                const currentPage = ref(1);
+                const taskRecords = reactive(mockTempTasks);
+                const taskControl = reactive({isOpen:false,task:null,action:''});
+                const pageSize = 10;
+                const modalTask = ref(null);
+                const traceAlarm = ref(null);
+                const videoTask = ref(null);
+                const videoPlayer = ref(null);
+
+                const filters = reactive({
+                    keyword: '', device: 'all', status: 'all',
+                    startDate: '', endDate: ''
+                });
+
+                const deviceOptions=computed(()=>[...new Set(taskRecords.map(task=>task.device).filter(Boolean))]);
+                const statusOptions=computed(()=>[...new Set(taskRecords.map(task=>task.status).filter(Boolean))]);
+                const filtered = computed(() => {
+                    const kw = filters.keyword.toLowerCase().trim();
+                    return taskRecords.filter(t => {
+                        if (filters.device !== 'all' && t.device !== filters.device) return false;
+                        if (filters.status !== 'all' && t.status !== filters.status) return false;
+                        if (filters.startDate && t.start < filters.startDate) return false;
+                        if (filters.endDate && t.start > filters.endDate + ' 23:59:59') return false;
+                        if (kw) {
+                            const hay = (t.rId + ' ' + t.displayName + ' ' + t.ruleName + ' ' + (t.triggerRef || '')).toLowerCase();
+                            if (!hay.includes(kw)) return false;
+                        }
+                        return true;
+                    });
+                });
+
+                const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / pageSize)));
+
+                const paginated = computed(() => {
+                    const start = (currentPage.value - 1) * pageSize;
+                    return filtered.value.slice(start, start + pageSize);
+                });
+
+                const pageNumbers = computed(() => {
+                    const total = totalPages.value;
+                    const cur = currentPage.value;
+                    const pages = [];
+                    if (total <= 7) {
+                        for (let i = 1; i <= total; i++) pages.push(i);
+                    } else {
+                        pages.push(1);
+                        if (cur > 3) pages.push('...');
+                        for (let i = Math.max(2, cur - 1); i <= Math.min(total - 1, cur + 1); i++) pages.push(i);
+                        if (cur < total - 2) pages.push('...');
+                        pages.push(total);
+                    }
+                    return pages;
+                });
+
+                function isRunning(t){return ['进行中','执行中'].includes(t.status);}
+                function isPaused(t){return ['暂停中','已暂停'].includes(t.status);}
+                function controlLabel(action){return {pause:'暂停',resume:'继续',cancel:'取消'}[action]||'';}
+                function taskControlAllowed(t,action){return action==='pause'?isRunning(t):action==='resume'?isPaused(t):action==='cancel'&&(isRunning(t)||isPaused(t));}
+                function requestTaskControl(t,action){if(!taskControlAllowed(t,action))return showToast('任务状态已变化，请重新查看');taskControl.task=t;taskControl.action=action;taskControl.isOpen=true;}
+                function closeTaskControl(){taskControl.isOpen=false;taskControl.task=null;taskControl.action='';}
+                function confirmTaskControl(){
+                    const t=taskControl.task,action=taskControl.action;if(!t)return;
+                    if(!taskControlAllowed(t,action)){closeTaskControl();return showToast('任务状态已变化，请重新查看');}
+                    const label=controlLabel(action);t.status=action==='pause'?'暂停中':action==='resume'?'进行中':'已取消';t.end=action==='cancel'?new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai',hour12:false}):'—';
+                    closeTaskControl();if(currentPage.value>totalPages.value)currentPage.value=totalPages.value;showToast('任务已'+label+'（原型模拟）');
+                }
+
+                function openTaskModal(t) {
+                    modalTask.value = t;
+                }
+
+                function closeTaskModal() {
+                    modalTask.value = null;
+                    traceAlarm.value = null;
+                }
+
+                function alarmSourceType(id) {
+                    return String(id || '').startsWith('CAM-') ? 'camera' : 'robot';
+                }
+
+                function openAlarmDetail(id) {
+                    const hit = alarmDetailCatalog[id];
+                    if (!hit) {
+                        showToast('未找到该告警记录或无查看权限');
+                        return;
+                    }
+                    traceAlarm.value = hit;
+                }
+
+                function closeAlarmDetail() {
+                    traceAlarm.value = null;
+                }
+
+                function copyAlarmId(id) {
+                    if (!id) return;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(id).then(() => showToast('已复制告警ID：' + id)).catch(() => showToast('告警ID：' + id));
+                    } else {
+                        showToast('告警ID：' + id);
+                    }
+                }
+
+                function openVideo(t) { videoTask.value = t; }
+                function closeVideo() {
+                    if (videoPlayer.value) { try { videoPlayer.value.pause(); } catch(e){} }
+                    videoTask.value = null;
+                }
+
+                function applyFilters() {
+                    currentPage.value = 1;
+                }
+
+                function resetFilters() {
+                    filters.keyword = '';
+                    filters.device = 'all';
+                    filters.status = 'all';
+                    filters.startDate = '';
+                    filters.endDate = '';
+                    currentPage.value = 1;
+                }
+
+                function goToPage(p) {
+                    if (typeof p !== 'number') return;
+                    if (p < 1 || p > totalPages.value) return;
+                    currentPage.value = p;
+                }
+
+                function formatDate(s) { return s || '—'; }
+                function formatTime(s) { return s ? s.slice(11, 19) : ''; }
+
+                function statusClass(s) {
+                    return {
+                        '已完成': 'pill-success',
+                        '进行中': 'pill-primary',
+                        '执行中': 'pill-primary',
+                        '暂停中': 'pill-warning',
+                        '已暂停': 'pill-warning',
+                        '执行失败': 'pill-danger',
+                        '失败': 'pill-danger',
+                        '异常中止': 'pill-warning',
+                        '已取消': 'pill-neutral'
+                    }[s] || 'pill-neutral';
+                }
+
+                function statusIcon(s) {
+                    return {
+                        '已完成': 'fa fa-check-circle',
+                        '进行中': 'fa fa-spinner',
+                        '执行中': 'fa fa-spinner',
+                        '暂停中': 'fa fa-pause-circle',
+                        '已暂停': 'fa fa-pause-circle',
+                        '执行失败': 'fa fa-times-circle',
+                        '失败': 'fa fa-times-circle',
+                        '异常中止': 'fa fa-exclamation-circle',
+                        '已取消': 'fa fa-ban'
+                    }[s] || 'fa fa-circle';
+                }
+
+                function showToast(msg) {
+                    const host = document.getElementById('toastHost');
+                    if (!host) return;
+                    const el = document.createElement('div');
+                    el.className = 'toast-msg';
+                    el.textContent = msg;
+                    host.appendChild(el);
+                    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; }, 1800);
+                    setTimeout(() => { el.remove(); }, 2200);
+                }
+
+                return {
+                    currentPage, modalTask, traceAlarm, videoTask, videoPlayer, taskControl,
+                    isRunning, isPaused, controlLabel, requestTaskControl, closeTaskControl, confirmTaskControl,
+                    filters, filtered, paginated, totalPages, pageNumbers, deviceOptions, statusOptions,
+                    openTaskModal, closeTaskModal, openAlarmDetail, closeAlarmDetail, alarmSourceType, copyAlarmId,
+                    openVideo, closeVideo,
+                    applyFilters, resetFilters, goToPage,
+                    formatDate, formatTime,
+                    statusClass, statusIcon,
+                    showToast
+                };
+            }
+        }).mount('#app');
+
+        // ================= 各 group accordion + 自动展开/高亮 =================
+        (function(){
+            var decodedPath = (function(p){try{return decodeURIComponent(p);}catch(e){return p;}})(location.pathname);
+
+            // 路径 → 对应 group 自动展开
+            var groupByFile = {
+                'device':   /设备统一管理\.html$/,
+                'ai':       /AI中心\.html$/,
+                'dispatch': /调度引擎\.html$/,
+                'map':      /统一地图服务\.html$/
+            };
+
+            document.querySelectorAll('.jd-sidenav-group').forEach(function(group){
+                var name = group.getAttribute('data-group');
+                if (!name) return;
+                var parent = group.querySelector('.jd-sidenav-parent');
+                var sub = group.querySelector('.jd-sidenav-sub');
+                if (!parent || !sub) return;
+
+                var rx = groupByFile[name];
+                if (rx && rx.test(decodedPath)) {
+                    parent.classList.add('expanded');
+                    sub.classList.add('open');
+
+                    var hash = (location.hash || '').replace('#','');
+                    var viewParam = new URLSearchParams(location.search).get('view');
+                    var target = hash || viewParam;
+                    if (target) {
+                        var active = sub.querySelector('[data-tab="' + target + '"], [data-view="' + target + '"]');
+                        if (active) active.classList.add('active');
+                    }
+                }
+
+                parent.addEventListener('click', function(e){
+                    if (e.target.closest('.jd-sidenav-sub-item')) return;
+                    e.preventDefault();
+                    parent.classList.toggle('expanded');
+                    sub.classList.toggle('open');
+                });
+                sub.querySelectorAll('.jd-sidenav-sub-item').forEach(function(a){
+                    a.addEventListener('click', function(){
+                        sub.querySelectorAll('.jd-sidenav-sub-item').forEach(function(x){ x.classList.remove('active'); });
+                        this.classList.add('active');
+                        parent.classList.add('expanded');
+                        sub.classList.add('open');
+                    });
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

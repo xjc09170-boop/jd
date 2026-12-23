@@ -1,0 +1,474 @@
+.jd-cockpit-control,.jd-cockpit-dialog button,.ww-map-tool,.ww-map-action{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+ background:#102439;border:1px solid #315679;border-radius:6px;color:#d8e8ff;
+ font-size:12px;padding:6px 10px;cursor:pointer;
+}
+.jd-cockpit-control:hover:not(:disabled),.ww-map-tool:hover,.ww-map-action:hover:not(:disabled){background:#19344f}
+.jd-cockpit-control:disabled,.ww-map-action:disabled{opacity:.48;cursor:not-allowed}
+.jd-cockpit-control.is-active{border-color:#35c4c0;color:#78e3de}
+.jiushi-cockpit main{flex-direction:row;gap:12px}
+.jiushi-cockpit .cockpit-grid,.jiushi-cockpit :is(.left-col,.right-col){min-width:0}
+.jiushi-ptz.periph-panel{
+  position:relative;flex:0 0 clamp(248px,24vw,328px);gap:0;padding:0;
+  border-color:rgba(74,144,226,.45);border-radius:12px;background:#081827;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+.jiushi-ptz[hidden],.jd-intercom-indicator[hidden],
+.ww-map-target[hidden],.ww-map-action[hidden]{display:none}
+.jiushi-control-toggle{
+  display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;
+  min-height:32px;padding:0 10px;border:1px solid rgba(74,144,226,.48);
+  background:#0c2036;color:#bddaff;border-radius:8px;font-size:12px;
+}
+.jiushi-return-standby:focus-visible{outline:2px solid #99c4fa;outline-offset:2px}
+.jiushi-control-toggle[aria-expanded=true]{background:#143253;border-color:#5b9fe7;color:#e1efff}
+.jiushi-ptz .panel-head{height:44px;padding:7px 12px}
+.jiushi-ptz .panel-head h2{margin:0;color:#e3efff;font-size:13px;font-weight:600}
+.jiushi-ptz-toggle{
+  display:grid;place-items:center;width:28px;height:28px;color:#9ecbff;
+  border:1px solid rgba(74,144,226,.35);border-radius:6px;cursor:pointer;
+}
+.jiushi-ptz-toggle:hover{background:#19344f}
+.jiushi-ptz :is(button,select):focus-visible,.jiushi-control-toggle:focus-visible,
+.jd-intercom-quick-stop:focus-visible{outline:2px solid #99c4fa;outline-offset:2px}
+.jiushi-control-body{
+ display:flex;flex:1;flex-direction:column;gap:10px;min-height:0;padding:10px;
+ overflow:hidden;min-width:0;align-items:stretch;
+}
+.jiushi-ptz .jiushi-control-body .periph-content{height:auto;min-height:0;align-self:stretch;justify-content:flex-start;gap:10px}
+.jiushi-ptz .ptz-pad{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,30px);gap:5px}
+.jiushi-ptz .ptz-zoom{align-self:center;margin:0;max-width:none;width:auto}
+.jiushi-ptz .ptz-zoom-btn{font-size:10px;gap:4px;padding:4px 6px}
+.jiushi-ptz .ptz-zoom-btn iconify-icon{font-size:12px}
+.jiushi-ptz-state{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.jiushi-ptz button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:760px){
+  .jiushi-cockpit #cockpitHeader{height:auto;min-height:68px;flex-wrap:wrap;padding-block:8px}
+  .jiushi-cockpit #cockpitHeader > .ml-auto{flex-wrap:wrap}
+  .jiushi-cockpit main{gap:8px}
+  .jiushi-ptz.periph-panel{flex-basis:clamp(175px,38vw,248px)}
+}
+.jiushi-control-body .cockpit-tools > :is(.periph-content,.jd-intercom-panel,.jd-vehicle-panel){
+ box-sizing:border-box;flex:none;margin:0;padding:9px;color:#d8e8ff;background:#0b1c2b;border:1px solid #284660;border-radius:7px
+}
+.jiushi-control-body h3{font-size:12px;font-weight:600;margin:0;color:#c5d8ee}
+.jiushi-control-body .cockpit-tools > :is(.periph-content,.jd-intercom-panel,.jd-vehicle-panel){background:#08192b;border-color:#315478}
+.jd-vehicle-panel{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;border:1px solid #315478;border-radius:7px;background:#08192b;padding:9px}
+.jd-vehicle-panel h3{display:flex;align-items:center;gap:6px;color:#e3efff;font-size:12px;font-weight:600;margin:0}
+.jd-vehicle-panel h3 svg{color:#79b8ff;flex:none}
+.jd-vehicle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.jd-vehicle-btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:4px 6px;
+ border:1px solid #2b4867;border-radius:6px;background:#0f243b;color:#dceafe;
+ font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color .14s,border-color .14s,color .14s
+}
+.jd-vehicle-btn svg{color:#93b4d8;flex:none}
+.jd-vehicle-btn:hover:not(:disabled){background:#163251;border-color:#4b76a3;color:#fff}
+.jd-vehicle-btn.is-resume{background:rgba(16,185,129,.16);border-color:rgba(52,211,153,.55);color:#a7f3d0}
+.jd-vehicle-btn.is-resume svg{color:#34d399}
+.jd-vehicle-btn.is-resume:hover:not(:disabled){background:rgba(16,185,129,.26);border-color:rgba(110,231,183,.75);color:#ecfdf5}
+.jd-vehicle-btn.is-hazard{background:rgba(245,158,11,.18);border-color:rgba(251,191,36,.58);color:#fde68a}
+.jd-vehicle-btn.is-hazard svg{color:#fbbf24}
+.jd-vehicle-btn.is-hazard:hover:not(:disabled){background:rgba(245,158,11,.28);border-color:rgba(252,211,77,.8);color:#fffbeb}
+.jd-vehicle-btn:disabled{opacity:.5;cursor:not-allowed}
+.jiushi-control-body .jiushi-alarm-panel{
+ flex:1 0 168px;min-height:0;overflow:hidden;gap:6px;padding:8px;background:#08192b;border-color:#315478;
+}
+.jiushi-control-body .jiushi-alarm-panel h3{color:#fbbf24;padding:2px 0 6px}
+.jiushi-alarm-panel #iwAlarms{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0}
+.jiushi-alarm-panel .iw-event{
+ margin:0;padding:4px;gap:7px;border-color:#294c70;border-left:2px solid #d4e6f6;
+ border-radius:5px;background:#0e2133;cursor:pointer;
+}
+.jiushi-alarm-panel .iw-event:hover{background:#162e46;border-color:#6d9cc9}
+.jiushi-alarm-panel .iw-event-image{
+ width:54px;height:38px;border-radius:3px;background:linear-gradient(135deg,#1c418a,#183461);
+}
+.jiushi-alarm-panel .iw-event-copy{gap:4px}
+.jiushi-alarm-panel .iw-alarm-meta{display:flex;flex-wrap:wrap;gap:2px 7px;color:#a5bad2;font-size:10px}
+.jiushi-alarm-panel .iw-alarm-meta>span{display:inline-flex;align-items:center;gap:3px}
+.jiushi-alarm-panel .iw-alarm-meta iconify-icon{flex:none;color:#8bb8e9}
+.jd-intercom-panel{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center;gap:7px 6px;min-width:0
+}
+.jd-intercom-panel h3{display:flex;align-items:center;gap:5px;color:#e3efff}
+.jd-intercom-panel h3 iconify-icon{color:#79b8ff}
+.jd-intercom-panel p{margin:0;color:#fbbf24;font-size:11px;font-weight:600;white-space:nowrap;text-align:right}
+.jd-intercom-panel.is-active p{color:#ffabb4;font-weight:600}
+.jd-intercom-panel :is(label,.jd-intercom-actions,.jd-intercom-start,.jd-intercom-mutes){grid-column:1/-1}
+.jd-intercom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.jd-intercom-actions .jd-intercom-start{grid-column:auto}
+.jd-intercom-panel label{display:grid;grid-template-columns:1fr auto;gap:3px;color:#c9dcf5;font-size:11px}
+.jd-intercom-panel output{color:#e4f0ff;font-weight:600;font-variant-numeric:tabular-nums}
+.jd-intercom-panel meter{grid-column:1/-1;width:100%;height:6px}
+.jd-intercom-panel meter::-webkit-meter-bar{background:#273c53;border:0;border-radius:999px}
+.jd-intercom-panel meter::-webkit-meter-optimum-value{background:#3f94ff;border-radius:999px}
+.jd-intercom-panel .jd-intercom-start,.jd-intercom-panel .jd-intercom-audio,.jd-intercom-mutes button,.jd-intercom-quick-stop{
+ min-height:26px;padding:3px 5px;border:1px solid #416890;border-radius:5px;
+ font-size:11px;font-weight:600;color:#d8e8ff;background:#0b1c32;cursor:pointer;
+}
+.jd-intercom-panel .jd-intercom-start{width:100%;background:#1a58ad;border-color:#72b5ff;color:#fff}
+.jd-intercom-panel .jd-intercom-start:hover:not(:disabled){background:#2169c6}
+.jd-intercom-panel.is-active .jd-intercom-start,.jd-intercom-quick-stop{
+ background:#6b2738;border-color:#c05b6b;color:#fff2f4;
+}
+.jd-intercom-panel.is-active .jd-intercom-start:hover,.jd-intercom-quick-stop:hover{background:#843044}
+.jd-intercom-indicator{display:none!important}
+.jd-intercom-panel .jd-intercom-audio:hover:not(:disabled){background:#193859;border-color:#72b5ff}
+.jd-intercom-panel .jd-intercom-audio[aria-pressed=true]{background:#244f80;border-color:#72b5ff;color:#fff}
+.jd-intercom-mutes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.jd-intercom-mutes button:hover:not(:disabled){background:#193859;border-color:#72b5ff}
+.jd-intercom-mutes button[aria-pressed=true]{background:#244f80;border-color:#72b5ff;color:#fff}
+.jd-intercom-panel button:disabled{opacity:.58;cursor:not-allowed}
+
+/* 模拟急停：演示用按钮（非设备端真实急停），按下即进入急停状态 */
+.jd-cockpit-stop-sim{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+ background:rgba(8,22,39,.55);border:1px solid rgba(244,63,94,.42);border-radius:0.5rem;color:#fca5a5;
+ font-size:12px;padding:6px 10px;cursor:pointer;transition:all .15s ease;
+}
+.jd-cockpit-stop-sim:hover{background:rgba(244,63,94,.18);border-color:#f43f5e;color:#fff;box-shadow:0 0 12px rgba(244,63,94,.28)}
+.jd-cockpit-stop-sim:active{transform:scale(.96)}
+.jd-cockpit-stop-sim[aria-pressed=true]{background:rgba(244,63,94,.26);border-color:#f43f5e;color:#fff}
+/* 返航充电（与机器狗一致）：禁用态灰化，返航中（charging）保持绿色脉冲态 */
+.console-charge-btn:disabled:not(.charging){opacity:.5;cursor:not-allowed}
+.console-charge-btn:disabled:not(.charging):hover{background:rgba(8,22,39,.55);border-color:rgba(16,185,129,.45);color:#6ee7b7;box-shadow:none}
+/* 有鹿驾驶舱设备状态 */
+header:has(> .youlu-estop-chip){position:relative}
+.youlu-estop-chip{
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;
+ min-height:24px;padding:0 8px;border:1px solid #713b47;border-radius:5px;
+ background:#301c27;color:#ffadb9;font-size:12px;font-weight:600;line-height:1;
+}
+.youlu-estop-chip::before{
+ content:'';width:6px;height:6px;flex:none;border-radius:50%;background:#ff788f;
+}
+.youlu-estop-chip[hidden]{display:none}
+@media(max-width:720px){
+ header:has(> .youlu-estop-chip:not([hidden])){min-height:88px;height:auto;padding-block:8px 34px;flex-wrap:wrap}
+ .youlu-estop-chip{top:auto;bottom:6px;transform:translateX(-50%)}
+}
+.jd-cockpit-dialog{width:min(410px,calc(100vw - 32px));margin:auto;padding:20px;background:#0c1d2e;border:1px solid #315679;border-radius:12px;color:#d8e8ff;box-shadow:0 14px 42px #0008}
+.jd-cockpit-dialog::backdrop{background:#020813a6}
+.jd-cockpit-dialog h3{font-size:16px;font-weight:650;margin:0 0 8px}
+.jd-cockpit-dialog p{font-size:13px;line-height:1.6;color:#afc1d5;margin:0 0 18px}
+.jd-cockpit-dialog footer{display:flex;justify-content:flex-end;gap:8px}
+.jd-cockpit-dialog button.jd-cockpit-primary{background:#164780;border-color:#326cb2}
+#youluEmergencyDialog h3{color:#ffacb4}
+
+.ww-navigation-map{width:min(700px,calc(100vw - 30px));height:min(490px,calc(100dvh - 114px));background:#0b1b2a}
+.ww-map-status,.ww-map-footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;color:#bfcee1;font-size:12px}
+.ww-map-status{border-bottom:1px solid #263d53}
+.ww-map-status [data-position=yes]{color:#64dca4}
+.ww-navigation-map .map-floating-body{margin:8px 48px 8px 10px;border-radius:6px;touch-action:none;cursor:grab}
+.ww-navigation-map .map-floating-body.is-picking{cursor:crosshair}
+.ww-map-scene{position:absolute;inset:0;background-size:100% 100%;background-color:#132a3e;transform-origin:center}
+.ww-map-target{position:absolute;z-index:3;width:16px;height:16px;border-radius:50% 50% 50% 0;background:#ffae45;border:2px solid #fff;transform:translate(-50%,-90%) rotate(-45deg);box-shadow:0 0 0 4px #ffae4550}
+.ww-map-tools{position:absolute;right:10px;top:46px;z-index:5;display:grid;gap:5px}
+.ww-map-tool{width:29px;height:29px;padding:0;font-size:16px}
+.ww-map-footer{border-top:1px solid #263d53}
+.ww-map-footer > div{display:flex;gap:6px}
+.ww-map-action[data-primary]{background:#174777;border-color:#3776b6}
+
+.cockpit-alarm-tabs{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;flex:none;
+ padding:2px;border:1px solid #29445f;border-radius:6px;background:#091726;
+}
+.cockpit-alarm-tabs button{
+ padding:4px 3px;border:1px solid transparent;border-radius:4px;background:transparent;
+ color:#a8bdd5;font-size:11px;font-weight:600;line-height:1.4;cursor:pointer;
+}
+.cockpit-alarm-tabs button:hover{background:#142d46;color:#e6f2ff}
+.cockpit-alarm-tabs button[aria-selected=true]{border-color:#456f9c;background:#1e4166;color:#f1f7ff}
+.cockpit-alarm-tabs button:focus-visible{outline:2px solid #99c4fa;outline-offset:1px}
+.cockpit-alarm-empty{padding:16px 4px;color:#a5bad2;font-size:11px;text-align:center}
+.cockpit-all-link{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;color:#abcee9;padding:4px 8px;border-radius:4px;text-decoration:none}
+.cockpit-all-link:hover,.cockpit-all-link:focus-visible{background:#19344f;color:white}
+.cockpit-soft-action:disabled{opacity:.55;cursor:not-allowed}
+
+.cockpit-all-link{margin-left:auto;font-weight:500;letter-spacing:normal;line-height:18px}
+.cockpit-all-link + .alert-detach-btn{margin-left:0}
+.cockpit-command-feedback{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:6px;background:#152a41;color:#fff;border:1px solid #375571;font-size:13px}
+
+.cockpit-tools{display:flex;flex-direction:column;gap:10px;min-height:0;flex:0 1 auto;overflow:auto;scrollbar-width:thin;scrollbar-color:#385675 transparent;overscroll-behavior:contain}
+.cockpit-tools > *{flex:none}
+.jiushi-alarm-panel #iwAlarms,.cockpit-sidebar #consolePanel #alertList{
+ flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#385675 transparent;scrollbar-gutter:stable;align-content:start
+}
+.cockpit-sidebar #consolePanel #alertList>.alert-card{flex:none;min-height:54px}
+.jiushi-alarm-panel .alert-header,.cockpit-sidebar .alert-panel .alert-header{flex:none}
+
+/* 九识无人车充电中：整车在线，但车载盒子断电仅影响云台视频流与云台控制 */
+.jd-charging-biz-chip{
+  display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 8px;border-radius:999px;
+  border:1px solid rgba(52,211,153,.36);background:rgba(16,185,129,.12);color:#6ee7b7;
+  font-size:11px;font-weight:600;line-height:1.35;white-space:nowrap;
+}
+.jd-charging-biz-chip svg{flex:none}
+.video-feed.is-ptz-sleep > .pointer-events-none:not(.jd-ptz-charging-overlay){
+  display:none!important;
+}
+.jd-ptz-charging-overlay{
+  position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:transparent;
+  pointer-events:none;
+}
+.jd-ptz-charging-card{
+  max-width:380px;text-align:center;
+}
+.jd-ptz-charging-icon{
+  width:46px;height:46px;margin:0 auto 12px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(16,185,129,.1);border:1px solid rgba(52,211,153,.28);color:#34d399;
+}
+.jd-ptz-charging-title{
+  font-size:14.5px;font-weight:600;color:#e2e8f0;line-height:1.4;
+}
+.jd-ptz-charging-sub{
+  margin-top:6px;font-size:12px;line-height:1.65;color:#8fa4bd;
+}
+.video-feed.is-ptz-sleep .cam-status-dot{
+  background:#64748b!important;box-shadow:none!important;animation:none!important;
+}
+.video-feed.is-ptz-sleep .cam-btn{
+  opacity:.35!important;pointer-events:none!important;cursor:not-allowed!important;
+}
+#jiushiPtzContent.is-ptz-powered-off h3{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.jd-ptz-off-tag{
+  display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;
+  font-size:10.5px;font-weight:500;color:#94a3b8;
+  background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.24);white-space:nowrap;
+}
+#jiushiPtzContent.is-ptz-powered-off .ptz-pad,
+#jiushiPtzContent.is-ptz-powered-off .ptz-zoom{
+  opacity:.36;pointer-events:none;
+}
+.jd-ptz-off-note{
+  margin:8px 0 0;font-size:11.5px;line-height:1.55;color:#8fa4bd;text-align:center;
+}
+
+/* 九识远程对讲：输入/输出音量滑块（与智元/万为四合一保持完全一致） */
+.jd-intercom-vol{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:6px 0 6px;margin:0;border-top:1px solid rgba(74,144,226,.16)}
+.jd-intercom-vol-row{display:flex;flex-direction:column;gap:4px}
+.jd-intercom-vol-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#94a3b8}
+.jd-intercom-vol-lbl{display:inline-flex;align-items:center;gap:5px}
+.jd-intercom-vol-lbl iconify-icon{color:#93c5fd;font-size:12px}
+.jd-intercom-vol-val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#93c5fd;font-weight:600}
+.jd-intercom-vol-slider{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;background:rgba(74,144,226,.3);outline:none;cursor:pointer}
+.jd-intercom-vol-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;background:#3b82f6;border:2px solid #93c5fd;cursor:pointer}
+.jd-intercom-vol-slider:disabled{opacity:.45;cursor:not-allowed}
+
+/* ==========================================================================
+   四类设备（智元 / 万为 / 九识 / 有鹿）右侧边栏统一视觉规范
+   ========================================================================== */
+:root{
+  --cockpit-sb-bg:#071423;
+  --cockpit-card-bg:#0a1a2e;
+  --cockpit-card-border:rgba(74,144,226,.28);
+  --cockpit-btn-bg:#0d2038;
+  --cockpit-btn-hover:#153152;
+  --cockpit-btn-border:rgba(74,144,226,.34);
+  --cockpit-accent:#2563eb;
+  --cockpit-accent-hover:#1d4ed8;
+  --cockpit-accent-border:#60a5fa;
+  --cockpit-icon:#60a5fa;
+  --cockpit-text:#e2eeff;
+  --cockpit-muted:#94a3b8;
+}
+
+/* 1. 侧边栏外容器与头部统一 */
+#consolePanel,
+#jiushiControlSidebar{
+  background:var(--cockpit-sb-bg)!important;
+  border:1px solid var(--cockpit-card-border)!important;
+  border-radius:12px!important;
+}
+#consolePanel > .panel-head,
+#jiushiControlSidebar > .panel-head{
+  padding:10px 14px!important;
+  min-height:46px!important;
+  background:transparent!important;
+  border-bottom:1px solid rgba(74,144,226,.2)!important;
+}
+#jiushiControlSidebar > .panel-head h2{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  color:var(--cockpit-text)!important;
+  margin:0!important;
+}
+#consolePanel > .panel-head iconify-icon,
+#jiushiControlSidebar > .panel-head h2 iconify-icon{
+  color:var(--cockpit-icon)!important;
+  font-size:15px!important;
+}
+#consoleHideBtn,
+#jiushiControlSidebar .jiushi-ptz-toggle{
+  width:28px!important;
+  height:28px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  background:var(--cockpit-btn-bg)!important;
+  border:1px solid var(--cockpit-btn-border)!important;
+  border-radius:7px!important;
+  color:#cbd5e1!important;
+}
+#consoleHideBtn:hover,
+#jiushiControlSidebar .jiushi-ptz-toggle:hover{
+  background:var(--cockpit-btn-hover)!important;
+  border-color:var(--cockpit-accent-border)!important;
+  color:#fff!important;
+}
+
+/* 2. 所有模块卡片底色、边框、圆角、标题统一 */
+#consolePanel .console-stack,
+#consolePanel .periph-panel,
+#consolePanel .alert-panel,
+#jiushiControlSidebar .jd-vehicle-panel,
+#jiushiControlSidebar .jd-intercom-panel,
+#jiushiControlSidebar .periph-content,
+#jiushiControlSidebar .alert-panel,
+.jiushi-control-body .cockpit-tools > :is(.periph-content,.jd-intercom-panel,.jd-vehicle-panel){
+  background:var(--cockpit-card-bg)!important;
+  border:1px solid var(--cockpit-card-border)!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+}
+#consolePanel .console-module{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  padding:4px 2px!important;
+}
+#jiushiControlSidebar .periph-content h3 svg{color:var(--cockpit-icon)!important}
+#jiushiControlSidebar .periph-content h3,
+#jiushiControlSidebar .jd-vehicle-panel h3,
+#jiushiControlSidebar .jd-intercom-panel h3{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  font-size:12.5px!important;
+  font-weight:600!important;
+  color:var(--cockpit-text)!important;
+}
+#jiushiControlSidebar .periph-content h3 iconify-icon,
+#jiushiControlSidebar .jd-vehicle-panel h3 svg,
+#jiushiControlSidebar .jd-intercom-panel h3 iconify-icon,
+#consolePanel .console-module-title iconify-icon,
+#consolePanel .periph-header iconify-icon{
+  color:var(--cockpit-icon)!important;
+}
+
+/* 3. 所有滑块（音频音量 + 万为速度条）100% 统一样式 */
+#consolePanel input[type="range"],
+#jiushiControlSidebar input[type="range"]{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  width:100%!important;
+  height:4px!important;
+  border-radius:999px!important;
+  background:rgba(74,144,226,.28)!important;
+  outline:none!important;
+  cursor:pointer!important;
+}
+#consolePanel input[type="range"]::-webkit-slider-runnable-track,
+#jiushiControlSidebar input[type="range"]::-webkit-slider-runnable-track{
+  height:4px!important;
+  border-radius:999px!important;
+  background:rgba(74,144,226,.28)!important;
+}
+#consolePanel input[type="range"]::-webkit-slider-thumb,
+#jiushiControlSidebar input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  width:13px!important;
+  height:13px!important;
+  margin-top:-4.5px!important;
+  border-radius:50%!important;
+  background:var(--cockpit-accent)!important;
+  border:2px solid #93c5fd!important;
+  box-shadow:0 0 0 2px rgba(37,99,235,.22)!important;
+  cursor:pointer!important;
+}
+
+/* 4. 所有主按钮 / 次按钮配色统一 */
+#jiushiControlSidebar .jd-vehicle-btn,
+#jiushiControlSidebar .jd-intercom-audio,
+#jiushiControlSidebar .ptz-btn,
+#jiushiControlSidebar .ptz-zoom-btn,
+#consolePanel .console-mode-btn:not(.active),
+#consolePanel .ptz-btn,
+#consolePanel .ptz-zoom-btn{
+  background:var(--cockpit-btn-bg)!important;
+  border:1px solid var(--cockpit-btn-border)!important;
+  color:var(--cockpit-text)!important;
+}
+#jiushiControlSidebar .jd-vehicle-btn:hover:not(:disabled),
+#jiushiControlSidebar .jd-intercom-audio:hover:not(:disabled),
+#jiushiControlSidebar .ptz-btn:hover:not(:disabled),
+#jiushiControlSidebar .ptz-zoom-btn:hover:not(:disabled),
+#consolePanel .console-mode-btn:not(.active):hover:not(:disabled),
+#consolePanel .ptz-btn:hover:not(:disabled),
+#consolePanel .ptz-zoom-btn:hover:not(:disabled){
+  background:var(--cockpit-btn-hover)!important;
+  border-color:var(--cockpit-accent-border)!important;
+  color:#fff!important;
+}
+#jiushiControlSidebar .jd-intercom-start:not(.is-stop),
+#consolePanel .console-mode-btn.active{
+  background:var(--cockpit-accent)!important;
+  border:1px solid var(--cockpit-accent-border)!important;
+  color:#fff!important;
+}
+#jiushiControlSidebar .jd-intercom-start:hover:not(:disabled){
+  background:var(--cockpit-accent-hover)!important;
+}
+#jiushiControlSidebar .jd-intercom-panel.is-active .jd-intercom-start{
+  background:#b91c1c!important;
+  border-color:#fca5a5!important;
+  color:#fff!important;
+}
+#jiushiControlSidebar .jd-intercom-audio[aria-pressed="true"]{
+  background:#1e3a5f!important;
+  border-color:var(--cockpit-accent-border)!important;
+  color:#fff!important;
+}
+
+/* 5. 告警显示模块四类设备 100% 统一 */
+#consolePanel .alert-detach-btn{display:none!important}
+#consolePanel .alert-header,
+#jiushiControlSidebar .alert-header{
+  border-bottom:1px solid rgba(74,144,226,.18)!important;
+}
+#consolePanel .jd-alarm-tabs,
+#jiushiControlSidebar .jd-alarm-tabs{
+  background:#071321!important;
+  border:1px solid rgba(74,144,226,.24)!important;
+  border-radius:8px!important;
+}
+#consolePanel .jd-alarm-tab[aria-selected="true"],
+#jiushiControlSidebar .jd-alarm-tab[aria-selected="true"]{
+  background:#1b3b63!important;
+  border-color:rgba(96,165,250,.55)!important;
+  color:#fff!important;
+}
+#consolePanel .alert-card,
+#jiushiControlSidebar .alert-card{
+  background:#0c1e34!important;
+  border:1px solid rgba(74,144,226,.24)!important;
+  border-left:1px solid rgba(74,144,226,.24)!important;
+  border-radius:8px!important;
+}
+#consolePanel .alert-card::before,
+#jiushiControlSidebar .alert-card::before{display:none!important}
+#consolePanel .alert-card:hover,
+#jiushiControlSidebar .alert-card:hover{
+  background:#112845!important;
+  border-color:rgba(96,165,250,.5)!important;
+}

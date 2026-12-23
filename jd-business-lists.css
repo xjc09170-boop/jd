@@ -1,0 +1,85 @@
+/* 设备三项、任务四项、识别三项共用同一列表组件。 */
+html body.jd-core-pages .jd-unified-list{
+ --table-font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;
+ display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;gap:0!important;
+ margin:0!important;padding:0!important;border:1px solid #E5E6EB!important;border-radius:12px!important;
+ background:#fff!important;box-shadow:0 1px 3px rgba(29,33,41,.04)!important;overflow:hidden!important;
+ font-family:var(--table-font)!important;color:#4E5969!important;font-size:16px!important;
+}
+html body.jd-core-pages main .jd-unified-list>.jd-list-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;
+ flex:0 0 56px!important;min-height:56px!important;height:56px!important;margin:0!important;padding:0 20px!important;
+ border:0!important;border-bottom:1px solid #E5E6EB!important;border-radius:0!important;background:#fff!important;
+ font-family:var(--table-font)!important;font-size:16px!important;line-height:24px!important;font-weight:600!important;color:#1D2129!important;
+}
+html body.jd-core-pages main .jd-unified-list>.jd-list-head>div,
+html body.jd-core-pages main .jd-unified-list>.jd-list-head>span{display:flex;align-items:center;gap:8px;min-width:0;font-family:var(--table-font)!important;font-size:16px!important;line-height:24px!important}
+html body.jd-core-pages main .jd-unified-list>.jd-list-head i{color:#E1251B}
+html body.jd-core-pages main .jd-unified-list>.jd-list-head .count,
+html body.jd-core-pages main .jd-unified-list>.jd-list-head .jd-list-count,
+html body.jd-core-pages main .jd-unified-list>.jd-list-head .text-xs,
+html body.jd-core-pages main .jd-unified-list>.jd-list-head>span:last-child,
+html body.jd-core-pages main .jd-unified-list>.jd-list-head small{font-size:14px!important;font-weight:400!important;color:#697586!important}
+html body.jd-core-pages main .jd-unified-list>.jd-list-head .panel-legend,
+html body.jd-core-pages main .jd-unified-list>.jd-list-head>small,
+html body.jd-core-pages main .jd-unified-list>.device-list-header>div:last-child{display:none!important}
+html body.jd-core-pages main .jd-unified-list>.jd-list-head b,
+html body.jd-core-pages main .jd-unified-list>.jd-list-head strong{font-family:var(--table-font)!important;font-size:inherit!important}
+html body.jd-core-pages main .jd-unified-list>.jd-list-scroll,
+html body.jd-core-pages main .jd-unified-list>.data-scroll,
+html body.jd-core-pages main .jd-unified-list>.table-scroll,
+html body.jd-core-pages main .jd-unified-list>.cap-table-scroll,
+html body.jd-core-pages main .jd-unified-list>#listContainer{
+ flex:1 1 0!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;overflow:auto!important;
+}
+html body.jd-core-pages main .jd-unified-list .table-scroll,
+html body.jd-core-pages main .jd-unified-list .data-scroll{border:0!important;border-radius:0!important}
+/* ID specificity intentionally beats each page's old table rules. */
+html body.jd-core-pages :is(#templatePage,#app,#page-list,#deviceLedgerPage,#capabilityCenterPage,main) :is(#jd-business-list,.jd-unified-list) table{
+ width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;
+ margin:0!important;border:0!important;border-radius:0!important;border-collapse:collapse!important;border-spacing:0!important;
+ font-family:var(--table-font)!important;font-size:16px!important;line-height:24px!important;color:#4E5969!important;background:#fff!important;
+}
+html body.jd-core-pages :is(#templatePage,#app,#page-list,#deviceLedgerPage,#capabilityCenterPage,main) :is(#jd-business-list,.jd-unified-list) table th{
+ position:sticky!important;top:0!important;z-index:2;height:48px!important;min-height:48px!important;
+ padding:12px 14px!important;border:0!important;border-bottom:1px solid #E5E6EB!important;border-radius:0!important;
+ background:#F7F8FA!important;color:#4E5969!important;font-family:var(--table-font)!important;
+ font-size:16px!important;line-height:24px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;text-align:left!important;
+}
+html body.jd-core-pages :is(#templatePage,#app,#page-list,#deviceLedgerPage,#capabilityCenterPage,main) :is(#jd-business-list,.jd-unified-list) table td{
+ height:auto!important;min-height:64px;padding:14px!important;border:0!important;border-bottom:1px solid #F0F1F3!important;border-radius:0!important;
+ background:#fff!important;color:#4E5969!important;font-family:var(--table-font)!important;
+ font-size:16px!important;line-height:24px!important;font-weight:400!important;vertical-align:middle!important;
+}
+html body.jd-core-pages main .jd-unified-list table tr:hover td{background:#FAFBFC!important}
+html body.jd-core-pages main .jd-unified-list table td :is(.leaf-name,.template-name,.device-name,.font-bold,.font-semibold,.cap-model b,.task-template-cell b){font-family:var(--table-font)!important;color:#1D2129!important;font-size:16px!important;font-weight:600!important;line-height:24px!important}
+html body.jd-core-pages main .jd-unified-list table td :is(.leaf-code,.template-code,.cell-sub,.task-template-cell span,.cap-model span,.cap-version span,.row-id,.text-xs){font-family:var(--table-font)!important;font-size:14px!important;font-weight:400!important;color:#697586!important;line-height:22px!important}
+html body.jd-core-pages main .jd-unified-list table td :is(.time-cell,.mono,.font-mono,.exec-rid){font-family:var(--table-font)!important;font-size:16px!important;color:#4E5969!important;font-variant-numeric:tabular-nums!important;letter-spacing:0!important}
+html body.jd-core-pages main .jd-unified-list table td .tag,
+html body.jd-core-pages main .jd-unified-list table td .pill{font-family:var(--table-font)!important;font-size:14px!important;line-height:22px!important}
+html body.jd-core-pages main .jd-unified-list table:has(tbody button) th:last-child,
+html body.jd-core-pages main .jd-unified-list table td:last-child:has(:is(button,.op-cell,.row-actions,.ops)){text-align:center!important}
+html body.jd-core-pages main .jd-unified-list :is(.op-cell,.row-actions,.ops){display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;white-space:nowrap!important}
+html body.jd-core-pages main .jd-unified-list .task-op-icon{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;border:1px solid #E5E6EB!important;border-radius:8px!important;background:#fff!important;color:#4E5969!important;display:inline-grid!important;place-items:center!important}
+html body.jd-core-pages main .jd-unified-list .task-op-icon:hover:not(:disabled){color:#E1251B!important;border-color:#E1251B!important;background:#FFF5F5!important}
+/* 算法名在列表、卡片、详情统一中性标签；结果标签保留正常/异常语义色。 */
+html body.jd-core-pages main .algorithm-label,
+html body.jd-core-pages .algorithm-label{display:inline-flex!important;align-items:center!important;min-height:28px!important;padding:3px 9px!important;border:1px solid #E5E6EB!important;border-radius:6px!important;background:#F2F3F5!important;color:#4E5969!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important;font-size:14px!important;line-height:20px!important;font-weight:500!important;white-space:nowrap!important}
+html body.jd-core-pages main .card-title-row{flex-wrap:wrap;gap:8px}
+html body.jd-core-pages main .jd-unified-list table td.record-action{display:table-cell!important;text-align:center!important}
+/* 编号统一为普通文本，不沿用旧执行记录的红色徽章。 */
+html body.jd-core-pages main .jd-unified-list :is(.exec-rid,.row-id,.template-code,.leaf-code){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;letter-spacing:0!important;font-weight:400!important;font-variant-numeric:tabular-nums!important}
+html body.jd-core-pages main .jd-unified-list .exec-rid{display:inline!important;white-space:nowrap!important;color:#4E5969!important;font-size:16px!important;line-height:24px!important}
+html body.jd-core-pages main .jd-unified-list .template-main .leaf-icon,
+html body.jd-core-pages main .jd-unified-list .cap-model-mark,
+html body.jd-core-pages main .jd-unified-list .dev-icon,
+html body.jd-core-pages main .jd-unified-list .plan-icon{flex-shrink:0!important}
+html body.jd-core-pages main .jd-unified-list :is(.template-main,.device-cell,.cap-model,.plan-info){min-width:0}
+html body.jd-core-pages main .jd-unified-list :is(.template-main,.cap-model,.plan-info)>div{min-width:0}
+html body.jd-core-pages main .jd-unified-list .device-name{display:inline;overflow-wrap:anywhere;white-space:normal}
+html body.jd-core-pages main .jd-unified-list table td .next-run{font-family:var(--table-font)!important;font-size:16px!important;line-height:24px!important;font-weight:400!important;color:#4E5969!important}
+html body.jd-core-pages main .jd-unified-list table td :is(.schedule-rule,.loop-count,.event-cell,.device-cell){font-family:var(--table-font)!important;font-size:16px!important;line-height:24px!important}
+html body.jd-core-pages main .jd-unified-list table td{box-shadow:none!important}
+html body.jd-core-pages :is(#templatePage,#app,#page-list,#deviceLedgerPage,#capabilityCenterPage,main) :is(#jd-business-list,.jd-unified-list) table:has(tbody button) th:last-child{text-align:center!important}
+html body.jd-core-pages main .jd-unified-list table td .cap-version b{font-family:var(--table-font)!important;font-size:16px!important;line-height:24px!important;font-weight:600!important;color:#1D2129!important}

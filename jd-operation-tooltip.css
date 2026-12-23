@@ -1,0 +1,10 @@
+@layer jd-list-system {
+html.jd-operation-tips body :is([data-tooltip],.task-op-icon,.cap-detail-btn)::before,
+html.jd-operation-tips body :is([data-tooltip],.task-op-icon,.cap-detail-btn)::after {content:none!important;display:none!important}
+html.jd-operation-tips body #result-operation-tooltip {display:none!important}
+html body #jd-operation-tooltip {position:fixed!important;inset:auto;margin:0!important;z-index:2147483647!important;width:max-content!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;padding:6px 10px!important;border:1px solid #ffffff1a!important;border-radius:5px!important;background:#293342!important;color:#fff!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important;font-size:12px!important;font-weight:400!important;line-height:18px!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:anywhere!important;overflow:visible!important;box-shadow:0 3px 10px #10182824!important;pointer-events:none!important;text-align:left!important}
+html body #jd-operation-tooltip[hidden] {display:none!important}
+html body #jd-operation-tooltip::after {content:""!important;position:absolute!important;left:var(--tip-arrow-x,50%)!important;width:6px!important;height:6px!important;background:#293342!important;transform:translateX(-50%) rotate(45deg)!important}
+html body #jd-operation-tooltip[data-side="top"]::after {bottom:-3px!important}
+html body #jd-operation-tooltip[data-side="bottom"]::after {top:-3px!important}
+}

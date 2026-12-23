@@ -1,0 +1,94 @@
+/* 五个核心列表页面的统一视觉规范 */
+body.jd-core-pages{--list-control-h:40px;--list-radius:10px;--list-border:#E5E6EB;--list-head:#F7F8FA}
+body.jd-core-pages main.container,body.jd-core-pages .tt-page,body.jd-core-pages .app-shell{width:auto!important;max-width:none!important;margin:0!important;padding:24px 28px!important;box-sizing:border-box!important}
+body.jd-core-pages h1,body.jd-core-pages .tt-title{font-size:26px!important;line-height:36px!important;font-weight:700!important}
+body.jd-core-pages,body.jd-core-pages button,body.jd-core-pages input,body.jd-core-pages select,body.jd-core-pages textarea{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif!important}
+body.jd-core-pages{font-size:16px!important;color:#1D2129!important}
+
+/* 筛选栏：统一排列、间距、控件尺寸 */
+body.jd-core-pages .tree-filter,body.jd-core-pages .filter,body.jd-core-pages .device-filter-panel,body.jd-core-pages .task-filter-unified{
+  min-height:96px!important;padding:18px 20px!important;margin-bottom:18px!important;border:1px solid var(--list-border)!important;
+  border-radius:12px!important;background:#fff!important;box-shadow:0 1px 3px rgba(29,33,41,.04)!important;
+}
+body.jd-core-pages .tree-filter,body.jd-core-pages .filter{gap:16px!important;align-items:end!important;flex-wrap:nowrap!important}
+body.jd-core-pages .filter{grid-template-columns:260px repeat(3,minmax(170px,1fr)) auto!important}
+body.jd-core-pages .filter .field{width:auto!important;min-width:0!important}
+body.jd-core-pages .filter .field:first-child{width:auto!important;min-width:0!important}
+body.jd-core-pages .task-filter-unified>div,body.jd-core-pages .device-filter-panel>div{gap:16px!important;align-items:end!important;flex-wrap:nowrap!important}
+body.jd-core-pages .tree-filter label,body.jd-core-pages .filter label,body.jd-core-pages .task-filter-unified .form-label,body.jd-core-pages .device-filter-panel .form-label{
+  margin:0 0 7px!important;color:#4E5969!important;font-size:15px!important;line-height:18px!important;font-weight:600!important;
+}
+body.jd-core-pages .tree-filter .form-input,body.jd-core-pages .tree-filter .form-select,body.jd-core-pages .filter .control,
+body.jd-core-pages .task-filter-unified .form-input,body.jd-core-pages .task-filter-unified .form-select,
+body.jd-core-pages .device-filter-panel .form-input,body.jd-core-pages .device-filter-panel .form-select{
+  height:var(--list-control-h)!important;min-height:var(--list-control-h)!important;padding-top:0!important;padding-bottom:0!important;
+  border:1px solid #D9DDE5!important;border-radius:8px!important;background:#fff!important;color:#1D2129!important;font-size:16px!important;line-height:38px!important;
+}
+body.jd-core-pages .tree-filter button,body.jd-core-pages .filter-buttons .btn,body.jd-core-pages .task-filter-unified button,body.jd-core-pages .device-filter-panel button{
+  height:var(--list-control-h)!important;min-height:var(--list-control-h)!important;padding:0 18px!important;border-radius:8px!important;font-size:16px!important;line-height:38px!important;
+}
+body.jd-core-pages .tree-filter .search-field{width:260px!important;min-width:260px!important}
+body.jd-core-pages .tree-filter .map-field,body.jd-core-pages .filter .field{min-width:180px!important}
+body.jd-core-pages .tree-filter .status-field{width:180px!important}
+body.jd-core-pages .task-filter-unified .h-8.w-px,body.jd-core-pages .device-filter-panel .h-8.w-px{display:none!important}
+body.jd-core-pages .tt-page{gap:0!important}body.jd-core-pages .tt-page>.tt-head{margin-bottom:20px!important}
+
+/* 识别结果管理同样使用单行筛选栏 */
+body.jd-core-pages .toolbar{min-height:96px!important;padding:18px 20px!important;border:1px solid var(--list-border)!important;border-radius:12px!important;background:#fff!important;display:flex!important;flex-wrap:nowrap!important;align-items:end!important;gap:12px!important;overflow:visible!important;box-shadow:0 1px 3px rgba(29,33,41,.04)!important}
+body.jd-core-pages .toolbar .filter-item{flex:1 1 130px!important;min-width:126px!important;gap:7px!important}
+body.jd-core-pages .toolbar .filter-item label{color:#4E5969!important;font-size:15px!important;line-height:18px!important;font-weight:600!important}
+body.jd-core-pages .toolbar .filter-item input,body.jd-core-pages .toolbar .filter-item select{width:100%!important;min-width:0!important;height:40px!important;padding:0 11px!important;border:1px solid #D9DDE5!important;border-radius:8px!important;color:#1D2129!important;font-size:16px!important}
+body.jd-core-pages .toolbar>.btn{height:40px!important;min-height:40px!important;padding:0 18px!important;border-radius:8px!important;font-size:16px!important;white-space:nowrap!important}
+body.jd-core-pages .toolbar .view-toggle{flex:none!important;margin-left:0!important;white-space:nowrap!important}
+
+/* 列表标题、表头、正文 */
+body.jd-core-pages .panel-head,body.jd-core-pages .device-list-header,body.jd-core-pages .data-panel>div:first-child,
+body.jd-core-pages #page-list>div:nth-of-type(3)>div:first-child{min-height:52px!important;padding:0 20px!important;font-size:16px!important}
+body.jd-core-pages .template-table,body.jd-core-pages .temp-plan-table,body.jd-core-pages .record-flat-table,
+body.jd-core-pages .data-table,body.jd-core-pages #listContainer table{font-size:16px!important;color:#1D2129!important}
+body.jd-core-pages .template-table th,body.jd-core-pages .temp-plan-table th,body.jd-core-pages .record-flat-table th,
+body.jd-core-pages .data-table th,body.jd-core-pages #listContainer th{
+  height:46px!important;padding:0 16px!important;background:var(--list-head)!important;color:#697586!important;
+  font-size:15px!important;line-height:46px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap!important;
+}
+body.jd-core-pages .template-table td,body.jd-core-pages .temp-plan-table td,body.jd-core-pages .record-flat-table td,
+body.jd-core-pages .data-table td,body.jd-core-pages #listContainer td{
+  padding:14px 16px!important;color:#4E5969!important;font-size:16px!important;line-height:20px!important;vertical-align:middle!important;
+}
+body.jd-core-pages .leaf-name,body.jd-core-pages .template-name,body.jd-core-pages .task-template-cell b,
+body.jd-core-pages .data-table .font-semibold,body.jd-core-pages #listContainer .font-bold{font-size:16px!important;line-height:20px!important;font-weight:600!important}
+body.jd-core-pages .leaf-code,body.jd-core-pages .template-code,body.jd-core-pages .task-template-cell span,
+body.jd-core-pages .row-id,body.jd-core-pages #listContainer .cell-sub{font-size:14px!important;line-height:18px!important}
+
+/* 操作栏：所有列表只保留图标，悬停显示文字 */
+body.jd-core-pages .task-op-icon,body.jd-core-pages .record-action .exec-btn-primary,
+body.jd-core-pages #listContainer .row-actions .link{
+  position:relative!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;
+  border:1px solid var(--list-border)!important;border-radius:8px!important;background:#fff!important;color:#4E5969!important;
+  display:inline-grid!important;place-items:center!important;font-size:0!important;line-height:1!important;overflow:visible!important;box-shadow:none!important;
+}
+body.jd-core-pages #listContainer .row-actions{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;white-space:nowrap!important}
+body.jd-core-pages #listContainer .row-actions .link>i{display:none!important}
+body.jd-core-pages #listContainer .row-actions .link:before{font-family:FontAwesome!important;font-size:16px!important;font-style:normal!important}
+body.jd-core-pages #listContainer .row-actions .link[onclick^="openLive"]:before{content:"\f144"}
+body.jd-core-pages #listContainer .row-actions .link[onclick^="openDrawer"]:before{content:"\f06e"}
+body.jd-core-pages #listContainer .row-actions .link[onclick^="openCockpit"]:before{content:"\f0e4"}
+body.jd-core-pages #listContainer .row-actions .link:hover{border-color:#E1251B!important;background:#FFF5F5!important;color:#E1251B!important}
+body.jd-core-pages #listContainer .row-actions .link:after{
+  position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%) translateY(3px);padding:5px 8px;border-radius:5px;
+  background:#1D2129;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important;
+  font-size:14px!important;line-height:1!important;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:.15s;z-index:80;
+}
+body.jd-core-pages #listContainer .row-actions .link[onclick^="openLive"]:after{content:"查看视频"}
+body.jd-core-pages #listContainer .row-actions .link[onclick^="openDrawer"]:after{content:"查看详情"}
+body.jd-core-pages #listContainer .row-actions .link[onclick^="openCockpit"]:after{content:"进入驾驶舱"}
+body.jd-core-pages #listContainer .row-actions .link:hover:after,body.jd-core-pages #listContainer .row-actions .link:focus-visible:after{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+body.jd-core-pages #listContainer th:last-child{width:96px!important;text-align:center!important}
+
+/* 分页统一 */
+body.jd-core-pages .template-pagination,body.jd-core-pages .pager,body.jd-core-pages .unified-pagination,body.jd-core-pages .device-pagination{
+  min-height:58px!important;padding:0 20px!important;margin-top:12px!important;border:1px solid var(--list-border)!important;border-radius:12px!important;background:#fff!important;font-size:15px!important;
+}
+body.jd-core-pages .core-pagination,body.jd-core-pages .recog-pagination{min-height:58px!important;padding:0 20px!important;margin-top:12px!important;border:1px solid var(--list-border)!important;border-radius:12px!important;background:#fff!important;font-size:15px!important;flex-shrink:0!important}
+body.jd-core-pages .panel,body.jd-core-pages .map-task-tree,body.jd-core-pages .data-panel,body.jd-core-pages .device-view-shell{border:1px solid var(--list-border)!important;border-radius:12px!important;background:#fff!important;box-shadow:0 1px 3px rgba(29,33,41,.04)!important}
+body.jd-core-pages .content-container{gap:0!important}

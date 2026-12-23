@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="stylesheet" href="jd-operation-text.css?v=20261117-quiet-actions">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>事件响应规则</title>
+<style>
+:root{
+  --bg:#f4f7fb;--panel:#fff;--line:#e6ebf3;--text:#172033;--muted:#7b879a;
+  --primary:#596cff;--primary2:#7e5cff;--nav:#11192b;--nav2:#1b2740;
+  --green:#18a673;--green-soft:#eaf8f2;--orange:#ef9f18;--orange-soft:#fff5df;
+  --red:#df5b64;--red-soft:#fff0f2;--cyan:#27a6b7;--cyan-soft:#e8f8fa;
+  --purple-soft:#f2efff;--shadow:0 8px 24px rgba(23,34,63,.06)
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"PingFang SC","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+button,input,select{font:inherit}
+.app{display:grid;grid-template-columns:228px 1fr;min-height:100vh}
+.sidebar{background:var(--nav);color:#d9e0ef;padding:20px 14px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 22px}.logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#6375ff,#8d61ff);font-weight:800;color:#fff}.brand b{display:block}.brand small{display:block;color:#8390aa;font-size:14px;margin-top:3px}
+.nav-title{padding:15px 10px 6px;color:#62718f;font-size:14px;letter-spacing:1px}.nav-parent{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;color:#fff;background:var(--nav2);margin-bottom:5px}
+.nav-sub{width:calc(100% - 18px);display:flex;align-items:center;gap:9px;margin:3px 0 3px 18px;padding:9px 10px;border-radius:9px;color:#aebbd1;cursor:pointer;border:0;background:transparent;text-align:left}.nav-sub:hover{background:#172138;color:#e8edfa}.nav-sub.active{background:#283657;color:#fff}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px;color:#b9c4d8}
+.content{padding:24px 28px 40px;min-width:0}.topbar{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:15px}.title-block h1{margin:0;font-size:24px}.title-block p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6}.top-actions{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:9px;padding:8px 12px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.15s}.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(25,39,78,.08)}.btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));border-color:transparent;color:#fff}.btn.ghost{background:#f7f9fc}.btn.sm{padding:6px 9px;font-size:14px}
+.icon-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:#536078}
+.view{display:none}.view.active{display:block}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.sum-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px;min-height:94px;box-shadow:var(--shadow)}.sum-head{display:flex;justify-content:space-between;align-items:center;color:#748097;font-size:14px}.sum-icon{width:29px;height:29px;border-radius:9px;background:#eef1ff;color:#596cff;display:grid;place-items:center;font-size:16px}.sum-main{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:7px}.sum-main strong{font-size:22px;line-height:1}.sum-main small{display:block;color:#8994a8;font-size:14px;margin-top:5px}.mini-bars{display:flex;align-items:flex-end;gap:3px;height:36px}.mini-bars i{display:block;width:7px;border-radius:10px;background:linear-gradient(180deg,var(--primary),#8e77ff)}
+.ring{--p:65;position:relative;width:44px;height:44px;border-radius:50%;background:conic-gradient(#596cff calc(var(--p)*1%),#edf1f7 0);display:grid;place-items:center}.ring:after{content:"";width:30px;height:30px;background:#fff;border-radius:50%}.ring span{position:absolute;font-size:14px;font-weight:800}
+.toolbar{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}.search{flex:1;min-width:220px}.search input,.toolbar select,.field input,.field select{width:100%;height:35px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 10px;color:#334155;outline:none;font-size:14px}.toolbar select{width:auto;min-width:140px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.panel-head h3{margin:0;font-size:14px}.panel-head p{margin:4px 0 0;color:#8b96aa;font-size:14px}.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:1100px}th{background:#f8fafc;color:#76839a;font-weight:600;font-size:14px;text-align:left;padding:10px 11px;border-bottom:1px solid var(--line)}td{padding:10px 11px;border-bottom:1px solid #edf1f6;font-size:14px;vertical-align:middle}
+.pill,.tag{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:14px;white-space:nowrap}.tag{background:#f1f4f8;color:#677489;margin:2px}.pill.green{background:var(--green-soft);color:#13825c}.pill.blue{background:#edf2ff;color:#5063e9}.pill.purple{background:#f1edff;color:#7556d7}.pill.orange{background:var(--orange-soft);color:#b96e00}.pill.red{background:var(--red-soft);color:#bc3f4b}.pill.cyan{background:var(--cyan-soft);color:#168195}.pill.gray{background:#f1f4f8;color:#6d7788}
+.action{display:flex;justify-content:flex-end;gap:5px}.meta{color:#8c98aa;font-size:14px;line-height:1.45}.footer{padding:9px 12px;background:#fbfcfe;color:#8a96aa;font-size:14px;border-top:1px solid var(--line)}
+.strategy-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.strategy-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;box-shadow:var(--shadow)}.strategy-card h3{margin:0;font-size:14px}.strategy-card p{margin:4px 0 10px;color:#8793a7;font-size:14px;line-height:1.5}
+.hard-rule{padding:9px 10px;border:1px solid #d9e2f0;border-radius:10px;background:#f8fafc;margin-bottom:9px;font-size:14px;color:#607089}.hard-rule b{color:#334155}
+.weight-card{border:1px solid var(--line);border-radius:11px;background:#fbfcfe;padding:10px;margin-bottom:8px}.weight-top{display:grid;grid-template-columns:100px 1fr 44px;gap:8px;align-items:center}.weight-top span{font-size:14px;color:#58677e}.weight-top input{width:100%}.weight-top b{text-align:right;font-size:14px}.weight-sub{margin:8px 0 0 108px;padding:8px;border-left:2px solid #dde4f2;background:#fff;border-radius:0 8px 8px 0;display:flex;gap:8px;align-items:center;font-size:14px;color:#738096}.weight-sub select{height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 8px;font-size:14px}
+.weight-total{display:flex;justify-content:space-between;padding:9px 10px;background:#eef1ff;color:#4f61d7;border-radius:9px;font-size:14px;font-weight:700}
+.priority-card{border:1px solid var(--line);border-radius:11px;background:#fbfcfe;padding:9px;margin-bottom:7px}.priority-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.priority-card-head b{font-size:14px}.priority-card-head small{display:block;color:#8994a8;font-size:14px;margin-top:3px}.order-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.rank-chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:14px}.rank-chip strong{color:#5366da}.move-box{display:flex;gap:4px}.move-box button{width:27px;height:27px;border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;color:#64748b}
+.queue-rank{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#eef1ff;color:#5366da;font-weight:800;font-size:14px}.kind-task{background:#eaf9f3;color:#147b5a}.kind-event{background:#fff2e2;color:#a76808}
+.overlay{position:fixed;inset:0;background:rgba(18,27,45,.34);z-index:50;opacity:0;pointer-events:none;transition:.2s}.overlay.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(760px,95vw);background:#f8fafc;z-index:60;box-shadow:-20px 0 70px rgba(20,30,55,.18);transform:translateX(103%);transition:.22s;display:flex;flex-direction:column}.drawer.show{transform:translateX(0)}.drawer-head{padding:17px 18px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.drawer-head h2{font-size:18px;margin:0}.drawer-head p{font-size:14px;color:#8994a8;margin:4px 0 0}.drawer-body{padding:14px 18px 90px;overflow:auto;flex:1}.drawer-foot{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 18px;display:flex;justify-content:flex-end;gap:8px}
+.section{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:10px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}.section-title b{font-size:14px}.section-title small{display:block;color:#8c97aa;font-size:14px;margin-top:3px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.field label{display:block;color:#637087;font-size:14px;margin-bottom:5px}
+.time-options{display:flex;gap:7px;flex-wrap:wrap}.time-option{border:1px solid var(--line);background:#fafbfe;border-radius:9px;padding:8px 9px;display:flex;align-items:center;gap:6px;font-size:14px}.time-option input{margin:0}
+.action-group{border:1px solid var(--line);border-radius:11px;background:#fbfcfe;padding:10px;margin-bottom:8px}.action-group-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.action-group-title b{font-size:14px}.action-row{display:grid;grid-template-columns:160px 1fr;gap:10px;align-items:center;border-top:1px solid #edf1f6;padding:8px 0}.action-row:first-of-type{border-top:0}.action-enable{display:flex;align-items:center;gap:6px;font-size:14px}.action-param{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.action-param label{font-size:14px;color:#7d899b}.action-param input,.action-param select{height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 8px;font-size:14px}.action-param input[type=number]{width:72px}.action-param .long{min-width:260px}.material-input{width:100%;height:34px!important}
+.resume-rule-head,.resume-rule-row{display:grid;grid-template-columns:100px minmax(180px,1.1fr) minmax(150px,.85fr) minmax(240px,1.35fr) 44px;gap:10px;align-items:center}.resume-rule-head{padding:8px 10px;background:#f8fafc;border:1px solid var(--line);border-radius:9px 9px 0 0;color:#778399;font-size:14px;font-weight:600}.resume-rule-row{min-height:52px;padding:9px 10px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid #edf1f6;background:#fff;font-size:14px}.resume-rule-row:last-child{border-radius:0 0 9px 9px;border-bottom:1px solid var(--line)}.resume-rule-row select{width:100%;height:32px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 7px;font-size:14px}.resume-type-fixed{height:32px;border:1px solid #edf1f6;border-radius:7px;background:#f8fafc;display:flex;align-items:center;padding:0 8px;font-weight:600;color:#435066}.resume-note{line-height:1.45;color:#748096}.resume-rule-row .icon-btn{justify-self:end}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%);width:min(640px,92vw);background:#fff;border-radius:14px;border:1px solid var(--line);z-index:70;opacity:0;pointer-events:none;box-shadow:0 22px 80px rgba(15,23,42,.23);transition:.2s}.modal.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}.modal-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head h3{margin:0;font-size:15px}.modal-body{padding:14px 16px;max-height:72vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);padding:9px 13px;background:#182136;color:#fff;border-radius:9px;font-size:14px;opacity:0;transition:.2s;z-index:100}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:1000px){.app{grid-template-columns:76px 1fr}.brand b,.brand small,.nav-title,.nav-parent span,.nav-sub span:last-child,.nav-item span{display:none}.nav-sub{margin-left:0;justify-content:center}.summary{grid-template-columns:repeat(2,1fr)}.strategy-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.content{padding:16px}.summary,.grid2,.grid3{grid-template-columns:1fr}.toolbar select{width:100%}}
+
+.category-name-input,.category-desc-input{width:100%;height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 8px;font-size:14px;color:#334155}
+.category-desc-input{min-width:260px}
+.category-select{width:100%;height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 7px;font-size:14px}
+.inline-rank{display:inline-flex;align-items:center;gap:6px}
+.inline-rank .queue-rank{flex:none}
+
+
+.overview-table{min-width:1120px;table-layout:fixed}
+.overview-table th,.overview-table td{white-space:normal;word-break:break-word;overflow-wrap:anywhere;line-height:1.45}
+.overview-table td{padding-top:9px;padding-bottom:9px}
+.device-order{display:flex;flex-direction:column;gap:3px}
+.device-order-line{display:flex;align-items:center;gap:5px;font-size:14px;color:#5f6d82}
+.device-order-line b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:5px;background:#eef1ff;color:#596cff;font-size:14px;flex:none}
+.rule-compact{font-size:14px;line-height:1.45;color:#68758a}
+.rule-compact strong{color:#344155}
+.overview-time,.overview-action{display:flex;flex-wrap:wrap;gap:3px}
+.overview-time .tag,.overview-action .tag{margin:0;padding:3px 6px;font-size:14px}
+.detail-modal{width:min(1040px,95vw)}
+.detail-modal .modal-body{max-height:80vh;background:#f7f9fc;padding:14px}
+.detail-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:10px;margin-bottom:10px}
+.detail-identity,.detail-overview{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.detail-identity h4{margin:0 0 6px;font-size:16px}
+.detail-identity p{margin:0;color:#7f8ba0;font-size:14px;line-height:1.55}
+.detail-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.detail-kpi{background:#f8fafc;border:1px solid #edf1f6;border-radius:9px;padding:8px}
+.detail-kpi small{display:block;color:#8c98aa;font-size:14px}.detail-kpi b{display:block;margin-top:4px;font-size:14px}
+.detail-section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.detail-section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.detail-section-head h4{margin:0;font-size:14px}.detail-section-head p{margin:4px 0 0;color:#8a95a7;font-size:14px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.detail-grid.three{grid-template-columns:repeat(3,1fr)}
+.detail-item{border:1px solid #edf1f6;background:#fbfcfe;border-radius:9px;padding:9px;min-height:58px}
+.detail-item label{display:block;color:#8b96a8;font-size:14px;margin-bottom:5px}
+.detail-item b{font-size:14px;line-height:1.5}
+.detail-item .sub{display:block;color:#7d899d;font-size:14px;line-height:1.5;margin-top:3px}
+.detail-path{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.detail-path .node{padding:5px 7px;border-radius:7px;background:#eef1ff;color:#5366da;font-size:14px;font-weight:700}
+.detail-path .arrow{color:#a1aabd}
+.detail-action-group{border:1px solid #edf1f6;border-radius:10px;padding:9px;background:#fbfcfe}
+.detail-action-group h5{margin:0 0 7px;font-size:14px}
+.detail-action-list{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.detail-action-item{padding:7px 8px;border-radius:8px;background:#fff;border:1px solid #edf1f6;font-size:14px;line-height:1.5}
+.detail-action-item.off{color:#a2aabb;background:#fafafa}
+.detail-action-item b{display:block;font-size:14px;color:#344155;margin-bottom:2px}
+.detail-action-item.off b{color:#9ba4b3}
+.detail-note{padding:9px 10px;border:1px dashed #ccd5e4;border-radius:9px;background:#fafbfe;color:#68758a;font-size:14px;line-height:1.55}
+@media(max-width:800px){
+  .detail-hero,.detail-grid,.detail-grid.three{grid-template-columns:1fr}
+  .detail-action-list{grid-template-columns:1fr}
+}
+
+
+.publish-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.publish-stat{border:1px solid var(--line);background:#fafbfe;border-radius:10px;padding:9px}
+.publish-stat small{display:block;color:#8b96a8;font-size:14px}.publish-stat b{display:block;font-size:14px;margin-top:4px}
+.publish-scope{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px;margin-top:10px}
+.publish-scope h4{margin:0 0 8px;font-size:14px}
+.publish-list{max-height:220px;overflow:auto;border-top:1px solid #edf1f6}
+.publish-row{display:grid;grid-template-columns:1fr 1fr 90px;gap:8px;padding:8px 0;border-bottom:1px solid #edf1f6;font-size:14px}
+.publish-row:last-child{border-bottom:0}
+.publish-status{display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;margin-bottom:10px}
+.publish-status.success{background:#ecf9f3;border:1px solid #ccefe0;color:#167455}
+.publish-status.fail{background:#fff1f3;border:1px solid #ffd8dd;color:#b93e4a}
+.publish-status .ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:18px;font-weight:800;flex:none}
+.failure-box{border:1px solid #f1cfd4;background:#fffafa;border-radius:10px;padding:10px}
+.failure-box b{display:block;font-size:14px;margin-bottom:5px}.failure-box p{margin:0;color:#785d63;font-size:14px;line-height:1.55}
+.publish-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+
+.guard-stack{display:grid;grid-template-columns:1fr;gap:10px}
+.priority-main-table .level-separator td{
+  padding:8px 11px;
+  background:linear-gradient(90deg,#eef1ff,#f8f9ff);
+  border-top:2px solid #cfd7ff;
+  border-bottom:1px solid #dfe5ff;
+}
+.priority-main-table .level-separator:first-child td{border-top:0}
+.level-banner{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.level-banner-left{display:flex;align-items:center;gap:8px}
+.level-index{display:inline-grid;place-items:center;width:28px;height:22px;border-radius:7px;background:#596cff;color:#fff;font-size:14px;font-weight:800}
+.level-name{font-size:14px;font-weight:800;color:#344155}
+.level-desc{font-size:14px;color:#77849a}
+.level-rule{font-size:14px;color:#596cff;font-weight:700}
+.category-modal{width:min(980px,95vw)}
+.category-config-table{table-layout:fixed}
+.category-config-table th,.category-config-table td{white-space:normal;word-break:break-word}
+.btn:disabled,.icon-btn:disabled,button:disabled{cursor:not-allowed!important;opacity:.48;transform:none!important;box-shadow:none!important}
+input:disabled,select:disabled{background:#f3f5f9!important;color:#718096!important;cursor:not-allowed}
+.readonly-note{margin-top:12px;padding:10px 12px;border:1px solid #dce3f3;border-radius:10px;background:#f7f9ff;color:#68758d;font-size:14px;line-height:1.6}
+.readonly-note b{color:#4f5fc5}
+
+</style>
+<link rel="stylesheet" href="assets/font-awesome/css/font-awesome.min.css"><link rel="stylesheet" href="jd-unified-theme.css"><link rel="stylesheet" href="jd-restored-modules.css"><script defer src="jd-user-management-data.js?v=20261016-polish3"></script><script defer src="jd-platform-devices.js?v=20261020-camera-tree1"></script><script defer src="jd-user-access.js?v=20261020-camera-tree1"></script><script defer src="jd-user-identity.js?v=20261016-polish3"></script>
+<script defer src="jd-unified-nav.js?v=20261105-no-counts-fixed-nav"></script><link rel="stylesheet" href="jd-readable-type.css?v=20261012"><link rel="stylesheet" href="jd-controls-layout.css?v=20261012-4"><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-range3"><script defer src="jd-compact-filters.js?v=20261015-range3"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261016-tip1"><script defer src="jd-operation-tooltip.js?v=20261016-tip1"></script></head>
+<body class="jd-event-page">
+<div class="app">
+<aside class="jd-sidenav" aria-label="统一侧边导航"></aside>
+
+<main class="content">
+  <div class="topbar">
+    <div class="title-block"><h1><i id="pageTitleIcon" class="fa fa-sliders"></i><span id="pageTitle">处置响应策略</span></h1></div>
+
+  </div>
+
+  <section class="view active" id="view-response">
+  <div class="event-filter"><label class="event-filter-field"><span>事件名称或场景</span><input id="responseKeyword" placeholder="输入事件名称或适用场景"></label><label class="event-filter-field"><span>处置方式</span><select id="responseMode"><option value="">全部处置方式</option><option>自动执行</option><option>人工确认</option></select></label><label class="event-filter-field"><span>响应时间</span><select id="responseTiming"><option value="">全部响应时间</option><option value="realtime">仅实时响应</option><option value="delay">支持延迟响应</option></select></label><div class="event-filter-actions"><button class="btn primary jd-action-btn jd-action-primary" id="responseQuery"><i class="fa fa-search"></i> 查询</button><button class="btn jd-action-btn jd-action-secondary" id="responseReset"><i class="fa fa-refresh"></i> 重置</button></div></div>
+    <div class="panel">
+      <div class="table-wrap"><table style="min-width:850px">
+        <colgroup><col style="width:23%"><col style="width:27%"><col style="width:17%"><col style="width:23%"><col style="width:10%"></colgroup>
+        <thead><tr><th>事件类型</th><th>适用场景</th><th>执行处置方式</th><th>响应时间</th><th style="text-align:right">查看</th></tr></thead>
+        <tbody id="responseBody"></tbody>
+      </table></div>
+    </div>
+  <footer class="module-pagination"><span>共 <b id="responseTotal">0</b> 条结果</span><div class="module-pages"><button disabled aria-label="上一页"><i class="fa fa-angle-left"></i></button><button class="active" aria-current="page">1</button><button disabled aria-label="下一页"><i class="fa fa-angle-right"></i></button></div></footer>
+  </section>
+
+  
+  <section class="view" id="view-priority">
+    <div class="event-filter"><label class="event-filter-field"><span>任务或事件名称</span><input id="priorityKeyword" placeholder="输入任务或事件名称"></label><label class="event-filter-field"><span>对象类型</span><select id="priorityKind"><option value="">全部对象类型</option><option>任务</option><option>事件</option></select></label><label class="event-filter-field"><span>对象分类</span><select id="priorityCategory"><option value="">全部对象分类</option></select></label><div class="event-filter-actions"><button class="btn primary jd-action-btn jd-action-primary" id="priorityQuery"><i class="fa fa-search"></i> 查询</button><button class="btn jd-action-btn jd-action-secondary" id="priorityReset"><i class="fa fa-refresh"></i> 重置</button><button class="btn" id="openCategoryConfig">对象分类配置</button></div></div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="priority-main-table" style="min-width:1180px">
+          <colgroup>
+            <col style="width:7%"><col style="width:9%"><col style="width:20%"><col style="width:18%"><col style="width:16%"><col style="width:16%"><col style="width:8%"><col style="width:6%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>最终顺序</th>
+              <th>对象类型</th>
+              <th>任务 / 事件</th>
+              <th>对象分类</th>
+              <th>是否可抢占其他对象</th>
+              <th>是否可被抢占</th>
+              <th>层级内顺序</th>
+              <th style="text-align:right">调整</th>
+            </tr>
+          </thead>
+          <tbody id="priorityQueueBody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  <footer class="module-pagination"><span>共 <b id="priorityTotal">0</b> 条结果</span><div class="module-pages"><button disabled aria-label="上一页"><i class="fa fa-angle-left"></i></button><button class="active" aria-current="page">1</button><button disabled aria-label="下一页"><i class="fa fa-angle-right"></i></button></div></footer>
+  </section>
+</main>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="drawer" id="responseDrawer">
+  <div class="drawer-head"><div><h2 id="responseTitle">处置响应策略查看</h2><p>展示后台配置的执行处置方式与响应时间；一期不开放修改保存。</p></div><button class="icon-btn closeResponse">✕</button></div>
+  <div class="drawer-body">
+    <div class="section">
+      <div class="section-title"><div><b>执行处置方式判定</b><small>决定该事件是自动执行，还是需要人工确认</small></div></div>
+      <div class="grid2"><div class="field"><label>事件类型</label><input id="respEvent" disabled></div><div class="field"><label>执行处置方式</label><select id="respMode" disabled><option>自动执行</option><option>人工确认</option></select></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><div><b>事件响应时间</b><small>默认立即执行，可同时开放延迟执行或按指令时间执行</small></div></div>
+      <div class="time-options"><label class="time-option"><input type="checkbox" checked disabled> 默认实时响应</label><label class="time-option"><input type="checkbox" id="timeDelay" disabled> 启用响应延迟</label></div>
+      <div class="field" style="margin-top:9px"><label>响应延迟时间</label><select id="delayMinutes" disabled><option value="">未启用</option><option>5分钟</option><option selected>15分钟</option><option>30分钟</option><option>60分钟</option></select></div>
+    </div>
+    <div class="readonly-note"><b>只读说明：</b>以上处置方式与响应时间来自后台配置。本期前端不开放编辑、保存及下发。</div>
+  </div>
+  <div class="drawer-foot"><button class="btn closeResponse">关闭</button><button class="btn primary" id="saveResponse" disabled>保存（暂未开放）</button></div>
+</div>
+
+
+<div class="modal category-modal" id="categoryModal">
+  <div class="modal-head">
+    <div>
+      <h3>对象分类优先级配置</h3>
+      <div class="meta">后台配置内容只读展示：分类名称、定义、默认抢占规则及层级顺序；当前不开放修改保存</div>
+    </div>
+    <button class="icon-btn" id="closeCategoryModal">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="hard-rule"><b>规则：</b>对象分类是第一层优先级。层级之间默认不交叉；“能否抢占别人”和“能否被别人抢占”是两个独立方向，实际发生任务切换时需要同时满足双方规则。</div>
+    <div class="table-wrap">
+      <table class="category-config-table" style="min-width:1040px">
+        <colgroup>
+          <col style="width:8%"><col style="width:17%"><col style="width:28%"><col style="width:16%"><col style="width:16%"><col style="width:8%"><col style="width:7%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>层级</th>
+            <th>对象分类</th>
+            <th>分类定义</th>
+            <th>默认抢占其他对象</th>
+            <th>默认可被抢占</th>
+            <th>对象数</th>
+            <th style="text-align:right">调整</th>
+          </tr>
+        </thead>
+        <tbody id="priorityCategoryBody"></tbody>
+      </table>
+    </div>
+    <div class="publish-actions">
+      <button class="btn primary" id="saveCategoryConfig" disabled>保存分类配置（暂未开放）</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal detail-modal" id="detailModal"><div class="modal-head"><div><h3 id="detailTitle">联动规则详情</h3><div class="meta">按配置维度完整展示当前规则</div></div><button class="icon-btn" onclick="closeAll()">✕</button></div><div class="modal-body" id="detailBody"></div></div>
+
+<div class="modal" id="publishModal">
+  <div class="modal-head">
+    <div><h3 id="publishTitle">联动规则生效确认</h3><div class="meta" id="publishSub">确认后将把当前联动规则配置正式下发并生效</div></div>
+    <button class="icon-btn" id="closePublish">✕</button>
+  </div>
+  <div class="modal-body" id="publishBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const deviceTypes=["清洁机器人","室外大型巡逻车","巡逻机器人","巡逻机器狗"];
+const deviceExplain={
+ "清洁机器人":"清扫、垃圾处理、环境治理",
+ "室外大型巡逻车":"常规巡检、喊话声光联动、大载荷物资运输",
+ "巡逻机器人":"常规巡检、定点处置、声光联动",
+ "巡逻机器狗":"机动性最强，复杂地形与突发快速响应"
+};
+const speechPresets=[
+ {id:"smoking",name:"抽烟劝阻",text:"您好，此处禁止吸烟，请立即停止吸烟，谢谢配合。"},
+ {id:"fire",name:"烟火警示",text:"发现烟火风险，请立即远离现场并联系安保人员。"},
+ {id:"parking",name:"违停提醒",text:"此区域禁止停车，请尽快驶离，谢谢配合。"},
+ {id:"crowd",name:"人员疏散",text:"请勿聚集，请有序疏散并保持通道畅通。"},
+ {id:"perimeter",name:"周界警示",text:"您已进入警戒区域，请立即离开。"},
+ {id:"water",name:"积水提醒",text:"前方区域存在积水，请注意绕行并服从现场引导。"},
+ {id:"generic",name:"通用安全提醒",text:"请注意现场安全并配合管理要求。"}
+];
+
+const eventConfigs=[
+ {scene:"机器人",event:"烟火识别",algo:"大模型"},{scene:"机器人",event:"溢出识别",algo:"大模型"},{scene:"机器人",event:"路面垃圾",algo:"大模型"},{scene:"机器人",event:"路面积水",algo:"大模型"},{scene:"机器人",event:"抽烟识别",algo:"大模型"},{scene:"机器人",event:"人群聚集（设置布防时间）",algo:"大模型"},
+ {scene:"垃圾房",event:"烟火识别",algo:"小模型"},{scene:"垃圾房",event:"溢出识别",algo:"大模型"},
+ {scene:"垃圾点",event:"烟火识别",algo:"小模型"},{scene:"垃圾点",event:"溢出识别",algo:"大模型"},
+ {scene:"非机动车棚",event:"烟火识别",algo:"小模型"},{scene:"非机动车棚",event:"区域违停",algo:"小模型"},
+ {scene:"路面",event:"区域违停",algo:"小模型"},{scene:"路面",event:"路面垃圾",algo:"大模型"},{scene:"路面",event:"路面积水",algo:"大模型"},{scene:"路面",event:"抽烟识别",algo:"小模型"},{scene:"路面",event:"车辆逆行（单行道）",algo:"小模型"},{scene:"路面",event:"车辆拥堵",algo:"小模型"},{scene:"路面",event:"人群聚集（设置布防时间）",algo:"小模型"},{scene:"路面",event:"周界入侵（人翻墙）",algo:"小模型"},
+ {scene:"地下二层",event:"路面垃圾",algo:"大模型"},{scene:"地下二层",event:"路面积水",algo:"大模型"},{scene:"地下二层",event:"抽烟识别",algo:"小模型"},{scene:"地下二层",event:"车辆违停（未在车位）",algo:"小模型"},{scene:"地下二层",event:"车头方向",algo:"小模型"},{scene:"地下二层",event:"摩托车违停",algo:"小模型"}
+];
+const uniqueEvents=[...new Set(eventConfigs.map(x=>x.event))];
+
+let priorityCategories=[
+ {id:"urgent_event",name:"紧急事件",desc:"涉及火灾、周界安全等需要最高时效响应的事件",defaultPreempt:true,defaultPreemptible:false},
+ {id:"high_event",name:"高优先事件",desc:"需要快速响应，但通常低于重大安全事件",defaultPreempt:true,defaultPreemptible:true},
+ {id:"fixed_task",name:"固定任务",desc:"按计划执行的固定巡检、固定清扫等正式任务",defaultPreempt:false,defaultPreemptible:true},
+ {id:"normal_event",name:"一般临时事件",desc:"常规事件触发的临时处置任务",defaultPreempt:false,defaultPreemptible:true},
+ {id:"manual_temp",name:"人工事件处置",desc:"人工临时下发但没有更高事件紧迫性的任务",defaultPreempt:false,defaultPreemptible:true}
+];
+
+let priorityQueue=[
+ {kind:"事件",name:"烟火识别",categoryId:"urgent_event",preempt:null,preemptible:null,innerOrder:1},
+ {kind:"事件",name:"周界入侵（人翻墙）",categoryId:"urgent_event",preempt:null,preemptible:null,innerOrder:2},
+ {kind:"事件",name:"路面积水",categoryId:"high_event",preempt:null,preemptible:null,innerOrder:1},
+ {kind:"事件",name:"人群聚集（设置布防时间）",categoryId:"high_event",preempt:null,preemptible:null,innerOrder:2},
+ {kind:"事件",name:"抽烟识别",categoryId:"high_event",preempt:null,preemptible:null,innerOrder:3},
+ {kind:"事件",name:"车辆逆行（单行道）",categoryId:"high_event",preempt:null,preemptible:null,innerOrder:4},
+ {kind:"任务",name:"固定巡检任务",categoryId:"fixed_task",preempt:null,preemptible:null,innerOrder:1},
+ {kind:"任务",name:"固定清扫任务",categoryId:"fixed_task",preempt:null,preemptible:null,innerOrder:2},
+ {kind:"事件",name:"溢出识别",categoryId:"normal_event",preempt:null,preemptible:null,innerOrder:1},
+ {kind:"事件",name:"路面垃圾",categoryId:"normal_event",preempt:null,preemptible:null,innerOrder:2},
+ {kind:"事件",name:"区域违停",categoryId:"normal_event",preempt:null,preemptible:null,innerOrder:3},
+ {kind:"事件",name:"车辆拥堵",categoryId:"normal_event",preempt:null,preemptible:null,innerOrder:4},
+ {kind:"事件",name:"车辆违停（未在车位）",categoryId:"normal_event",preempt:null,preemptible:null,innerOrder:5},
+ {kind:"事件",name:"摩托车违停",categoryId:"normal_event",preempt:null,preemptible:null,innerOrder:6},
+ {kind:"事件",name:"车头方向",categoryId:"normal_event",preempt:null,preemptible:null,innerOrder:7},
+ {kind:"任务",name:"人工事件处置",categoryId:"manual_temp",preempt:null,preemptible:null,innerOrder:1}
+];
+
+function defaultMode(event){
+ if(["烟火识别","路面积水","人群聚集（设置布防时间）","车辆拥堵","周界入侵（人翻墙）"].includes(event))return "人工确认";
+ return "自动执行";
+}
+function defaultAction(event){
+ const a={gimbal:true,photo:true,photoCount:1,record:false,recordSec:20,speech:false,speechPreset:"generic",speechCount:1,voice:false,fill:false,fillSec:20,strobe:false,strobeCount:3,redblue:false,redblueSec:20,carry:false,material:"",materialQty:1,deliver:false,drop:false,extinguish:false,extinguishSec:20};
+ if(event.includes("烟火"))Object.assign(a,{record:true,speech:true,speechPreset:"fire",speechCount:3,redblue:true,redblueSec:60,extinguish:true,extinguishSec:30});
+ else if(event.includes("抽烟"))Object.assign(a,{speech:true,speechPreset:"smoking",speechCount:2,redblue:true,redblueSec:20});
+ else if(event.includes("违停")||event.includes("逆行"))Object.assign(a,{record:true,speech:true,speechPreset:"parking",speechCount:2});
+ else if(event.includes("人群聚集"))Object.assign(a,{record:true,speech:true,speechPreset:"crowd",speechCount:2,redblue:true,redblueSec:30});
+ else if(event.includes("周界"))Object.assign(a,{record:true,speech:true,speechPreset:"perimeter",speechCount:3,voice:true,redblue:true,redblueSec:60});
+ else if(event.includes("积水"))Object.assign(a,{record:true,speech:true,speechPreset:"water",speechCount:2,fill:true,fillSec:30});
+ else if(event.includes("拥堵"))Object.assign(a,{record:true,speech:true,speechPreset:"generic",speechCount:2});
+ return a;
+}
+let responseStrategies={};
+uniqueEvents.forEach(e=>{
+ responseStrategies[e]={mode:defaultMode(e),times:["默认实时响应"],delay:"15分钟",actions:defaultAction(e)};
+});
+["路面积水","路面垃圾","溢出识别"].forEach(e=>responseStrategies[e].times.push("支持延迟执行"));
+
+let capabilityRules=[
+ {name:"清扫作业",note:"清扫、垃圾处理、环境治理",devices:["清洁机器人"]},
+ {name:"喊话/声光处置",note:"需要喊话、红蓝灯、补光、爆闪等声光能力",devices:["室外大型巡逻车","巡逻机器狗","巡逻机器人"]},
+ {name:"常规巡检",note:"常规道路/园区巡检任务",devices:["室外大型巡逻车","巡逻机器狗","巡逻机器人"]},
+ {name:"复杂地形/快速响应",note:"机动性要求高、需要快速抵达事件点",devices:["巡逻机器狗","巡逻机器人","室外大型巡逻车"]},
+ {name:"重载物资运送",note:"大量或较重物资运输",devices:["室外大型巡逻车"]}
+];
+
+let resumeRules=[
+ {source:"事件",type:"路面垃圾",mode:"续接执行",note:"清洁类事件处置，回充后从未完成位置继续"},
+ {source:"事件",type:"溢出识别",mode:"续接执行",note:"若已生成清洁处置任务，继续未完成部分"},
+ {source:"事件",type:"抽烟识别",mode:"不再续作",note:"强时效事件处置，中断后不恢复"},
+ {source:"任务",type:"固定巡检任务",mode:"重新执行",note:"需重新执行完整任务并形成完整报表"}
+];
+
+function scenes(event){return [...new Set(eventConfigs.filter(x=>x.event===event).map(x=>x.scene))].join("、")}
+function algos(event){return [...new Set(eventConfigs.filter(x=>x.event===event).map(x=>x.algo))].join("/")}
+function categoryRank(categoryId){const i=priorityCategories.findIndex(c=>c.id===categoryId);return i<0?999:i}
+function normalizedQueue(){
+ return priorityQueue.slice().sort((a,b)=>{
+   const cr=categoryRank(a.categoryId)-categoryRank(b.categoryId);
+   if(cr!==0)return cr;
+   return (a.innerOrder||999)-(b.innerOrder||999);
+ });
+}
+function rankOf(name){const arr=normalizedQueue(),i=arr.findIndex(x=>x.name===name);return i<0?"—":"#"+(i+1)}
+function categoryOf(id){return priorityCategories.find(c=>c.id===id)}
+function effectivePreempt(item){return item.preempt===null||item.preempt===undefined ? !!categoryOf(item.categoryId)?.defaultPreempt : !!item.preempt}
+function effectivePreemptible(item){return item.preemptible===null||item.preemptible===undefined ? !!categoryOf(item.categoryId)?.defaultPreemptible : !!item.preemptible}
+function pillClass(v){if(v==="自动执行")return"green";if(v==="人工确认")return"purple";if(String(v).includes("大模型"))return"cyan";return"gray"}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1700)}
+function openOverlay(){$("overlay").classList.add("show")}
+function closeAll(){document.querySelectorAll(".modal.show,.drawer.show").forEach(x=>x.classList.remove("show"));$("overlay").classList.remove("show")}
+function renderSummary(id,data){$(id).innerHTML=data.map((x,i)=>`<div class="sum-card"><div class="sum-head"><span>${x[0]}</span><span class="sum-icon">${x[3]}</span></div><div class="sum-main"><div><strong>${x[1]}</strong><small>${x[2]}</small></div>${i<2?`<div class="mini-bars"><i style="height:12px"></i><i style="height:20px"></i><i style="height:30px"></i><i style="height:25px"></i></div>`:`<div class="ring" style="--p:${Math.min(90,(Number(x[1])||10)*5)}"><span>${x[1]}</span></div>`}</div></div>`).join("")}
+
+function capabilityClassFor(event){
+ if(["溢出识别","路面垃圾","路面积水"].includes(event)) return "清扫作业";
+ if(["周界入侵（人翻墙）","烟火识别"].includes(event)) return "复杂地形/快速响应";
+ if(["抽烟识别","区域违停","车辆逆行（单行道）","车辆拥堵","人群聚集（设置布防时间）","车辆违停（未在车位）","摩托车违停"].includes(event)) return "喊话/声光处置";
+ return "常规巡检";
+}
+function deviceOrderFor(event){
+ const cls=capabilityClassFor(event),rule=capabilityRules.find(x=>x.name===cls);
+ return rule?rule.devices:[...deviceTypes];
+}
+function actionSummary(a){
+ const arr=[];if(a.photo)arr.push(`拍照×${a.photoCount}`);if(a.record)arr.push(`录像${a.recordSec}s`);if(a.speech)arr.push(`喊话×${a.speechCount}`);if(a.fill)arr.push(`补光${a.fillSec}s`);if(a.strobe)arr.push(`爆闪×${a.strobeCount}`);if(a.redblue)arr.push(`红蓝闪${a.redblueSec}s`);if(a.carry)arr.push(`物资:${a.material||"自定义"}`);if(a.extinguish)arr.push(`灭火${a.extinguishSec}s`);return arr.slice(0,4).join(" / ")+(arr.length>4?` +${arr.length-4}`:"")
+}
+
+function renderEvents(){
+ renderSummary("eventSummary",[["配置事件项",eventConfigs.length,"完整场景事件配置","◉"],["事件类型",uniqueEvents.length,"已合并事件类型","▦"],["优先级对象",priorityQueue.length,"任务 + 事件","⇅"],["设备能力规则",capabilityRules.length,"设备类型能力评估","◎"]]);
+ const q=$("eventSearch").value.trim().toLowerCase(),sf=$("sceneFilter").value,tf=$("typeFilter").value,mf=$("modeFilter").value;let h="";
+ eventConfigs.forEach((e,i)=>{
+  const r=responseStrategies[e.event],devs=deviceOrderFor(e.event),cls=capabilityClassFor(e.event);
+  if(q&&!`${e.scene} ${e.event} ${devs.join(" ")}`.toLowerCase().includes(q))return;
+  if(sf&&e.scene!==sf)return;if(tf&&e.event!==tf)return;if(mf&&r.mode!==mf)return;
+  h+=`<tr>
+    <td><b>${e.scene}</b></td>
+    <td><b>${e.event}</b></td>
+    <td><span class="pill ${pillClass(e.algo)}">${e.algo}</span></td>
+    <td><span class="pill ${pillClass(r.mode)}">${r.mode}</span></td>
+    <td><span class="pill blue">${rankOf(e.event)}</span></td>
+    <td><div class="rule-compact"><strong>${cls}</strong><br>能力/状态硬筛选<br>距离 · 电量 · 能力 · 空闲评分</div></td>
+    <td><div class="device-order">${devs.map((d,di)=>`<div class="device-order-line"><b>${di+1}</b><span>${d}</span></div>`).join("")}</div></td>
+    <td><div class="overview-time">${r.times.map(x=>`<span class="tag">${x}</span>`).join("")}</div></td>
+    <td><div class="overview-action"><span class="tag">${actionSummary(r.actions)}</span></div></td>
+    <td><div class="action"><button class="icon-btn" onclick="showEventDetail(${i})" title="查看完整规则">👁</button></div></td>
+  </tr>`
+ });
+ $("eventBody").innerHTML=h||`<tr><td colspan="10" style="text-align:center;padding:28px;color:#9aa4b5">暂无匹配配置</td></tr>`
+}
+
+function showEventDetail(index){
+ const e=eventConfigs[index],r=responseStrategies[e.event],cls=capabilityClassFor(e.event),devs=deviceOrderFor(e.event);
+ const sorted=normalizedQueue(),obj=sorted.find(x=>x.name===e.event),cat=obj?categoryOf(obj.categoryId):null;
+ const sameCat=obj?sorted.filter(x=>x.categoryId===obj.categoryId):[];
+ const localRank=obj?sameCat.indexOf(obj)+1:null;
+ const speech=speechPresets.find(p=>p.id===r.actions.speechPreset);
+ const resume=resumeRules.find(x=>x.source==="事件"&&x.type===e.event);
+ const weights={
+   distance:+$("weightDistance").value,
+   battery:+$("weightBattery").value,
+   capability:+$("weightCapability").value,
+   idle:+$("weightIdle").value
+ };
+ const lowBattery=$("lowBatteryScore").value,forceCharge=$("forceCharge").value;
+ const a=r.actions;
+ function actionItem(enabled,title,detail){
+   return `<div class="detail-action-item ${enabled?"":"off"}"><b>${title}</b>${enabled?detail:"未启用"}</div>`;
+ }
+ $("detailTitle").textContent=`联动规则详情 · ${e.scene} / ${e.event}`;
+ $("detailBody").innerHTML=`
+ <div class="detail-hero">
+   <div class="detail-identity">
+     <h4>${e.event}</h4>
+     <p>适用场景：${e.scene}　·　算法形态：${e.algo}<br>当前页面展示的是该联动规则所有已配置维度，不是某一次事件执行记录。</p>
+   </div>
+   <div class="detail-overview">
+     <div class="detail-kpis">
+       <div class="detail-kpi"><small>最终优先级</small><b>${rankOf(e.event)}</b></div>
+       <div class="detail-kpi"><small>处置方式</small><b>${r.mode}</b></div>
+       <div class="detail-kpi"><small>设备能力类型</small><b>${cls}</b></div>
+     </div>
+   </div>
+ </div>
+
+ <div class="detail-section">
+   <div class="detail-section-head"><div><h4>01 · 处置响应策略</h4><p>执行处置方式 + 响应时间</p></div><span class="tag">处置响应策略</span></div>
+   <div class="detail-grid three">
+     <div class="detail-item"><label>执行处置方式</label><b>${r.mode}</b><span class="sub">${r.mode==="人工确认"?"需要人工确认后再进入任务编排":"规则命中后可直接进入事件处置编排"}</span></div>
+     <div class="detail-item"><label>默认响应</label><b>立即执行</b><span class="sub">系统基础响应方式始终保留</span></div>
+     <div class="detail-item"><label>可选响应方式</label><b>${r.times.filter(x=>x!=="默认立即执行").join(" / ")||"无额外响应方式"}</b><span class="sub">${r.times.includes("支持延迟执行")?"默认延迟："+r.delay:""}${r.times.includes("支持指令时间")?"；支持上层指令指定时刻":""}</span></div>
+   </div>
+ </div>
+
+ <div class="detail-section">
+   <div class="detail-section-head"><div><h4>02 · 事件优先级判定</h4><p>对象分类优先级 + 分类内顺序 + 抢占规则</p></div><span class="tag">事件优先级判定</span></div>
+   <div class="detail-grid three">
+     <div class="detail-item"><label>对象分类</label><b>${cat?cat.name:"未分类"}</b><span class="sub">${cat?cat.desc:"当前未找到对应分类"}</span></div>
+     <div class="detail-item"><label>分类优先级</label><b>${cat?"#"+(categoryRank(cat.id)+1):"—"}</b><span class="sub">对象分类在所有分类中的相对顺序</span></div>
+     <div class="detail-item"><label>分类内顺序</label><b>${localRank?"#"+localRank:"—"}</b><span class="sub">当前事件在所属分类中的相对位置</span></div>
+     <div class="detail-item"><label>最终队列顺序</label><b>${rankOf(e.event)}</b><span class="sub">由分类优先级与分类内顺序共同形成</span></div>
+     <div class="detail-item"><label>分类默认抢占</label><b>${cat?(cat.defaultPreempt?"允许抢占":"默认不抢占"):"—"}</b></div>
+     <div class="detail-item"><label>当前对象有效抢占规则</label><b>${obj?(effectivePreempt(obj)?"允许抢占低位任务":"不允许抢占"):"—"}</b><span class="sub">${obj&&obj.preempt!==null&&obj.preempt!==undefined?"当前对象已覆盖分类默认规则":"跟随对象分类默认规则"}</span></div>
+   </div>
+ </div>
+
+ <div class="detail-section">
+   <div class="detail-section-head"><div><h4>03 · 设备选择策略</h4><p>能力硬筛选 + 设备类型能力排序 + 实时权重评分</p></div><span class="tag">设备选择策略</span></div>
+   <div class="detail-grid">
+     <div class="detail-item"><label>硬筛选条件</label><b>能力必须满足 + 设备必须处于可调度状态</b><span class="sub">离线、故障、锁定或不具备动作原子能力的设备直接剔除</span></div>
+     <div class="detail-item"><label>能力评估类型</label><b>${cls}</b><span class="sub">${capabilityRules.find(x=>x.name===cls)?.note||""}</span></div>
+   </div>
+   <div class="detail-item" style="margin-top:8px">
+     <label>优先执行设备类型</label>
+     <div class="detail-path">${devs.map((d,i)=>`<span class="node">#${i+1} ${d}</span>${i<devs.length-1?'<span class="arrow">→</span>':''}`).join("")}</div>
+   </div>
+   <div class="detail-grid" style="margin-top:8px">
+     <div class="detail-item"><label>实时评分权重</label><b>位置 ${weights.distance} / 电量 ${weights.battery} / 能力优先级 ${weights.capability} / 空闲 ${weights.idle}</b><span class="sub">系统自动控制总分为 100</span></div>
+     <div class="detail-item"><label>电量降权规则</label><b>低于 ${lowBattery} 开始降权</b><span class="sub">设备仍可进入候选，但电量评分显著降低</span></div>
+     <div class="detail-item"><label>空闲程度规则</label><b>空闲设备优先；已执行/即将执行任务的设备降权</b><span class="sub">当前任务占用与近期任务计划共同影响空闲得分</span></div>
+     <div class="detail-item"><label>最终选择</label><b>综合得分最高设备优先</b><span class="sub">在硬条件和设备类型能力顺序基础上进行实时选择</span></div>
+   </div>
+ </div>
+
+ <div class="detail-section">
+   <div class="detail-section-head"><div><h4>04 · 响应动作策略</h4><p>完整展示所有设备原子动作及参数</p></div><span class="tag">原子能力编排</span></div>
+   <div class="detail-grid">
+     <div class="detail-action-group"><h5>双光云台</h5><div class="detail-action-list">
+       ${actionItem(a.gimbal,"云台控制","自动对准事件点 / 调用设备侧控制能力")}
+       ${actionItem(a.photo,"拍照",`拍照 ${a.photoCount} 次`)}
+       ${actionItem(a.record,"录像",`持续 ${a.recordSec} 秒`)}
+     </div></div>
+     <div class="detail-action-group"><h5>声光系统</h5><div class="detail-action-list">
+       ${actionItem(a.speech,"喊话",`${speech?speech.name:"预制喊话"} × ${a.speechCount} 次<br><span class="meta">${speech?speech.text:""}</span>`)}
+       ${actionItem(a.voice,"语音通信","允许建立人工语音通信")}
+       ${actionItem(a.fill,"补光",`持续 ${a.fillSec} 秒`)}
+       ${actionItem(a.strobe,"爆闪",`${a.strobeCount} 次`)}
+       ${actionItem(a.redblue,"红蓝闪烁",`持续 ${a.redblueSec} 秒`)}
+     </div></div>
+     <div class="detail-action-group"><h5>物资能力</h5><div class="detail-action-list">
+       ${actionItem(a.carry,"携带物资",`${a.material||"未填写物资名称"} × ${a.materialQty}`)}
+       ${actionItem(a.deliver,"物资送达","到达任务目标点后完成送达")}
+       ${actionItem(a.drop,"物资投放","设备具备投放机构时执行")}
+     </div></div>
+     <div class="detail-action-group"><h5>特殊能力</h5><div class="detail-action-list">
+       ${actionItem(a.extinguish,"启动灭火装置",`持续 ${a.extinguishSec} 秒`)}
+     </div></div>
+   </div>
+ </div>
+
+ <div class="detail-section">
+   <div class="detail-section-head"><div><h4>05 · 运行保障策略</h4><p>低电量回充与中断后的续作方式</p></div><span class="tag">运行保障策略</span></div>
+   <div class="detail-grid three">
+     <div class="detail-item"><label>调度低电量降权阈值</label><b>${lowBattery}</b><span class="sub">低于该阈值不直接剔除，只降低设备选择得分</span></div>
+     <div class="detail-item"><label>强制回充阈值</label><b>${forceCharge}</b><span class="sub">任务执行过程中达到该阈值后触发中断回充</span></div>
+     <div class="detail-item"><label>本事件续作规则</label><b>${resume?resume.mode:"未单独配置"}</b><span class="sub">${resume?resume.note:"当前没有为该事件设置专属续作规则"}</span></div>
+   </div>
+ </div>
+
+ <div class="detail-note"><b>与任务中心的边界：</b>调度引擎完成处置方式、事件优先级、设备选择、响应时间、动作及运行保障规则确认；任务中心接收这些策略后，结合事件中的地点、区域信息自动生成事件处置的点位与路线，并记录真实任务执行结果。</div>`;
+ $("detailModal").classList.add("show");openOverlay()
+}
+
+function renderResponse(){
+ const auto=uniqueEvents.filter(e=>responseStrategies[e].mode==="自动执行").length;
+ const manual=uniqueEvents.length-auto;
+ const delay=uniqueEvents.filter(e=>responseStrategies[e].times.includes("支持延迟执行")).length;
+ const filtered=filteredResponseEvents();renderRulePagination("response",filtered.length);
+ $("responseBody").innerHTML=filtered.slice((eventPages.response-1)*EVENT_PAGE_SIZE,eventPages.response*EVENT_PAGE_SIZE).map(e=>{
+  const r=responseStrategies[e];
+  const times=["默认实时响应"];
+  if(r.times.includes("支持延迟执行"))times.push(`延迟 ${r.delay}`);
+  return `<tr><td><b>${e}</b></td><td><div class="meta">${scenes(e)}</div></td><td><span class="pill ${pillClass(r.mode)}">${r.mode}</span></td><td>${times.map(x=>`<span class="tag">${x}</span>`).join("")}</td><td><div class="action"><button class="btn sm" onclick="openResponse('${e.replace(/'/g,"\\'")}')" aria-label="查看配置" title="查看配置"><i class="fa fa-eye"></i></button></div></td></tr>`
+ }).join("");
+ if(!filtered.length)$("responseBody").innerHTML='<tr><td colspan="5" class="event-empty">没有符合条件的响应策略</td></tr>';
+}
+
+function renderPriorityCategories(){
+ $("priorityCategoryBody").innerHTML=priorityCategories.map((c,i)=>{
+   const count=priorityQueue.filter(x=>x.categoryId===c.id).length;
+   return `<tr>
+     <td><span class="queue-rank">#${i+1}</span></td>
+     <td><input class="category-name-input" data-id="${c.id}" value="${c.name}" disabled></td>
+     <td><input class="category-desc-input" data-id="${c.id}" value="${c.desc}" disabled></td>
+     <td>
+       <select class="category-preempt" data-id="${c.id}" disabled style="height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 7px;font-size:14px">
+         <option value="true" ${c.defaultPreempt?"selected":""}>默认允许抢占</option>
+         <option value="false" ${!c.defaultPreempt?"selected":""}>默认不抢占</option>
+       </select>
+     </td>
+     <td>
+       <select class="category-preemptible" data-id="${c.id}" disabled style="height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 7px;font-size:14px">
+         <option value="true" ${c.defaultPreemptible?"selected":""}>默认可被抢占</option>
+         <option value="false" ${!c.defaultPreemptible?"selected":""}>默认不可被抢占</option>
+       </select>
+     </td>
+     <td><span class="pill blue">${count} 个</span></td>
+     <td><div class="action move-box">
+       <button disabled onclick="moveCategory(${i},-1)" ${i===0?"disabled":""}>↑</button>
+       <button disabled onclick="moveCategory(${i},1)" ${i===priorityCategories.length-1?"disabled":""}>↓</button>
+     </div></td>
+   </tr>`;
+ }).join("");
+
+ document.querySelectorAll(".category-name-input").forEach(inp=>inp.onchange=()=>{
+   const c=categoryOf(inp.dataset.id); if(c)c.name=inp.value.trim()||c.name; renderPriority();
+ });
+ document.querySelectorAll(".category-desc-input").forEach(inp=>inp.onchange=()=>{
+   const c=categoryOf(inp.dataset.id); if(c)c.desc=inp.value.trim();
+ });
+ document.querySelectorAll(".category-preempt").forEach(sel=>sel.onchange=()=>{
+   const c=categoryOf(sel.dataset.id); if(c)c.defaultPreempt=sel.value==="true"; renderPriorityQueue();
+ });
+ document.querySelectorAll(".category-preemptible").forEach(sel=>sel.onchange=()=>{
+   const c=categoryOf(sel.dataset.id); if(c)c.defaultPreemptible=sel.value==="true"; renderPriorityQueue();
+ });
+}
+
+function renderPriorityQueue(){
+ const allPriority=filteredPriorityObjects();
+ renderRulePagination("priority",allPriority.length);
+ const sorted=allPriority.slice((eventPages.priority-1)*EVENT_PAGE_SIZE,eventPages.priority*EVENT_PAGE_SIZE);
+ let html="",lastCategory=null;
+ sorted.forEach((x,globalIndex)=>{
+   const originalIndex=priorityQueue.indexOf(x);
+   const cat=categoryOf(x.categoryId);
+   const sameCat=normalizedQueue().filter(i=>i.categoryId===x.categoryId);
+   const localIndex=sameCat.indexOf(x);
+   const effective=effectivePreempt(x);
+
+   if(x.categoryId!==lastCategory){
+     const categoryNo=categoryRank(x.categoryId)+1;
+     html+=`<tr class="level-separator"><td colspan="8">
+       <div class="level-banner">
+         <div class="level-banner-left">
+           <span class="level-index">L${categoryNo}</span>
+           <span class="level-name">${cat?cat.name:"未分类"}</span>
+           <span class="level-desc">${cat?cat.desc:""}</span>
+         </div>
+         <span class="level-rule">${cat&&cat.defaultPreempt?"可抢占低层级":"不主动抢占"} · ${cat&&cat.defaultPreemptible?"可被高层级抢占":"不可被抢占"}</span>
+       </div>
+     </td></tr>`;
+     lastCategory=x.categoryId;
+   }
+
+   html+=`<tr>
+     <td><span class="queue-rank">#${normalizedQueue().indexOf(x)+1}</span></td>
+     <td><span class="pill ${x.kind==="任务"?"green":"orange"}">${x.kind}</span></td>
+     <td><b>${x.name}</b></td>
+     <td>
+       <select class="category-select object-category" data-i="${originalIndex}" disabled>
+         ${priorityCategories.map(c=>`<option value="${c.id}" ${c.id===x.categoryId?"selected":""}>L${categoryRank(c.id)+1} · ${c.name}</option>`).join("")}
+       </select>
+     </td>
+     <td>
+       <select class="object-preempt" data-i="${originalIndex}" disabled style="width:100%;height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 7px;font-size:14px">
+         <option value="inherit" ${(x.preempt===null||x.preempt===undefined)?"selected":""}>跟随分类（${effective?"允许":"不允许"}）</option>
+         <option value="true" ${x.preempt===true?"selected":""}>允许抢占其他对象</option>
+         <option value="false" ${x.preempt===false?"selected":""}>不允许抢占</option>
+       </select>
+     </td>
+     <td>
+       <select class="object-preemptible" data-i="${originalIndex}" disabled style="width:100%;height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 7px;font-size:14px">
+         <option value="inherit" ${(x.preemptible===null||x.preemptible===undefined)?"selected":""}>跟随分类（${effectivePreemptible(x)?"可被":"不可被"}）</option>
+         <option value="true" ${x.preemptible===true?"selected":""}>允许被高优先对象抢占</option>
+         <option value="false" ${x.preemptible===false?"selected":""}>不可被抢占</option>
+       </select>
+     </td>
+     <td><span class="pill gray">层级内 #${localIndex+1}</span></td>
+     <td><div class="action move-box">
+       <button disabled onclick="moveObjectWithinCategory(${originalIndex},-1)" ${localIndex===0?"disabled":""}>↑</button>
+       <button disabled onclick="moveObjectWithinCategory(${originalIndex},1)" ${localIndex===sameCat.length-1?"disabled":""}>↓</button>
+     </div></td>
+   </tr>`;
+ });
+ $("priorityQueueBody").innerHTML=html||'<tr><td colspan="8" class="event-empty">没有符合条件的任务或事件</td></tr>';
+
+ document.querySelectorAll(".object-category").forEach(sel=>sel.onchange=()=>{
+   const item=priorityQueue[+sel.dataset.i];
+   item.categoryId=sel.value;
+   const peers=priorityQueue.filter(x=>x.categoryId===item.categoryId && x!==item);
+   item.innerOrder=peers.length+1;
+   normalizeInnerOrders();
+   renderPriority();
+ });
+ document.querySelectorAll(".object-preempt").forEach(sel=>sel.onchange=()=>{
+   const item=priorityQueue[+sel.dataset.i];
+   item.preempt=sel.value==="inherit"?null:(sel.value==="true");
+   renderPriorityQueue();
+ });
+ document.querySelectorAll(".object-preemptible").forEach(sel=>sel.onchange=()=>{
+   const item=priorityQueue[+sel.dataset.i];
+   item.preemptible=sel.value==="inherit"?null:(sel.value==="true");
+   renderPriorityQueue();
+ });
+}
+
+function normalizeInnerOrders(){
+ priorityCategories.forEach(c=>{
+   const items=priorityQueue.filter(x=>x.categoryId===c.id).sort((a,b)=>(a.innerOrder||999)-(b.innerOrder||999));
+   items.forEach((x,i)=>x.innerOrder=i+1);
+ });
+}
+
+function renderPriority(){
+ const eventCount=priorityQueue.filter(x=>x.kind==="事件").length,taskCount=priorityQueue.filter(x=>x.kind==="任务").length,preempt=priorityQueue.filter(x=>effectivePreempt(x)).length;
+ renderPriorityCategories();
+ renderPriorityQueue();
+}
+
+function moveCategory(i,d){
+ const j=i+d;if(j<0||j>=priorityCategories.length)return;
+ [priorityCategories[i],priorityCategories[j]]=[priorityCategories[j],priorityCategories[i]];
+ renderPriority();
+ $("responseTotal").textContent=uniqueEvents.length;
+ $("priorityTotal").textContent=priorityQueue.length;
+}
+
+function moveObjectWithinCategory(originalIndex,d){
+ const item=priorityQueue[originalIndex];
+ const peers=priorityQueue.filter(x=>x.categoryId===item.categoryId).sort((a,b)=>(a.innerOrder||999)-(b.innerOrder||999));
+ const pos=peers.indexOf(item),target=pos+d;
+ if(target<0||target>=peers.length)return;
+ const other=peers[target];
+ const tmp=item.innerOrder;item.innerOrder=other.innerOrder;other.innerOrder=tmp;
+ normalizeInnerOrders();renderPriority();
+}
+
+function renderCapabilityRules(){
+ $("capabilityRules").innerHTML=capabilityRules.map((r,ri)=>`<div class="priority-card">
+   <div class="priority-card-head"><div><b>${r.name}</b><small>${r.note}</small></div><span class="tag">${r.devices.length===1?"指定设备类型":"相对优先级"}</span></div>
+   <div class="order-row">${r.devices.map((d,di)=>`<span class="rank-chip"><strong>#${di+1}</strong>${d}<span class="move-box"><button onclick="moveCap(${ri},${di},-1)" ${di===0?"disabled":""}>↑</button><button onclick="moveCap(${ri},${di},1)" ${di===r.devices.length-1?"disabled":""}>↓</button></span></span>`).join("")}</div>
+ </div>`).join("")
+}
+function moveCap(ri,di,d){const arr=capabilityRules[ri].devices,j=di+d;if(j<0||j>=arr.length)return;[arr[di],arr[j]]=[arr[j],arr[di]];renderCapabilityRules();renderEvents()}
+
+function recalcWeights(changed){
+ let d=+$("weightDistance").value;
+ $("weightBattery").max=100-d;
+ if(+$("weightBattery").value>100-d)$("weightBattery").value=100-d;
+ let b=+$("weightBattery").value;
+ $("weightCapability").max=100-d-b;
+ if(+$("weightCapability").value>100-d-b)$("weightCapability").value=100-d-b;
+ let c=+$("weightCapability").value;
+ let idle=Math.max(0,100-d-b-c);
+ $("weightIdle").value=idle;
+ $("vDistance").textContent=d;$("vBattery").textContent=b;$("vCapability").textContent=c;$("vIdle").textContent=idle;$("weightTotal").textContent="100 / 100"
+}
+
+function speechOptions(selected){return speechPresets.map(p=>`<option value="${p.id}" ${p.id===selected?"selected":""}>${p.name}｜${p.text}</option>`).join("")}
+function openResponse(event){
+ currentResponseEvent=event;const r=responseStrategies[event];
+ $("responseTitle").textContent=`处置响应策略查看 · ${event}`;
+ $("respEvent").value=event;
+ $("respMode").value=r.mode;
+ $("timeDelay").checked=r.times.includes("支持延迟执行");
+ $("delayMinutes").value=r.times.includes("支持延迟执行")?r.delay:"";
+ $("respMode").disabled=true;
+ $("timeDelay").disabled=true;
+ $("delayMinutes").disabled=true;
+ $("responseDrawer").classList.add("show");openOverlay()
+}
+let currentResponseEvent=null;
+
+function renderActionEditor(a){
+ $("actionEditor").innerHTML=`
+ <div class="action-group"><div class="action-group-title"><b>双光云台</b><span class="tag">视觉取证</span></div>
+  <div class="action-row"><label class="action-enable"><input id="aGimbal" type="checkbox" ${a.gimbal?"checked":""}> 云台控制</label><div class="action-param"><label>控制方式</label><select id="gimbalMode"><option>自动对准事件点</option><option>调用预置位</option><option>保持当前方向</option></select></div></div>
+  <div class="action-row"><label class="action-enable"><input id="aPhoto" type="checkbox" ${a.photo?"checked":""}> 拍照</label><div class="action-param"><label>次数</label><input id="photoCount" type="number" min="1" max="20" value="${a.photoCount}"></div></div>
+  <div class="action-row"><label class="action-enable"><input id="aRecord" type="checkbox" ${a.record?"checked":""}> 录像</label><div class="action-param"><label>时长</label><input id="recordSec" type="number" min="5" max="600" value="${a.recordSec}"><span class="meta">秒</span></div></div>
+ </div>
+ <div class="action-group"><div class="action-group-title"><b>声光系统</b><span class="tag">提醒 / 警示</span></div>
+  <div class="action-row"><label class="action-enable"><input id="aSpeech" type="checkbox" ${a.speech?"checked":""}> 喊话</label><div class="action-param"><label>预制喊话</label><select id="speechPreset" class="long">${speechOptions(a.speechPreset)}</select><label>次数</label><input id="speechCount" type="number" min="1" max="10" value="${a.speechCount}"></div></div>
+  <div class="action-row"><label class="action-enable"><input id="aVoice" type="checkbox" ${a.voice?"checked":""}> 语音通信</label><div class="action-param"><span class="meta">启用后可建立人工语音通信</span></div></div>
+  <div class="action-row"><label class="action-enable"><input id="aFill" type="checkbox" ${a.fill?"checked":""}> 补光</label><div class="action-param"><label>持续</label><input id="fillSec" type="number" min="1" max="600" value="${a.fillSec}"><span class="meta">秒</span></div></div>
+  <div class="action-row"><label class="action-enable"><input id="aStrobe" type="checkbox" ${a.strobe?"checked":""}> 爆闪</label><div class="action-param"><label>次数</label><input id="strobeCount" type="number" min="1" max="100" value="${a.strobeCount}"></div></div>
+  <div class="action-row"><label class="action-enable"><input id="aRedblue" type="checkbox" ${a.redblue?"checked":""}> 红蓝闪烁</label><div class="action-param"><label>持续</label><input id="redblueSec" type="number" min="1" max="600" value="${a.redblueSec}"><span class="meta">秒</span></div></div>
+ </div>
+ <div class="action-group"><div class="action-group-title"><b>物资能力</b><span class="tag">装载 / 运送</span></div>
+  <div class="action-row"><label class="action-enable"><input id="aCarry" type="checkbox" ${a.carry?"checked":""}> 携带物资</label><div class="action-param" style="width:100%"><label>物资内容</label><input id="material" class="material-input" value="${a.material||""}" placeholder="自定义：急救包、灭火器、警戒带、应急物资等"><label>数量</label><input id="materialQty" type="number" min="1" max="100" value="${a.materialQty}"></div></div>
+  <div class="action-row"><label class="action-enable"><input id="aDeliver" type="checkbox" ${a.deliver?"checked":""}> 物资送达</label><div class="action-param"><span class="meta">到达任务中心生成的目标点后完成送达</span></div></div>
+  <div class="action-row"><label class="action-enable"><input id="aDrop" type="checkbox" ${a.drop?"checked":""}> 物资投放</label><div class="action-param"><span class="meta">仅设备具备投放机构时可用</span></div></div>
+ </div>
+ <div class="action-group"><div class="action-group-title"><b>特殊能力</b><span class="tag">设备默认 / 选配</span></div>
+  <div class="action-row"><label class="action-enable"><input id="aExtinguish" type="checkbox" ${a.extinguish?"checked":""}> 启动灭火装置</label><div class="action-param"><label>持续</label><input id="extinguishSec" type="number" min="1" max="300" value="${a.extinguishSec}"><span class="meta">秒</span></div></div>
+ </div>`
+}
+$("saveResponse").onclick=()=>toast("一期暂不开放前端修改和保存");
+
+function renderResumeRules(){
+ $("resumeRules").innerHTML=`
+   <div class="resume-rule-head">
+     <span>触发来源</span><span>事件 / 任务类型</span><span>续作方式</span><span>规则说明</span><span style="text-align:right">操作</span>
+   </div>
+   ${resumeRules.map((r,i)=>`<div class="resume-rule-row">
+     <div><span class="pill ${r.source==="事件"?"orange":"green"}">${r.source==="事件"?"事件触发":"固定任务"}</span></div>
+     <div>${r.source==="事件"
+       ? `<select class="resumeEvent" data-i="${i}">${uniqueEvents.map(e=>`<option ${e===r.type?"selected":""}>${e}</option>`).join("")}</select>`
+       : `<div class="resume-type-fixed">${r.type}</div>`}
+     </div>
+     <select data-i="${i}" class="resumeMode">
+       <option ${r.mode==="续接执行"?"selected":""}>续接执行</option>
+       <option ${r.mode==="重新执行"?"selected":""}>重新执行</option>
+       <option ${r.mode==="不再续作"?"selected":""}>不再续作</option>
+     </select>
+     <div class="resume-note">${r.note}</div>
+     <button class="icon-btn" onclick="removeResume(${i})">⌫</button>
+   </div>`).join("")}`;
+ document.querySelectorAll(".resumeMode").forEach(s=>s.onchange=()=>resumeRules[+s.dataset.i].mode=s.value);
+ document.querySelectorAll(".resumeEvent").forEach(s=>s.onchange=()=>{resumeRules[+s.dataset.i].type=s.value});
+}
+function removeResume(i){resumeRules.splice(i,1);renderResumeRules()}
+
+function populateFilters(){
+ $("sceneFilter").innerHTML='<option value="">全部场景</option>'+[...new Set(eventConfigs.map(x=>x.scene))].map(x=>`<option>${x}</option>`).join("");
+ $("typeFilter").innerHTML='<option value="">全部事件</option>'+uniqueEvents.map(x=>`<option>${x}</option>`).join("")
+}
+function switchView(view){
+ if(!["response","priority"].includes(view))view="response";
+ document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+ document.querySelectorAll(".nav-sub").forEach(v=>v.classList.remove("active"));
+ $("view-"+view).classList.add("active");
+
+ const meta={
+  response:["处置响应策略（后台配置）","展示临时事件的执行处置方式与响应时间。本期默认实时响应，响应延迟时间由后台配置；前端暂不开放修改保存。"],
+  priority:["事件优先级判定（后台配置）","展示任务 / 事件的优先级层级、层级内顺序，以及主动抢占和可被抢占规则；编辑控件保留但暂不开放修改保存。"]
+ };
+ $("pageTitle").textContent=meta[view][0].replace("（后台配置）","");
+ $("pageTitleIcon").className="fa "+(view==="response"?"fa-sliders":"fa-sort-amount-desc");
+ document.title="事件响应规则 - "+$("pageTitle").textContent;
+ renderAll();
+}
+document.querySelectorAll(".nav-sub").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+
+
+let publishState={lastResult:null,lastTime:null,failedReason:null};
+
+function openPublishConfirm(){
+ const auto=uniqueEvents.filter(e=>responseStrategies[e].mode==="自动执行").length;
+ const manual=uniqueEvents.length-auto;
+ const preemptCount=priorityQueue.filter(x=>effectivePreempt(x)).length;
+ $("publishTitle").textContent="事件响应规则配置说明";
+ $("publishSub").textContent="确认后将把处置响应策略与事件优先级判定统一下发并生效";
+ $("publishBody").innerHTML=`
+   <div class="hard-rule"><b>本次下发范围：</b>仅包含当前保留的两类配置：①处置响应策略；②事件优先级判定。</div>
+   <div class="publish-summary">
+     <div class="publish-stat"><small>事件类型</small><b>${uniqueEvents.length}</b></div>
+     <div class="publish-stat"><small>自动 / 人工确认</small><b>${auto} / ${manual}</b></div>
+     <div class="publish-stat"><small>优先级对象</small><b>${priorityQueue.length}</b></div>
+   </div>
+
+   <div class="publish-scope">
+     <h4>处置响应策略</h4>
+     <div class="publish-list">
+       ${uniqueEvents.map(e=>{
+         const s=responseStrategies[e];
+         const time=[s.immediate?"立即执行":"",s.delay?`延迟 ${s.delayMin} 分钟`:"",s.instruction?"指令时间":""].filter(Boolean).join(" / ");
+         return `<div class="publish-row"><span><b>${e}</b></span><span>${s.mode}</span><span>${time||"未配置"}</span></div>`;
+       }).join("")}
+     </div>
+   </div>
+
+   <div class="publish-scope" style="margin-top:8px">
+     <h4>事件优先级判定</h4>
+     <div class="publish-list">
+       ${priorityCategories.map((c,i)=>`<div class="publish-row">
+         <span><b>L${i+1} · ${c.name}</b></span>
+         <span>${priorityQueue.filter(x=>x.categoryId===c.id).length} 个对象</span>
+         <span>${c.defaultPreempt?"可主动抢占":"不主动抢占"} / ${c.defaultPreemptible?"可被抢占":"不可被抢占"}</span>
+       </div>`).join("")}
+     </div>
+   </div>
+
+   <div class="publish-actions">
+     <button class="btn" onclick="closeAll()">取消</button>
+     <button class="btn primary" onclick="doPublish(false)">确认并下发</button>
+   </div>`;
+ $("publishModal").classList.add("show");
+ openOverlay();
+}
+
+function doPublish(forceSuccess){
+ $("publishTitle").textContent="正在下发调度策略";
+ $("publishSub").textContent="正在向事件响应规则服务发布处置响应与事件优先级配置";
+ $("publishBody").innerHTML=`<div class="hard-rule"><b>下发中：</b>正在校验规则完整性并同步到调度引擎执行侧，请稍候……</div>`;
+ // 原型：首次下发演示失败，重新下发演示成功；便于验证完整交互闭环
+ setTimeout(()=>{
+   const success=forceSuccess || publishState.lastResult==="fail";
+   if(success)showPublishSuccess();
+   else showPublishFailure("事件优先级判定中有 1 条对象抢占规则未完成同步，事件响应规则服务未接收完整配置。");
+ },450);
+}
+
+function showPublishSuccess(){
+ publishState.lastResult="success";
+ publishState.failedReason=null;
+ publishState.lastTime=new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+ $("publishTitle").textContent="后台配置同步状态";
+ $("publishSub").textContent="处置响应策略与事件优先级配置已生效";
+ $("publishBody").innerHTML=`
+   <div class="publish-status success"><div class="ico">✓</div><div><b>配置下发成功并已生效</b><div class="meta">生效时间：${publishState.lastTime}</div></div></div>
+   <div class="publish-summary">
+     <div class="publish-stat"><small>事件类型</small><b>${uniqueEvents.length}</b></div>
+     <div class="publish-stat"><small>优先级对象</small><b>${priorityQueue.length}</b></div>
+     <div class="publish-stat"><small>发布状态</small><b style="color:#16815d">已生效</b></div>
+   </div>
+   <div class="publish-actions"><button class="btn primary" onclick="closeAll()">完成</button></div>`;
+ toast("调度策略已下发并生效");
+}
+
+function showPublishFailure(reason){
+ publishState.lastResult="fail";publishState.failedReason=reason;publishState.lastTime=new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+ $("publishTitle").textContent="后台配置同步异常";
+ $("publishSub").textContent="新配置未生效，当前系统继续保持原有已生效规则";
+ $("publishBody").innerHTML=`
+   <div class="publish-status fail"><div class="ico">!</div><div><b>本次配置下发失败</b><div class="meta">失败时间：${publishState.lastTime}</div></div></div>
+   <div class="failure-box"><b>失败原因</b><p>${reason}</p></div>
+   <div class="hard-rule" style="margin-top:10px"><b>处理建议：</b>检查失败项后重新下发。本次配置修改内容会保留，不需要重新配置。</div>
+   <div class="publish-actions">
+     <button class="btn" onclick="showFailureDetail()">查看失败原因</button>
+     <button class="btn primary" onclick="doPublish(true)">重新下发</button>
+   </div>`;
+ toast("下发失败，请查看原因后重新下发");
+}
+
+function showFailureDetail(){
+ const reason=publishState.failedReason||"未记录失败原因";
+ $("detailTitle").textContent="后台配置同步异常详情";
+ $("detailBody").innerHTML=`
+   <div class="publish-status fail"><div class="ico">!</div><div><b>失败原因详情</b><div class="meta">本次新配置尚未生效</div></div></div>
+   <div class="detail-section">
+     <div class="detail-section-head"><div><h4>失败原因</h4><p>调度引擎发布校验返回</p></div></div>
+     <div class="failure-box"><p>${reason}</p></div>
+   </div>
+   <div class="detail-section">
+     <div class="detail-section-head"><div><h4>影响范围</h4><p>失败后系统行为</p></div></div>
+     <div class="detail-grid">
+       <div class="detail-item"><label>新配置状态</label><b>未生效</b><span class="sub">不会影响当前正在运行的已生效规则</span></div>
+       <div class="detail-item"><label>原配置状态</label><b>继续生效</b><span class="sub">后台已生效版本保持不变</span></div>
+     </div>
+   </div>
+   <div class="publish-actions"><button class="btn primary" onclick="closeDetailAndRetry()">重新下发</button></div>`;
+ $("detailModal").classList.add("show");
+}
+function closeDetailAndRetry(){
+ $("detailModal").classList.remove("show");
+ doPublish(true);
+}
+
+function renderAll(){
+ renderResponse();
+ renderPriority();
+}
+
+$("openCategoryConfig").onclick=()=>{
+ renderPriorityCategories();
+ $("categoryModal").classList.add("show");
+ openOverlay();
+};
+$("closeCategoryModal").onclick=closeAll;
+$("saveCategoryConfig").onclick=()=>toast("一期暂不开放前端修改和保存");
+document.querySelectorAll(".closeResponse").forEach(x=>x.onclick=closeAll);
+$("closePublish").onclick=closeAll;
+$("overlay").onclick=closeAll;
+
+const eventPages={response:1,priority:1},EVENT_PAGE_SIZE=10;
+function filteredResponseEvents(){const q=$("responseKeyword").value.trim().toLowerCase(),mode=$("responseMode").value,timing=$("responseTiming").value;return uniqueEvents.filter(e=>{const r=responseStrategies[e];return(!q||(e+" "+scenes(e)).toLowerCase().includes(q))&&(!mode||r.mode===mode)&&(!timing||(timing==="delay"?r.times.includes("支持延迟执行"):!r.times.includes("支持延迟执行")))})}
+function filteredPriorityObjects(){const q=$("priorityKeyword").value.trim().toLowerCase(),kind=$("priorityKind").value,cat=$("priorityCategory").value;return normalizedQueue().filter(x=>(!q||x.name.toLowerCase().includes(q))&&(!kind||x.kind===kind)&&(!cat||x.categoryId===cat))}
+function renderRulePagination(key,total){const pages=Math.max(1,Math.ceil(total/EVENT_PAGE_SIZE));eventPages[key]=Math.min(eventPages[key],pages);const footer=$(key==="response"?"responseTotal":"priorityTotal").closest("footer");footer.innerHTML='<span>共 <b id="'+key+'Total">'+total+'</b> 条结果</span><div class="module-pages"><button data-rule-page="'+(eventPages[key]-1)+'" '+(eventPages[key]===1?'disabled':'')+' aria-label="上一页"><i class="fa fa-angle-left"></i></button>'+Array.from({length:pages},(_,i)=>'<button data-rule-page="'+(i+1)+'" class="'+(eventPages[key]===i+1?'active':'')+'">'+(i+1)+'</button>').join('')+'<button data-rule-page="'+(eventPages[key]+1)+'" '+(eventPages[key]===pages?'disabled':'')+' aria-label="下一页"><i class="fa fa-angle-right"></i></button></div>';footer.querySelectorAll('[data-rule-page]').forEach(b=>b.onclick=()=>{eventPages[key]=+b.dataset.rulePage;key==="response"?renderResponse():renderPriorityQueue()})}
+$("priorityCategory").innerHTML='<option value="">全部对象分类</option>'+priorityCategories.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');
+["response","priority"].forEach(key=>{const query=()=>{eventPages[key]=1;key==="response"?renderResponse():renderPriorityQueue()};$(key+"Query").onclick=query;$(key+"Keyword").onkeydown=e=>{if(e.key==="Enter")query()};$(key+"Reset").onclick=()=>{[key+"Keyword",...(key==="response"?["responseMode","responseTiming"]:["priorityKind","priorityCategory"])].forEach(id=>$(id).value="");query()}});
+
+function syncEventRoute(){switchView(location.hash==="#priority"?"priority":"response")}
+window.addEventListener("hashchange",syncEventRoute);window.addEventListener("popstate",syncEventRoute);syncEventRoute();
+</script>
+</body>
+</html>

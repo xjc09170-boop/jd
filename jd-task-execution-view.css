@@ -1,0 +1,69 @@
+/* Quiet queue metadata; preserve the established result layouts. */
+html body .result-round-label{display:block;font-size:12px!important;color:#697586;line-height:20px;margin-top:3px}
+html body .result-tag.queued{color:#805613;background:#fff4df}
+html body.jd-result-detail #dt-status-text[data-state="排队中"]{color:#805613;background:#fff4df}
+.execution-extra-meta{display:flex;flex-wrap:wrap;gap:10px 28px;flex-basis:100%;border-top:1px solid #e5e7eb;padding-top:12px;margin:10px 0 0}
+.execution-extra-meta>div{min-width:100px;max-width:100%}.execution-extra-meta dt{font-size:12px;color:#697586;margin-bottom:4px}.execution-extra-meta dd{font-size:13px;color:#344054;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.execution-detail-controls{display:flex;gap:8px;flex-basis:100%;justify-content:flex-end;margin-top:10px}.execution-detail-controls:empty{display:none}
+.execution-detail-controls button,.execution-control-dialog button{height:34px;padding:0 14px;border:1px solid #d9dfe7;border-radius:5px;font-size:13px;background:#fff;color:#344054;cursor:pointer}
+.execution-control-dialog{width:420px;max-width:calc(100vw - 32px);border:1px solid #e5e7eb;border-radius:8px;padding:24px;color:#344054}.execution-control-dialog::backdrop{background:#10182866}.execution-control-dialog h2{font-size:17px;margin:0 0 12px}.execution-control-dialog p{font-size:14px;line-height:1.7;margin:0 0 22px}.execution-control-dialog footer{display:flex;justify-content:flex-end;gap:8px}.execution-control-dialog [data-submit]{background:#bc2720;color:#fff;border-color:#bc2720}
+.execution-waiting-note{position:absolute;bottom:16px;left:16px;right:16px;background:#fffffff5;border:1px solid #e5e7eb;border-radius:5px;padding:10px 14px;font-size:13px;color:#697586;z-index:4}
+.execution-empty-results{padding:24px 20px}.execution-empty-results h3{font-size:15px;font-weight:500;color:#344054;margin:0 0 10px}.execution-empty-results p,.execution-pending-title{font-size:13px;color:#697586;line-height:1.6}.execution-pending-title{padding:12px 20px;margin:0;border-bottom:1px solid #e5e7eb;background:#f8fafc}
+.execution-detail-controls button:focus-visible,.execution-control-dialog button:focus-visible{outline:2px solid #98a2b3;outline-offset:3px}
+html body.jd-result-detail #page-details button:disabled{opacity:.45;cursor:not-allowed}
+body[data-execution-waiting="true"] #trajectory-svg{display:none}
+/* One information strip, with operations immediately before the report action. */
+html body.jd-result-detail #page-details > .execution-info-bar{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:20px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:14px 18px!important;scrollbar-width:thin}
+.execution-info-fields{display:flex;align-items:center;gap:20px;flex-wrap:nowrap;min-width:max-content;flex:1 0 auto}
+.execution-info-field,.execution-status-field{display:flex;flex-direction:column;gap:5px;flex:none;min-width:0;white-space:nowrap}
+html body.jd-result-detail .execution-info-field>span:first-child,.execution-field-label{font-size:12px!important;color:#697586!important;line-height:18px!important;margin:0!important}
+html body.jd-result-detail .execution-info-field>span:not(:first-child),.execution-field-value{font-size:13px!important;line-height:20px!important;color:#344054}
+.execution-map-value{display:flex;align-items:center;gap:6px;white-space:nowrap}
+html body.jd-result-detail .execution-map-value #dt-task-map{max-width:155px!important;font-size:13px!important}
+html body.jd-result-detail .execution-map-version{display:inline-block;flex:none;font-size:11px!important;line-height:18px!important;padding:0 5px;color:#526175;background:#f0f2f5;border:1px solid #e5e7eb;border-radius:3px;white-space:nowrap}
+.execution-info-actions{display:flex;align-items:center;gap:10px;flex:none;position:sticky;right:-18px;background:#fff;padding:8px 0 8px 16px;border-left:1px solid #e5e7eb;z-index:5}
+html body.jd-result-detail .execution-info-actions .execution-detail-controls{flex-basis:auto;display:flex;gap:6px;margin:0;justify-content:flex-start}
+html body.jd-result-detail .execution-info-actions .execution-detail-controls:empty{display:none}
+html body.jd-result-detail .execution-detail-controls .task-op-icon{width:32px!important;min-width:32px!important;height:32px!important;padding:0!important;border:1px solid #e1e5eb;border-radius:5px;display:inline-grid;place-items:center;font-size:13px!important;background:#fff;color:#526175}
+html body.jd-result-detail .execution-status-field{padding-right:0!important;border-right:0!important;align-items:flex-start!important;gap:4px}
+html body.jd-result-detail .execution-status-field .detail-execution-note{flex-basis:auto;border:0;padding:0;margin:0;max-width:230px;font-size:12px;line-height:18px}
+html body.jd-result-detail .execution-status-field .detail-execution-note p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:12px!important;line-height:18px!important}
+html body.jd-result-detail .execution-info-actions [hidden]{display:none!important}
+html body.jd-result-detail .execution-info-field #dt-task-name{max-width:160px!important;font-size:13px!important}
+html body.jd-result-detail .execution-info-field #dt-task-device{max-width:150px;overflow:hidden;text-overflow:ellipsis;font-size:13px!important}
+html body.jd-result-detail .execution-time-field{min-width:max-content}
+html body.jd-result-detail .execution-time-field #dt-start,html body.jd-result-detail .execution-time-field #dt-end{font-size:12px!important}
+.execution-back{flex:none}
+/* Keep state and controls visible; wrap metadata naturally without horizontal scrollbar. */
+html body.jd-result-detail #page-details > .execution-info-bar{overflow:visible!important;align-items:center!important}
+html body.jd-result-detail .execution-info-fields{flex:1 1 auto;min-width:0;flex-wrap:wrap!important;overflow:visible!important;padding-bottom:0!important;row-gap:10px!important;column-gap:18px!important}
+html body.jd-result-detail .execution-info-actions{position:static;right:auto;padding-left:14px;gap:10px;flex-shrink:0}
+html body.jd-result-detail .execution-info-actions .execution-status-field{padding-right:10px!important;max-width:210px}
+html body.jd-result-detail .execution-info-actions .detail-execution-note{max-width:200px}
+/* The return control never scrolls out of the overview. */
+html body.jd-result-detail #page-details > .execution-info-bar > .execution-back{display:inline-flex!important;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap;margin:0;padding:0 10px;height:34px;font-size:13px}
+html body.jd-result-detail .execution-info-fields{justify-content:flex-start;scroll-behavior:auto}
+html body.jd-result-detail .execution-info-actions{margin-left:auto;justify-content:flex-end}
+html body.jd-result-detail .execution-info-field .execution-map-value{display:flex;flex-wrap:nowrap;align-items:center}
+#media-meta-map,#recognition-modal-map{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+#media-meta-map .execution-map-version,#recognition-modal-map .execution-map-version{display:inline-flex;font-size:12px!important;line-height:18px;padding:0 5px;border-radius:3px;border:1px solid #dfe3e9;background:#f2f4f7;color:#526175;white-space:nowrap}
+.has-action-log > [class*="bottom-full"]{display:none!important}.has-action-log:focus-visible{outline:2px solid #26589b;outline-offset:4px}
+.point-action-log{position:fixed;z-index:1500;width:350px;max-width:calc(100vw - 24px);border:1px solid #dfe3e9;border-radius:8px;background:#fff;color:#344054;box-shadow:0 8px 28px #10182824;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+.point-action-log[hidden]{display:none!important}.point-action-log-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #e8ebef;background:#fafbfc}
+.point-action-log-heading h3{font-size:14px;font-weight:500;line-height:22px;margin:0;overflow-wrap:anywhere}.point-action-log-heading>span{font-size:12px;white-space:nowrap;color:#697586}
+.point-action-log-list{list-style:none;margin:0;padding:0 16px;max-height:min(340px,50vh);overflow:auto;overscroll-behavior:contain}
+.point-action-log-row{display:flex;align-items:flex-start;gap:9px;padding:11px 0;border-bottom:1px solid #eef0f3}.point-action-log-row:last-child{border-bottom:0}.point-action-log-order{font-size:12px;line-height:22px;color:#86909c;min-width:16px}.point-action-log-body{flex:1;min-width:0}.point-action-log-line{display:flex;align-items:baseline;gap:10px;justify-content:space-between}.point-action-log-line b{font-size:13px;font-weight:500;line-height:22px;overflow-wrap:anywhere}.point-action-log-state{flex:none;font-size:12px;line-height:20px;color:#697586}.point-action-log-state[data-state="成功"]{color:#237b4b}.point-action-log-state[data-state="失败"]{color:#b42318}.point-action-log-state[data-state="执行中"]{color:#26589b}.point-action-log-body p{margin:4px 0 0;font-size:12px;line-height:19px;color:#697586;overflow-wrap:anywhere}.point-action-log-body .point-action-log-failure{color:#b42318}.point-action-log-empty{padding:20px 0;font-size:13px;line-height:21px;color:#697586}
+/* Short visible dates keep the single strip compact; full timestamps remain in title. */
+html body.jd-result-detail .execution-info-fields{gap:14px}
+html body.jd-result-detail .execution-info-fields .execution-info-field{flex:0 0 auto}
+html body.jd-result-detail .execution-info-fields #dt-task-name{max-width:110px!important}
+html body.jd-result-detail .execution-info-fields #dt-task-device{max-width:110px!important}
+html body.jd-result-detail .execution-info-fields .execution-map-value #dt-task-map{max-width:105px!important}
+html body.jd-result-detail .execution-info-actions{gap:8px;padding-left:12px}
+html body.jd-result-detail .execution-status-field .detail-execution-note{max-width:160px}
+html body.jd-result-detail .execution-info-fields:focus-visible{outline:2px solid #98a2b3;outline-offset:-2px}
+
+html body.jd-result-detail .execution-detail-controls .execution-control-button{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;flex:none;height:34px;min-width:66px;padding:0 10px!important;border:1px solid #d9dfe7;border-radius:5px;background:#fff;color:#526175;font-size:13px!important;font-weight:400;white-space:nowrap;cursor:pointer}
+html body.jd-result-detail .execution-detail-controls .execution-control-button:hover{border-color:#98a2b3;background:#f8fafc}
+
+.execution-priority-note{position:static;flex:none;margin:0;padding:10px 18px;background:#fff8eb;border-bottom:1px solid #f0dfbd;font-size:13px;line-height:20px;color:#805613;overflow-wrap:anywhere}

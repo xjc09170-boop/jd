@@ -1,0 +1,46 @@
+@layer jd-list-system {
+html body dialog#jdDeleteDialog {position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box!important;width:420px!important;max-width:calc(100vw - 32px)!important;height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;padding:24px!important;border:1px solid #e6e8ed!important;border-radius:10px!important;background:#fff!important;color:#252b35!important;box-shadow:0 20px 64px #18223029!important;font-family:var(--ui-font,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif)!important;text-align:left!important}
+html body dialog#jdDeleteDialog::backdrop {background:rgba(20,28,40,.42)}
+html body #jdDeleteDialog .jd-delete-heading {display:flex;align-items:center;gap:12px}
+html body #jdDeleteDialog .jd-delete-icon {display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:10px;background:#fcecea;color:#bc2720}
+html body #jdDeleteDialog h2 {margin:0!important;padding:0!important;font-size:18px!important;line-height:26px!important;font-weight:600!important;color:#252b35!important;letter-spacing:0!important}
+html body #jdDeleteDialog .jd-delete-close {display:flex!important;align-items:center;justify-content:center;flex:none!important;width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;margin-left:auto!important;border:0!important;background:transparent!important;color:#7b8594!important;border-radius:5px!important;cursor:pointer}
+html body #jdDeleteDialog .jd-delete-close:hover {background:#f2f4f7!important;color:#252b35!important}
+html body #jdDeleteDialog #jdDeleteDescription {margin:12px 0 0 52px!important;font-size:14px!important;line-height:22px!important;color:#606b7b!important}
+html body dialog#jdDeleteDialog.jd-delete-blocked {width:416px!important}
+html body #jdDeleteDialog.jd-delete-blocked .jd-delete-heading {gap:9px}
+html body #jdDeleteDialog.jd-delete-blocked .jd-delete-icon {
+  width:28px;height:28px;border-radius:7px;background:#fff3df;color:#86510a;
+}
+html body #jdDeleteDialog.jd-delete-blocked #jdDeleteDescription {margin:8px 0 0!important}
+html body #jdDeleteDialog.jd-delete-blocked .jd-delete-references {margin-top:18px}
+html body #jdDeleteDialog.jd-delete-blocked .jd-delete-references h3 {
+  margin:0 0 6px!important;padding:0!important;color:#4e5969;
+  font-size:12px!important;line-height:18px!important;font-weight:600!important;
+}
+html body #jdDeleteDialog.jd-delete-blocked .jd-delete-reference-list {
+  list-style:none!important;margin:0!important;padding:0!important;max-height:186px;overflow:auto;
+  border:1px solid #e3e7ed!important;border-radius:8px;background:#f7f8fa;
+}
+html body #jdDeleteDialog.jd-delete-blocked .jd-delete-reference-list li {
+  display:grid!important;grid-template-columns:minmax(0,1fr);gap:2px;
+  padding:10px 12px!important;font-size:13px;line-height:20px;overflow-wrap:anywhere;
+}
+html body #jdDeleteDialog.jd-delete-blocked .jd-delete-reference-list li+li {border-top:1px solid #e3e7ed!important}
+html body #jdDeleteDialog.jd-delete-blocked .jd-delete-reference-list b {font-weight:600}
+html body #jdDeleteDialog.jd-delete-blocked .jd-delete-reference-list small {
+  font-size:12px;line-height:16px;color:#606b7b;font-variant-numeric:tabular-nums;
+}
+html body #jdDeleteDialog.jd-delete-blocked .jd-delete-footer {margin-top:16px}
+html body #jdDeleteDialog.jd-delete-blocked .jd-delete-cancel {min-width:64px!important;color:#354153!important}
+html body #jdDeleteDialog .jd-delete-footer {display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:24px}
+html body #jdDeleteDialog .jd-delete-footer button {display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;height:36px!important;min-height:36px!important;min-width:84px!important;padding:0 16px!important;margin:0!important;border:1px solid #c6ccd5!important;border-radius:5px!important;background:#fff!important;color:#606b7b!important;font-size:14px!important;line-height:20px!important;font-weight:500!important;cursor:pointer;box-shadow:none!important;transition:background-color .15s,border-color .15s}
+html body #jdDeleteDialog .jd-delete-footer button:hover {background:#f8f9fb!important;border-color:#98a2b3!important}
+html body #jdDeleteDialog .jd-delete-footer .jd-delete-submit {background:#bc2720!important;border-color:#bc2720!important;color:#fff!important}
+html body #jdDeleteDialog .jd-delete-footer .jd-delete-submit:hover {background:#a9201a!important;border-color:#a9201a!important}
+html body #jdDeleteDialog button:focus-visible {outline:2px solid #98a2b3!important;outline-offset:3px!important}
+@media(max-width:500px){html body dialog#jdDeleteDialog{padding:20px!important}html body #jdDeleteDialog .jd-delete-footer button{height:44px!important;min-height:44px!important}html body #jdDeleteDialog .jd-delete-close{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}}
+@media(prefers-reduced-motion:reduce){html body #jdDeleteDialog button{transition:none!important}}
+}
+
+@layer jd-list-system {html body dialog#jdDeleteDialog:focus {outline:none!important}}

@@ -1,0 +1,16 @@
+@layer jd-list-system {
+html body dialog#jdTemplateChangeDialog{position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box!important;width:440px!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;height:fit-content!important;overflow:auto!important;padding:24px!important;border:1px solid #e6e8ed!important;border-radius:10px!important;background:#fff!important;color:#252b35!important;box-shadow:0 20px 64px #18223029!important;font-family:var(--ui-font,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif)!important;text-align:left!important}
+html body dialog#jdTemplateChangeDialog::backdrop{background:rgba(20,28,40,.42)}
+html body #jdTemplateChangeDialog h2{margin:0!important;font-size:18px!important;line-height:26px!important;font-weight:600!important;color:#252b35!important;letter-spacing:0!important}
+html body #jdTemplateChangeDialog p{margin:12px 0!important;font-size:14px!important;line-height:24px!important;color:#606b7b!important}
+html body #jdTemplateChangeDialog .jd-template-review{font-size:14px!important;line-height:24px!important;color:#b42318!important;text-decoration:underline;text-underline-offset:3px}
+html body #jdTemplateChangeDialog footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:24px}
+html body #jdTemplateChangeDialog button{height:36px!important;min-height:36px!important;padding:0 16px!important;border:1px solid #c6ccd5!important;border-radius:5px!important;background:#fff!important;color:#606b7b!important;font-size:14px!important;font-weight:500!important;cursor:pointer}
+html body #jdTemplateChangeDialog button:hover{background:#f8f9fb!important}
+html body #jdTemplateChangeDialog [data-confirm]{background:#bc2720!important;border-color:#bc2720!important;color:#fff!important}
+html body #jdTemplateChangeDialog [data-confirm]:hover{background:#a9201a!important}
+html body #jdTemplateChangeDialog :is(button,a):focus-visible{outline:2px solid #98a2b3!important;outline-offset:3px!important}
+html body #jdTemplateChangeDialog:focus{outline:none!important}
+html body #jdTemplateChangeDialog .jd-template-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:500px){html body dialog#jdTemplateChangeDialog{padding:20px!important}html body #jdTemplateChangeDialog button{height:44px!important;min-height:44px!important}}
+}

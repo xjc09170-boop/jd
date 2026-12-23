@@ -1,0 +1,80 @@
+/* 筛选与同类操作共用规则，列表按本次要求统一居中。 */
+html body :is(.tree-filter,.filter,.task-filter-unified,.device-filter-panel,.toolbar,.cap-filter,.event-filter,.map-filter-card){
+ border:1px solid #E5E6EB!important;border-radius:12px!important;background:#fff!important;
+ padding:18px 20px!important;box-shadow:0 1px 3px rgba(29,33,41,.04)!important;
+ gap:12px!important;align-items:end!important;min-width:0!important;overflow:visible!important;
+}
+html body :is(.tree-filter,.filter,.task-filter-unified,.device-filter-panel,.toolbar,.cap-filter,.event-filter,.map-filter-card) :is(label,.form-label,.event-filter-field>span,.map-filter-field>label){
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important;
+ color:#4E5969!important;font-size:14px!important;line-height:22px!important;font-weight:500!important;letter-spacing:0!important;
+}
+html body :is(.tree-filter,.filter,.task-filter-unified,.device-filter-panel,.toolbar,.cap-filter,.event-filter,.map-filter-card) :is(input,select,.control,.form-input,.form-select){
+ height:40px!important;min-height:40px!important;box-sizing:border-box!important;border:1px solid #D9DDE5!important;border-radius:8px!important;
+ background:#fff!important;color:#1D2129!important;font-size:16px!important;line-height:24px!important;
+ padding:0 12px!important;min-width:0!important;outline:none;
+}
+html body :is(.tree-filter,.filter,.task-filter-unified,.device-filter-panel,.toolbar,.cap-filter,.event-filter,.map-filter-card) :is(input,select):focus{border-color:#E1251B!important;box-shadow:0 0 0 3px rgba(225,37,27,.08)!important}
+html body :is(.tree-filter,.filter,.task-filter-unified,.device-filter-panel,.toolbar,.cap-filter) :is(.relative>i.absolute.left-3,.relative>i.absolute.left-4){display:none!important}
+html body .cap-search>i{display:none!important}
+html body .cap-search{height:40px!important;min-height:40px!important;padding:0!important;border:0!important;background:none!important}
+html body .cap-search input{width:100%!important}
+html body .task-filter-unified .form-input.flex input[type=date]{border:0!important;box-shadow:none!important;border-radius:0!important;padding:0 2px!important}
+/* 识别结果三项：普通条件弹性分配，时间区间和操作预留足够宽度。 */
+html body.jd-core-pages main .toolbar{display:flex!important;flex-wrap:nowrap!important;gap:10px!important;align-items:end!important;padding:18px 20px!important}
+html body.jd-core-pages main .toolbar>.filter-item{flex:1 1 0!important;width:auto!important;min-width:0!important;gap:7px!important}
+html body.jd-core-pages main .toolbar>.filter-item:has(input[type=date]){flex:0 0 250px!important;width:250px!important}
+html body.jd-core-pages main .toolbar>.filter-item label{height:auto!important;min-height:22px!important;margin:0!important;white-space:nowrap;font-size:14px!important;line-height:22px!important;font-weight:500!important;color:#4E5969!important}
+html body.jd-core-pages main .toolbar .combo-filter{width:100%!important;min-width:0!important}
+html body.jd-core-pages main .toolbar .combo-filter input{padding-right:28px!important;text-overflow:ellipsis!important}
+html body.jd-core-pages main .toolbar .combo-caret{right:10px!important;font-size:14px!important;color:#697586!important}
+html body.jd-core-pages main .toolbar .combo-panel{min-width:240px!important;padding:4px!important;border:1px solid #E5E6EB!important;border-radius:8px!important}
+html body.jd-core-pages main .toolbar .combo-option{padding:9px 12px!important;font-size:16px!important;line-height:24px!important;color:#1D2129!important;border-radius:5px}
+html body.jd-core-pages main .toolbar>.btn{flex:0 0 90px!important;min-width:90px!important;width:90px!important;padding:0 16px!important}
+html body.jd-core-pages main .toolbar>.view-toggle{flex:0 0 auto!important;margin-left:auto!important;padding:3px!important;border:1px solid #E5E6EB!important;border-radius:8px!important;background:#F7F8FA!important;height:40px!important;display:flex;gap:2px}
+html body.jd-core-pages main .toolbar>.view-toggle button{height:32px!important;min-height:32px!important;padding:0 9px!important;font-size:14px!important;border-radius:5px!important;white-space:nowrap!important}
+html body.jd-core-pages main .toolbar>.view-toggle button.active{background:#fff!important;color:#E1251B!important;box-shadow:0 1px 3px rgba(29,33,41,.08)!important}
+/* 设备以厂商、型号替代原类型条件。 */
+html body.jd-core-pages[data-tab=robot] #deviceLedgerPage .device-filter-panel>div{display:grid!important;grid-template-columns:minmax(240px,1.3fr) minmax(150px,.8fr) minmax(190px,1fr) minmax(150px,.8fr) minmax(160px,.8fr) auto!important;gap:14px!important}
+html body.jd-core-pages[data-tab=camera] #deviceLedgerPage .device-filter-panel>div{display:grid!important;grid-template-columns:minmax(260px,1fr) minmax(180px,.5fr) auto!important;gap:14px!important}
+html body .jd-action-btn,
+html body.jd-core-pages main .jd-action-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;height:40px!important;min-height:40px!important;min-width:82px!important;padding:0 16px!important;margin:0!important;border:1px solid #D9DDE5!important;border-radius:8px!important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important;font-size:16px!important;font-weight:500!important;line-height:24px!important;letter-spacing:0!important;white-space:nowrap!important;box-shadow:none!important;cursor:pointer}
+html body .jd-action-btn>i{font-size:15px!important;margin:0!important}
+html body .jd-action-primary,
+html body.jd-core-pages main .jd-action-primary{border-color:#E1251B!important;background:#E1251B!important;color:#fff!important}
+html body .jd-action-secondary,
+html body.jd-core-pages main .jd-action-secondary{border-color:#D9DDE5!important;background:#fff!important;color:#4E5969!important}
+html body .jd-action-primary:hover:not(:disabled){border-color:#C81623!important;background:#C81623!important}
+html body .jd-action-secondary:hover:not(:disabled){border-color:#E1251B!important;color:#E1251B!important;background:#FFF5F5!important}
+html body .jd-action-btn:focus-visible{outline:2px solid #E1251B;outline-offset:2px}
+html body .jd-action-btn:disabled{opacity:.5!important;cursor:not-allowed!important}
+/* 较高优先级覆盖各页旧的左对齐规则，包括内联文本样式。 */
+html body main table th,html body main table td{ text-align:center!important;vertical-align:middle!important }
+html body.jd-core-pages main :is(#jd-ui-owner,.jd-unified-list) :is(#jd-ui-table,table) :is(th,td){text-align:center!important;vertical-align:middle!important}
+html body main table td :is(.device,.template-main,.plan-info,.cap-model,.device-cell,.battery,.table-actions,.cap-tags,.chip-cloud,.priority,.algo-list,.flow,.plan-cell,.task-template-cell){justify-content:center!important;text-align:center!important}
+html body.jd-core-pages main .jd-unified-list table td>div[style*="display:flex"]{justify-content:center!important}
+html body main :is(#jd-filter-role,.tree-filter,.filter,.task-filter-unified,.device-filter-panel,.toolbar,.cap-filter,.event-filter,.map-filter-card) :is(label,.form-label,.event-filter-field>span){font-size:14px!important;line-height:22px!important;font-weight:500!important;color:#4E5969!important}
+html body main :is(#jd-filter-role,.tree-filter,.filter,.task-filter-unified,.device-filter-panel,.toolbar,.cap-filter,.event-filter,.map-filter-card) input:not([type=date]){padding-left:12px!important;height:40px!important;min-height:40px!important;font-size:16px!important;border-radius:8px!important;color:#1D2129!important}
+html body :is(#jd-action-owner,main) :is(#jd-action-role,.jd-action-btn){height:40px!important;min-height:40px!important;padding:0 16px!important;border-radius:8px!important;font-size:16px!important;line-height:24px!important;font-weight:500!important;gap:7px!important;box-shadow:none!important}
+html body .map-filter-card .search-box{padding:0!important;border:0!important;border-radius:0!important;background:none!important}
+html body .map-filter-card .search-box>i{display:none!important}
+html body .map-filter-card .search-box input{width:100%!important;padding:0 12px!important}
+html body .map-list-head>*,html body #resList.list-view .res-row>*{text-align:center!important;justify-content:center!important}
+html body #resList.list-view .res-row .res-actions{justify-content:center!important}
+/* 日期区间由两个独立日期输入框组成，不再把输入框嵌进 form-input。 */
+html body.jd-core-pages main .task-filter-unified .jd-date-range{display:grid!important;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)!important;gap:8px!important;align-items:center!important;width:100%!important;min-width:0!important;height:40px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body.jd-core-pages main :is(#jd-date-range,.jd-date-range)>input[type=date]{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0 8px!important;border:1px solid #D9DDE5!important;border-radius:8px!important;background:#fff!important;box-sizing:border-box!important;font:16px/24px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important;color:#1D2129!important}
+html body.jd-core-pages main .jd-date-range>span{display:block!important;text-align:center!important;font-size:14px!important;line-height:40px!important;color:#697586!important}
+html body.jd-core-pages #capabilityCenterPage #capKeyword{display:block!important;width:100%!important;height:40px!important;min-height:40px!important;max-width:100%!important;padding:0 12px!important;border:1px solid #D9DDE5!important;border-radius:8px!important;background:#fff!important;font-size:16px!important;box-shadow:none!important;box-sizing:border-box!important}
+/* 路线窄栏不再挤压三个操作按钮：标题/添加在首行，全程配置在次行。 */
+html body.jd-core-pages .rp-route-panel>.rp-panel-head{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:center!important;height:auto!important;min-height:0!important;padding:12px 14px!important;flex:none!important;overflow:visible!important}
+html body.jd-core-pages .rp-route-panel>.rp-panel-head>.rp-route-heading{grid-column:1;grid-row:1;min-width:0;white-space:nowrap}
+html body.jd-core-pages .rp-route-panel>.rp-panel-head>.flex{display:contents!important}
+html body.jd-core-pages .rp-route-panel #rp-add-point{grid-column:2;grid-row:1;justify-self:end!important;white-space:nowrap!important;width:auto!important}
+html body.jd-core-pages .rp-route-panel #rp-open-global-actions{grid-column:1;grid-row:2}
+html body.jd-core-pages .rp-route-panel #rp-open-patrol-algos{grid-column:2;grid-row:2}
+html body.jd-core-pages .rp-route-panel :is(#rp-open-global-actions,#rp-open-patrol-algos){width:100%!important;min-width:0!important;height:36px!important;min-height:36px!important;padding:0 8px!important;gap:5px!important;font-size:15px!important;line-height:22px!important;white-space:nowrap!important;justify-content:center!important}
+html body.jd-core-pages main .jd-unified-list table td .event-cell{display:flex!important;width:100%!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+html body.jd-core-pages main .task-filter-unified:has(#recordDeviceFilter)>div:first-child{grid-template-columns:minmax(220px,1fr) minmax(190px,1fr) 150px 165px minmax(330px,1.3fr) auto!important;gap:12px!important}
+@media(max-width:1500px){html body.jd-core-pages main .task-filter-unified:has(#recordDeviceFilter)>div:first-child{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+html body main table td :is(.leaf-name,.leaf-code,.template-name,.template-code,.cell-sub,.font-bold,.font-semibold,.cap-model b,.cap-model span,.task-template-cell b,.task-template-cell span,.plan-info>div){text-align:center!important}
+@media(max-width:1500px){html body.jd-core-pages main .toolbar{flex-wrap:wrap!important}html body.jd-core-pages main .toolbar>.filter-item{flex:1 1 160px!important}html body.jd-core-pages main .toolbar>.filter-item:has(input[type=date]){flex:1 1 280px!important}html body.jd-core-pages[data-tab=robot] #deviceLedgerPage .device-filter-panel>div{grid-template-columns:repeat(3,minmax(0,1fr))!important}}

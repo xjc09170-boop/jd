@@ -1,0 +1,118 @@
+/* 六个列表页面筛选栏最终规则：1920×1080 单行、无溢出、无图标重叠 */
+body.jd-core-pages .tree-filter,
+body.jd-core-pages .filter,
+body.jd-core-pages .task-filter-unified,
+body.jd-core-pages .device-filter-panel,
+body.jd-core-pages .toolbar{
+  position:relative!important;
+  z-index:30!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:96px!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+
+/* 固定任务 */
+body.jd-core-pages .tree-filter{
+  display:grid!important;
+  grid-template-columns:260px minmax(180px,1fr) minmax(180px,1fr) 170px auto auto!important;
+  column-gap:16px!important;
+  align-items:end!important;
+}
+body.jd-core-pages .tree-filter>label{width:auto!important;min-width:0!important;height:auto!important;margin:0!important;gap:7px!important}
+
+/* 临时任务 */
+body.jd-core-pages .filter{
+  display:grid!important;
+  grid-template-columns:260px repeat(3,minmax(170px,1fr)) auto!important;
+  column-gap:16px!important;
+  align-items:end!important;
+}
+body.jd-core-pages .filter>.field{display:flex!important;flex-direction:column!important;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;gap:7px!important;overflow:visible!important}
+body.jd-core-pages .filter>.field>label{height:18px!important;margin:0!important;line-height:18px!important}
+body.jd-core-pages .filter>.field>.control{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+body.jd-core-pages .filter>.filter-buttons{display:flex!important;align-items:center!important;align-self:end!important;gap:8px!important;height:40px!important;white-space:nowrap!important}
+
+/* 固定任务结果、临时任务结果 */
+body.jd-core-pages .task-filter-unified>div:first-child{
+  display:grid!important;
+  grid-template-columns:240px 180px 190px minmax(300px,1fr) auto!important;
+  column-gap:16px!important;
+  align-items:end!important;
+  width:100%!important;
+  min-width:0!important;
+}
+body.jd-core-pages .task-filter-unified>div:first-child>div{min-width:0!important;margin:0!important}
+body.jd-core-pages .task-filter-unified>div:first-child>div:nth-last-child(2){display:none!important}
+body.jd-core-pages .task-filter-unified .form-label{height:18px!important;margin:0 0 7px!important;line-height:18px!important}
+body.jd-core-pages .task-filter-unified .relative{position:relative!important;width:100%!important;min-width:0!important}
+body.jd-core-pages .task-filter-unified .relative>i.absolute.left-3{
+  position:absolute!important;left:12px!important;top:50%!important;z-index:2!important;transform:translateY(-50%)!important;margin:0!important;line-height:1!important;pointer-events:none!important;
+}
+body.jd-core-pages .task-filter-unified .relative>i.absolute.right-3{
+  position:absolute!important;right:12px!important;top:50%!important;z-index:2!important;transform:translateY(-50%)!important;margin:0!important;line-height:1!important;pointer-events:none!important;
+}
+body.jd-core-pages .task-filter-unified .relative>input.pl-9,
+body.jd-core-pages .task-filter-unified .relative>select.pl-9{padding-left:38px!important}
+body.jd-core-pages .task-filter-unified .relative>select.pr-8{padding-right:34px!important}
+body.jd-core-pages .task-filter-unified .form-input{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+body.jd-core-pages .task-filter-unified .form-input.flex{display:flex!important;align-items:center!important;gap:8px!important;padding:0 10px!important;line-height:normal!important}
+body.jd-core-pages .task-filter-unified .form-input.flex input[type="date"]{width:132px!important;min-width:0!important;height:36px!important;padding:0 2px!important;line-height:36px!important}
+body.jd-core-pages .task-filter-unified>div:first-child>div:last-child{display:flex!important;align-items:center!important;align-self:end!important;gap:8px!important;height:40px!important;white-space:nowrap!important}
+
+/* 设备统一管理 */
+body.jd-core-pages .device-filter-panel>div:first-child{
+  display:grid!important;
+  grid-template-columns:220px 160px repeat(4,minmax(130px,1fr)) auto!important;
+  column-gap:14px!important;
+  align-items:end!important;
+  width:100%!important;
+  min-width:0!important;
+}
+body.jd-core-pages .device-filter-panel>div:first-child>div{width:auto!important;min-width:0!important;margin:0!important}
+body.jd-core-pages .device-filter-panel .form-label{height:18px!important;margin:0 0 7px!important;line-height:18px!important;white-space:nowrap!important}
+body.jd-core-pages .device-filter-panel .form-input,body.jd-core-pages .device-filter-panel .form-select{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+body.jd-core-pages .device-filter-panel>div:first-child>div:last-child{display:flex!important;align-items:center!important;align-self:end!important;gap:8px!important;height:40px!important;white-space:nowrap!important}
+
+/* 识别结果管理：下拉浮层必须覆盖列表，不得被筛选栏裁切 */
+body.jd-core-pages .toolbar{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:end!important;
+  gap:10px!important;
+  overflow:visible!important;
+  isolation:auto!important;
+}
+body.jd-core-pages .toolbar>.filter-item{flex:0 0 116px!important;width:116px!important;min-width:116px!important;margin:0!important;gap:7px!important}
+body.jd-core-pages .toolbar>.filter-item:has(input[type="date"]){flex-basis:250px!important;width:250px!important}
+body.jd-core-pages .toolbar>.filter-item:has(input[type="date"])>div{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;gap:5px!important}
+body.jd-core-pages .toolbar>.filter-item:has(input[type="date"]) input{width:100%!important;min-width:0!important}
+body.jd-core-pages .toolbar .filter-item label{height:18px!important;margin:0!important;line-height:18px!important}
+body.jd-core-pages .toolbar .combo-filter{position:relative!important;width:100%!important;z-index:1!important}
+body.jd-core-pages .toolbar .combo-filter:focus-within,body.jd-core-pages .toolbar .filter-item:has(.combo-panel){z-index:1000!important}
+body.jd-core-pages .toolbar .combo-filter .combo-panel{
+  position:absolute!important;left:0!important;right:auto!important;top:calc(100% + 6px)!important;z-index:1200!important;width:max(100%,220px)!important;max-height:260px!important;overflow-y:auto!important;background:#fff!important;box-shadow:0 10px 28px rgba(29,33,41,.16)!important;
+}
+body.jd-core-pages .toolbar>.btn{flex:0 0 auto!important;align-self:end!important;margin:0!important;height:40px!important;white-space:nowrap!important}
+body.jd-core-pages .toolbar>.view-toggle{position:relative!important;z-index:1!important;flex:0 0 auto!important;align-self:end!important;margin:0 0 0 auto!important;white-space:nowrap!important}
+body.jd-core-pages .content-container{position:relative!important;z-index:1!important}
+
+/* 设备接入能力中心筛选栏与其他页面一致 */
+body.jd-core-pages .cap-filter{display:grid!important;grid-template-columns:minmax(260px,1fr) 180px 180px 190px auto!important;align-items:end!important;gap:16px!important;min-height:96px!important;padding:18px 20px!important;margin-bottom:18px!important;border:1px solid #E5E6EB!important;border-radius:12px!important;background:#fff!important;box-shadow:0 1px 3px rgba(29,33,41,.04)!important}
+body.jd-core-pages .cap-field{min-width:0!important}.cap-field label{height:18px!important;margin:0 0 7px!important;color:#4E5969!important;font-size:15px!important;line-height:18px!important;font-weight:600!important}
+body.jd-core-pages .cap-filter select,body.jd-core-pages .cap-search{height:40px!important;min-height:40px!important;border:1px solid #D9DDE5!important;border-radius:8px!important;background:#fff!important;color:#1D2129!important;font-size:16px!important;box-sizing:border-box!important}
+body.jd-core-pages .cap-search{display:flex!important;align-items:center!important;gap:8px!important;padding:0 11px!important}.cap-search input{height:38px!important;font-size:16px!important}
+body.jd-core-pages .cap-reset{height:40px!important;min-height:40px!important;padding:0 18px!important;border-radius:8px!important;font-size:16px!important;align-self:end!important}
+
+/* 所有筛选控件共同规范 */
+body.jd-core-pages .tree-filter input,body.jd-core-pages .tree-filter select,
+body.jd-core-pages .filter input,body.jd-core-pages .filter select,
+body.jd-core-pages .task-filter-unified input,body.jd-core-pages .task-filter-unified select,
+body.jd-core-pages .device-filter-panel input,body.jd-core-pages .device-filter-panel select,
+body.jd-core-pages .toolbar input,body.jd-core-pages .toolbar select{
+  height:40px!important;min-height:40px!important;border-radius:8px!important;font-size:16px!important;color:#1D2129!important;box-sizing:border-box!important;
+}
+body.jd-core-pages .tree-filter button,body.jd-core-pages .filter button,
+body.jd-core-pages .task-filter-unified button,body.jd-core-pages .device-filter-panel button,
+body.jd-core-pages .toolbar>.btn{height:40px!important;min-height:40px!important;align-self:end!important}

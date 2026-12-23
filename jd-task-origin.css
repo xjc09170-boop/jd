@@ -1,0 +1,14 @@
+/* A shared source badge and single-row filters for plans and instances. */
+.task-origin-tag{display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:2px 8px;border:1px solid #dfe4ea;border-radius:4px;font-size:12px;line-height:20px;font-weight:400;white-space:nowrap;background:#f7f8fa;color:#596579}
+.task-origin-tag.mingyuan{background:#f1f6fd;border-color:#d8e5f5;color:#476b99}
+@layer jd-list-system{
+html body.jd-consistent-lists #taskResultPage .result-filters.jd-compact-filters:has(#result-origin) .result-date-filter{width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;box-sizing:border-box!important}
+html body.jd-consistent-lists #taskResultPage .result-filters.jd-compact-filters:has(#result-origin){grid-template-columns:minmax(124px,1.2fr) 132px 132px minmax(100px,1fr) minmax(104px,1.1fr) 132px 252px 152px!important;column-gap:6px!important}
+html body.jd-consistent-lists #templatePage .tree-filter:has(#treeOriginFilter){grid-template-columns:minmax(180px,1.2fr) minmax(150px,1fr) minmax(160px,1.1fr) 132px 132px 152px!important;column-gap:10px!important}
+@media(max-width:1500px){
+html body.jd-consistent-lists #taskResultPage .result-filters.jd-compact-filters:has(#result-origin){grid-template-columns:minmax(124px,1.2fr) 124px 124px minmax(96px,1fr) minmax(100px,1.1fr) 124px 232px 144px!important;column-gap:4px!important}
+html body.jd-consistent-lists #taskResultPage .result-filters :is(#result-type,#result-origin,#result-status){font-size:13px!important}
+html body.jd-consistent-lists #taskResultPage .result-filters:has(#result-origin) .result-filter-buttons{width:144px!important}
+html body.jd-consistent-lists #taskResultPage .result-filters:has(#result-origin) .result-filter-buttons button{min-width:68px!important}
+}
+}

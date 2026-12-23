@@ -1,0 +1,76 @@
+/* Fixed templates and plans share the event-template list typography and spacing. */
+@layer jd-list-system {
+html body.jd-consistent-lists #templatePage>div:first-child {height:auto!important;min-height:54px!important;margin-bottom:20px!important}
+html body #templatePage .fixed-list-description {display:block;margin:5px 0 0;font-size:13px;line-height:20px;color:var(--list-muted)}
+html body.jd-consistent-lists #templatePage .tree-filter {display:grid!important;grid-template-columns:minmax(180px,1.2fr) minmax(150px,1fr) minmax(180px,1.1fr) minmax(112px,.7fr) auto!important;gap:16px!important;padding:18px 20px!important}
+html body.jd-consistent-lists #templatePage .tree-filter>label {width:100%!important;max-width:none!important;gap:7px!important}
+html body.jd-consistent-lists #templatePage .list-filter-actions {margin:0!important}
+html body #templatePage .fixed-list-meta {display:flex;align-items:center;gap:18px}
+html body.jd-consistent-lists #templatePage #fixed-status-summary {font-size:12px!important;font-weight:400!important;color:var(--list-muted)!important}
+html body.jd-consistent-lists #templatePage #mapTaskTree {display:block!important;overflow:auto!important;min-height:0!important;flex:1 1 0!important;scrollbar-width:thin;scrollbar-gutter:stable;scrollbar-color:#b8c0cd #f5f6f8;overscroll-behavior:contain}
+html body.jd-consistent-lists #templatePage .template-table {min-width:980px!important;table-layout:fixed!important}
+html body.jd-consistent-lists #templatePage .template-table :is(th,td) {padding-left:16px!important;padding-right:16px!important;text-align:left!important;vertical-align:middle!important}
+html body.jd-consistent-lists #templatePage .template-table th {width:auto!important}
+html body.jd-consistent-lists #templatePage .template-table td {height:84px!important}
+html body.jd-consistent-lists #templatePage .template-table .leaf-name {font-size:14px!important;line-height:21px!important;font-weight:500!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important}
+html body #templatePage .fixed-record-code {font-size:12px;line-height:18px;color:var(--list-muted);margin:0 0 5px;font-variant-numeric:tabular-nums}
+html body #templatePage :is(.fixed-map-name,.fixed-device-name,.fixed-related-name) {font-size:13px;line-height:21px;color:#414c5c;white-space:normal;overflow-wrap:anywhere}
+html body #templatePage .fixed-execution-mode {display:inline-block;font-size:12px;line-height:20px;padding:2px 7px;border-radius:4px;background:#f1f3f6;color:#526173}
+html body #templatePage .fixed-execution-rule {margin-top:5px;font-size:12px;line-height:20px;color:#606b7b;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+html body #templatePage .fixed-loop-count {font-size:14px;line-height:20px;color:var(--list-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #templatePage .fixed-loop-count small {font-size:12px!important;color:var(--list-muted)}
+html body.jd-consistent-lists #templatePage .template-table .status-switch-wrap {justify-content:flex-start!important;align-items:center!important;gap:8px!important}
+html body.jd-consistent-lists #templatePage .template-table .task-enable-switch.active {background:#36825a!important}
+html body.jd-consistent-lists #templatePage .template-table :is(th,td):last-child {width:104px!important;min-width:104px!important;text-align:center!important}
+html body.jd-consistent-lists #templatePage .template-table .leaf-actions {display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:max-content!important;margin:0 auto!important}
+html body.jd-consistent-lists #templatePage .template-table .leaf-actions button {flex:none!important;margin:0!important}
+html body.jd-consistent-lists[data-list-kind=plan] #templatePage .template-table {min-width:1480px!important}
+html body #templatePage .tree-empty {padding:56px 20px!important;text-align:center!important;color:var(--list-muted);font-size:14px}
+@media(min-width:1600px) {
+}
+@media(max-width:1200px) {
+ html body.jd-consistent-lists #templatePage .tree-filter {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.jd-consistent-lists #templatePage .list-filter-actions {grid-column:1/-1;justify-content:flex-end!important}
+}
+@media(max-width:600px) {
+ html body.jd-consistent-lists #templatePage>div:first-child {gap:12px!important;align-items:flex-start!important}
+ html body #templatePage .fixed-list-description {font-size:12px}
+ html body.jd-consistent-lists #templatePage .tree-filter {grid-template-columns:minmax(0,1fr)!important;max-height:36dvh!important;overflow:auto!important;padding:14px!important;gap:12px!important}
+ html body.jd-consistent-lists #templatePage .tree-filter>label {min-height:63px!important;flex:none!important}
+ html body #templatePage #fixed-status-summary {display:none!important}
+ html body.jd-consistent-lists #templatePage .template-table :is(th,td):last-child {position:static!important}
+}
+@media(pointer:coarse) {html body.jd-consistent-lists #templatePage .template-table :is(th,td):last-child {width:132px!important;min-width:132px!important}}
+}
+
+@layer jd-list-system {
+html body.jd-consistent-lists #templatePage .fixed-id-column {font-size:12px!important;color:var(--list-muted)!important;white-space:nowrap!important;font-variant-numeric:tabular-nums}
+html body.jd-consistent-lists[data-list-kind=template] #templatePage .template-table {min-width:920px!important}
+html body.jd-consistent-lists #templatePage .template-table :is(th,td):first-child {width:184px!important;min-width:176px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body.jd-consistent-lists[data-list-kind=template] #templatePage .template-table th:nth-child(2) {width:19%!important}
+html body.jd-consistent-lists[data-list-kind=template] #templatePage .template-table th:nth-child(3) {width:18%!important}
+html body.jd-consistent-lists[data-list-kind=template] #templatePage .template-table th:nth-child(5) {width:100px!important}
+html body.jd-consistent-lists[data-list-kind=template] #templatePage .template-table :is(th,td):nth-child(6) {width:136px!important;min-width:136px!important}
+html body.jd-consistent-lists[data-list-kind=template] #templatePage .template-table :is(th,td):last-child {width:116px!important;min-width:116px!important}
+html body.jd-consistent-lists[data-list-kind=plan] #templatePage .template-table th:nth-child(2) {width:164px!important}
+html body.jd-consistent-lists[data-list-kind=plan] #templatePage .template-table th:nth-child(3) {width:220px!important}
+html body.jd-consistent-lists[data-list-kind=plan] #templatePage .template-table th:nth-child(4) {width:132px!important}
+html body.jd-consistent-lists[data-list-kind=plan] #templatePage .template-table th:nth-child(5) {width:142px!important}
+html body.jd-consistent-lists[data-list-kind=plan] #templatePage .template-table th:nth-child(7) {width:76px!important}
+html body.jd-consistent-lists[data-list-kind=plan] #templatePage .template-table th:nth-child(8) {width:112px!important}
+@media(min-width:1600px) {
+html body.jd-consistent-lists[data-list-kind=plan] #templatePage .template-table th:nth-child(2) {width:16%!important}
+html body.jd-consistent-lists[data-list-kind=plan] #templatePage .template-table th:nth-child(3) {width:220px!important}
+html body.jd-consistent-lists[data-list-kind=plan] #templatePage .template-table th:nth-child(4) {width:14%!important}
+html body.jd-consistent-lists[data-list-kind=plan] #templatePage .template-table th:nth-child(5) {width:14%!important}
+}
+}
+@layer jd-list-system {
+html body #templatePage .fixed-disabled-action {display:inline-flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;border-radius:4px!important;cursor:not-allowed!important}
+html body #templatePage .fixed-disabled-action .task-op-icon:disabled {opacity:.4!important;color:#86909c!important;cursor:not-allowed!important;background:transparent!important;border-color:transparent!important;pointer-events:none!important}
+html body #templatePage .fixed-disabled-action:focus-visible {outline:2px solid #8d99aa!important;outline-offset:2px!important}
+}
+
+
+
+@layer jd-list-system {html body #templatePage .fixed-record-code {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

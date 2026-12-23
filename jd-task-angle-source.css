@@ -1,0 +1,68 @@
+/* Shared top-level source selector and balanced camera configuration. */
+@layer jd-list-system {
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal)>.rp-modal{width:min(960px,94vw)!important}
+html body.jd-task-editor-compact .rp-angle-source{display:grid;grid-template-columns:96px minmax(280px,330px) minmax(0,1fr);align-items:center;gap:14px;flex:none;min-width:0;margin:0;padding:14px 20px;border:0;border-bottom:1px solid #e5e6eb;background:#fff}
+html body.jd-task-editor-compact .rp-angle-source-title{color:#475467;font-size:12px;font-weight:500;line-height:18px}
+html body.jd-task-editor-compact .rp-angle-source-options{display:flex;gap:2px;padding:3px;border:1px solid #e4e7ec;border-radius:6px;background:#f5f6f8}
+html body.jd-task-editor-compact .rp-angle-source-options label{position:relative;display:flex;align-items:center;justify-content:center;flex:1;min-width:0;height:32px;padding:0 5px;border:1px solid transparent;border-radius:4px;color:#667085;font-size:12px;white-space:nowrap;cursor:pointer}
+html body.jd-task-editor-compact .rp-angle-source-options label:has(input:checked){background:#fff;border-color:#e4e7ec;color:#252b35}
+html body.jd-task-editor-compact .rp-angle-source-options label:has(input:focus-visible){outline:2px solid #bc272080;outline-offset:2px}
+html body.jd-task-editor-compact .rp-angle-source-options input{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;opacity:0;padding:0!important}
+html body.jd-task-editor-compact .rp-angle-source-hint{min-width:0;margin:0;color:#667085;font-size:12px;line-height:18px}
+html body.jd-task-editor-compact .rp-angle-source[data-missing=true] .rp-angle-source-hint{color:#a05c13}
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal)[data-angle-source=manual] .rp-photo-layout{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr)!important;align-items:stretch!important}
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal) .rp-camera-wrap{padding:16px!important}
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal) .rp-camera-side{padding:16px!important;max-height:none!important;overflow:visible!important}
+html body.jd-task-editor-compact #rp-photo-modal .rp-photo-note{grid-column:1/-1;min-width:0;margin:0!important;padding:14px 20px 18px;border-top:1px solid #e5e6eb;background:#fff}
+html body.jd-task-editor-compact #rp-photo-modal .rp-photo-note textarea{min-height:64px;max-height:120px;resize:vertical}
+html body.jd-task-editor-compact #rp-photo-modal[data-angle-source=point]>.rp-modal{width:min(520px,94vw)!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=point]>.rp-modal{width:min(720px,94vw)!important}
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal)[data-angle-source=point] .rp-angle-source{grid-template-columns:1fr;gap:8px;padding:18px 20px}
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal)[data-angle-source=point] .rp-arrival-bar,
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal)[data-angle-source=point] .rp-camera-wrap,
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal)[data-angle-source=point] .rp-camera-side{display:none!important}
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal)[data-angle-source=point] .rp-photo-layout{display:block!important;min-height:0!important;overflow:auto!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=point] .rp-inspection-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=point] [data-inspection-card=meter] .rp-check-head em{display:none!important}
+@media(max-width:760px){
+html body.jd-task-editor-compact .rp-angle-source{grid-template-columns:1fr;gap:8px}
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal)[data-angle-source=manual] .rp-photo-layout{grid-template-columns:minmax(0,1fr)!important}
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal) .rp-camera-side .rp-camera-commandbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=point] .rp-inspection-list{grid-template-columns:1fr!important}html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal) .rp-camera-side .rp-camera-commandbar{grid-template-columns:minmax(0,1fr)}}
+}
+
+@layer jd-list-system {
+html body.jd-task-editor-compact #rp-ai-modal .rp-camera-wrap{position:relative}
+html body.jd-task-editor-compact #rp-ai-modal .rp-camera-wrap .rp-roi-toolbar{position:absolute;z-index:20;left:26px;right:26px;bottom:26px;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0!important;padding:8px 10px!important;border:1px solid #d9dee6!important;border-radius:6px!important;background:#fffffff2!important;box-shadow:0 2px 8px #10182814!important}
+html body.jd-task-editor-compact #rp-ai-modal .rp-camera-wrap .rp-roi-toolbar.rp-hidden{display:none!important}
+html body.jd-task-editor-compact #rp-ai-modal .rp-camera-wrap .rp-roi-toolbar b{font-size:12px!important;font-weight:500!important}
+html body.jd-task-editor-compact #rp-ai-modal .rp-camera-wrap .rp-roi-toolbar>div:first-child>span{display:none!important}
+html body.jd-task-editor-compact #rp-ai-modal .rp-camera-wrap .rp-roi-toolbar>div:last-child{display:flex;gap:6px;flex:none;margin:0}
+html body.jd-task-editor-compact #rp-ai-modal .rp-camera-wrap:has(.rp-roi-toolbar:not(.rp-hidden)) .rp-camera-meta{display:none}
+}
+
+/* In manual AI setup, the preview and algorithm rows scroll together. */
+@layer jd-list-system {
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual]>.rp-modal{height:auto!important;max-height:94dvh!important;overflow:hidden!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual]>.rp-modal>header,
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual]>.rp-modal>footer,
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-arrival-bar{flex:none!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-photo-layout{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;grid-template-rows:max-content max-content!important;align-content:start}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-algorithms-below{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important;padding:12px 16px 14px!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-algorithms-below>.rp-side-title{flex:none!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-inspection-list{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;align-content:start!important;grid-auto-rows:minmax(64px,auto)!important;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#c6cdd7 #f5f6f8;overscroll-behavior:contain;padding-right:4px!important;margin-top:10px!important}
+html body.jd-task-editor-compact #rp-ai-modal .rp-inspection-list:focus-visible{outline:2px solid #bc272060;outline-offset:3px;border-radius:4px}
+@media(min-width:761px){
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual]>.rp-modal>header,
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual]>.rp-modal>footer{height:56px!important;min-height:56px!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-angle-source{padding:10px 16px!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-arrival-bar{padding:8px 16px!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-photo-layout{grid-template-columns:minmax(0,1fr) clamp(270px,36%,350px)!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] :is(.rp-camera-wrap,.rp-camera-side){padding:12px!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-camera-commandbar{gap:8px!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-command-group{padding:10px!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-ptz-pad{grid-template-columns:repeat(3,38px)!important;grid-template-rows:repeat(3,38px)!important;gap:4px!important;margin-top:8px!important}
+html body.jd-task-editor-compact #rp-ai-modal[data-angle-source=manual] .rp-ptz-pad button{width:38px!important;height:38px!important}
+}
+}

@@ -1,0 +1,211 @@
+/* 两个任务编辑页共用字号：仅调整文字，不缩放布局或地图。 */
+html body.jd-task-editor-compact{font-size:14px!important;line-height:1.5}
+html body.jd-task-editor-compact .rp-device-status,
+html body.jd-task-editor-compact #rp-device-menu header p,
+html body.jd-task-editor-compact .rp-device-list-heading,
+html body.jd-task-editor-compact .rp-device-basic p,
+html body.jd-task-editor-compact .rp-device-caps span,
+html body.jd-task-editor-compact #rp-device-selection-summary,
+html body.jd-task-editor-compact .rp-localization-panel,
+html body.jd-task-editor-compact .rp-localization-panel .rp-btn,
+html body.jd-task-editor-compact .rp-live-device .rp-device-caption,
+html body.jd-task-editor-compact .rp-brand small,
+html body.jd-task-editor-compact .rp-save-state,
+html body.jd-task-editor-compact .rp-btn-sm,
+html body.jd-task-editor-compact .rp-field>span,
+html body.jd-task-editor-compact .rp-range-row b,
+html body.jd-task-editor-compact .rp-algo-summary span,
+html body.jd-task-editor-compact .rp-algo-summary b,
+html body.jd-task-editor-compact .rp-end-charge,
+html body.jd-task-editor-compact .rp-map-toolbar>div>span,
+html body.jd-task-editor-compact .rp-panel-head>div>span,
+html body.jd-task-editor-compact .rp-map-legend,
+html body.jd-task-editor-compact .rp-map-point,
+html body.jd-task-editor-compact .rp-map-note,
+html body.jd-task-editor-compact .rp-map-select-poi span,
+html body.jd-task-editor-compact .rp-map-select-poi.is-selectable span,
+html body.jd-task-editor-compact .rp-map-pick-banner b,
+html body.jd-task-editor-compact .rp-map-pick-banner span,
+html body.jd-task-editor-compact .rp-map-pick-banner button,
+html body.jd-task-editor-compact .rp-clean-area,
+html body.jd-task-editor-compact .rp-area-selected div b,
+html body.jd-task-editor-compact .rp-area-selected div span,
+html body.jd-task-editor-compact .rp-area-selected button,
+html body.jd-task-editor-compact .rp-area-empty span,
+html body.jd-task-editor-compact .rp-area-empty button,
+html body.jd-task-editor-compact .rp-clean-config-head div span,
+html body.jd-task-editor-compact .rp-order,
+html body.jd-task-editor-compact .rp-point-card b,
+html body.jd-task-editor-compact .rp-point-card p,
+html body.jd-task-editor-compact .rp-point-op-row button,
+html body.jd-task-editor-compact .rp-type-tag,
+html body.jd-task-editor-compact .rp-actions-count,
+html body.jd-task-editor-compact .rp-point-source,
+html body.jd-task-editor-compact .rp-route-tool-btn,
+html body.jd-task-editor-compact .rp-segment-top b,
+html body.jd-task-editor-compact .rp-segment-top span,
+html body.jd-task-editor-compact .rp-segment-buttons button,
+html body.jd-task-editor-compact .rp-segment-chip,
+html body.jd-task-editor-compact .rp-segment-empty,
+html body.jd-task-editor-compact .rp-global-actions>span:first-child,
+html body.jd-task-editor-compact .rp-global-action-chip,
+html body.jd-task-editor-compact .rp-btn em,
+html body.jd-task-editor-compact .rp-empty p,
+html body.jd-task-editor-compact .rp-point-name-field span,
+html body.jd-task-editor-compact .rp-detail-meta,
+html body.jd-task-editor-compact .rp-segment-label,
+html body.jd-task-editor-compact .rp-type-switch button,
+html body.jd-task-editor-compact .rp-info-box,
+html body.jd-task-editor-compact .rp-action-card b,
+html body.jd-task-editor-compact .rp-action-card p,
+html body.jd-task-editor-compact .rp-action-tools button,
+html body.jd-task-editor-compact .rp-add-action,
+html body.jd-task-editor-compact .rp-modal>header span,
+html body.jd-task-editor-compact .rp-poi b,
+html body.jd-task-editor-compact .rp-poi p,
+html body.jd-task-editor-compact .rp-location-status b,
+html body.jd-task-editor-compact .rp-location-status p,
+html body.jd-task-editor-compact .rp-coordinate-grid span,
+html body.jd-task-editor-compact .rp-coordinate-grid b,
+html body.jd-task-editor-compact .rp-mode-grid b,
+html body.jd-task-editor-compact .rp-mode-grid span,
+html body.jd-task-editor-compact .rp-area-picker-summary small,
+html body.jd-task-editor-compact .rp-area-picker-summary b,
+html body.jd-task-editor-compact .rp-semantic-group,
+html body.jd-task-editor-compact .rp-semantic-item b,
+html body.jd-task-editor-compact .rp-semantic-item span,
+html body.jd-task-editor-compact .rp-semantic-item em,
+html body.jd-task-editor-compact .rp-semantic-preview-head span,
+html body.jd-task-editor-compact .rp-semantic-kind,
+html body.jd-task-editor-compact .rp-semantic-point b,
+html body.jd-task-editor-compact .rp-semantic-point span,
+html body.jd-task-editor-compact .rp-semantic-point em,
+html body.jd-task-editor-compact .rp-semantic-preview-foot span,
+html body.jd-task-editor-compact .rp-semantic-empty,
+html body.jd-task-editor-compact .rp-builder-kicker,
+html body.jd-task-editor-compact .rp-action-select-pane>p,
+html body.jd-task-editor-compact .rp-action-choice b,
+html body.jd-task-editor-compact .rp-action-choice small,
+html body.jd-task-editor-compact .rp-action-param-head span,
+html body.jd-task-editor-compact .rp-action-form label,
+html body.jd-task-editor-compact .rp-algo-config label,
+html body.jd-task-editor-compact .rp-action-footer>span,
+html body.jd-task-editor-compact .rp-photo-entry b,
+html body.jd-task-editor-compact .rp-photo-entry span,
+html body.jd-task-editor-compact .rp-warehouse,
+html body.jd-task-editor-compact .rp-live,
+html body.jd-task-editor-compact .rp-camera-meta,
+html body.jd-task-editor-compact .rp-ptz-controls label,
+html body.jd-task-editor-compact .rp-capture-ok,
+html body.jd-task-editor-compact .rp-side-title span,
+html body.jd-task-editor-compact .rp-check-card b,
+html body.jd-task-editor-compact .rp-check-card p,
+html body.jd-task-editor-compact .rp-check-params input,
+html body.jd-task-editor-compact .rp-check-params select,
+html body.jd-task-editor-compact .rp-qps-tag,
+html body.jd-task-editor-compact .rp-roi-box span,
+html body.jd-task-editor-compact .rp-roi-toolbar b,
+html body.jd-task-editor-compact .rp-roi-toolbar span,
+html body.jd-task-editor-compact .rp-roi-toolbar button,
+html body.jd-task-editor-compact .rp-algo-row b,
+html body.jd-task-editor-compact .rp-algo-row p,
+html body.jd-task-editor-compact .rp-footer-note,
+html body.jd-task-editor-compact .rp-command-group>span,
+html body.jd-task-editor-compact .rp-focus-group button,
+html body.jd-task-editor-compact .rp-confirm p,
+html body.jd-task-editor-compact .rp-toast,
+html body.jd-task-editor-compact .rp-algo-bucket>span,
+html body.jd-task-editor-compact .rp-algo-bucket>b,
+html body.jd-task-editor-compact .rp-batch-btn,
+html body.jd-task-editor-compact .rp-schedule-title b,
+html body.jd-task-editor-compact .rp-exec-switch span,
+html body.jd-task-editor-compact .rp-loop-field span,
+html body.jd-task-editor-compact .rp-loop-field em,
+html body.jd-task-editor-compact .rp-loop-field input,
+html body.jd-task-editor-compact .rp-scheduled-config select,
+html body.jd-task-editor-compact .rp-time-row input,
+html body.jd-task-editor-compact .rp-week-picker button,
+html body.jd-task-editor-compact .rp-month-add input,
+html body.jd-task-editor-compact .rp-month-add button,
+html body.jd-task-editor-compact .rp-month-day,
+html body.jd-task-editor-compact .rp-add-time,
+html body.jd-task-editor-compact #rp-plan-date{font-size:13px!important;}
+html body.jd-task-editor-compact .rp-kind-toggle span,
+html body.jd-task-editor-compact .rp-device-trigger,
+html body.jd-task-editor-compact #rp-device-menu,
+html body.jd-task-editor-compact .rp-device-basic b,
+html body.jd-task-editor-compact .rp-localization-head b,
+html body.jd-task-editor-compact .rp-btn,
+html body.jd-task-editor-compact .rp-field input,
+html body.jd-task-editor-compact .rp-field select,
+html body.jd-task-editor-compact .rp-search input,
+html body.jd-task-editor-compact .rp-map-toolbar b,
+html body.jd-task-editor-compact .rp-panel-head b,
+html body.jd-task-editor-compact .rp-empty b,
+html body.jd-task-editor-compact .rp-point-name-field input,
+html body.jd-task-editor-compact .rp-side-title b,
+html body.jd-task-editor-compact .rp-batch-bar,
+html body.jd-task-editor-compact #rp-device-menu button{font-size:14px!important;}
+html body.jd-task-editor-compact .rp-clean-config-head div b,
+html body.jd-task-editor-compact .rp-confirm b{font-size:15px!important;}
+html body.jd-task-editor-compact .rp-modal>header b,
+html body.jd-task-editor-compact .rp-action-param-head b{font-size:16px!important;}
+html body.jd-task-editor-compact #rp-device-menu header b,
+html body.jd-task-editor-compact .rp-brand strong,
+html body.jd-task-editor-compact .rp-batch-count b{font-size:17px!important;}
+html body.jd-task-editor-compact .rp-semantic-preview-head b{font-size:19px!important;}
+html body.jd-task-editor-compact :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:14px!important;line-height:1.5!important}
+html body.jd-task-editor-compact :is(.rp-point-card b,.rp-action-card b,.rp-device-basic b){font-size:14px!important}
+html body.jd-task-editor-compact :is(.rp-modal-layer,.rp-confirm,.rp-toast){font-size:13px;line-height:1.5}
+html body.jd-task-editor-compact small{font-size:13px!important;line-height:1.5!important}
+html body.jd-task-editor-compact #refinedPrototype .task-map-trigger b{font-size:14px!important}
+html body.jd-task-editor-compact #refinedPrototype .task-map-trigger small{font-size:12px!important}
+html body.jd-task-editor-compact #rp-map-dialog h2{font-size:17px}
+html body.jd-task-editor-compact #rp-map-dialog :is(.task-map-option b,footer button){font-size:13px}
+
+/* Hidden editor controls must win over the shared inline-flex button style. */
+html body.jd-task-editor-compact #refinedPrototype .rp-hidden,
+html body.jd-task-editor-compact #refinedPrototype [hidden]{display:none!important}
+html body.jd-task-editor-compact .rp-focus-group>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body.jd-task-editor-compact .rp-photo-layout.rp-photo-only{min-height:0}
+html body.jd-task-editor-compact .rp-camera-commandbar button:focus-visible{outline:2px solid #E1251B;outline-offset:2px}
+
+/* A 16:9 preview on the left, with camera operations in the right column. */
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal) .rp-photo-layout{grid-template-columns:minmax(0,1fr) 292px;min-height:0;align-items:start;overflow:auto}
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal) .rp-camera-wrap{min-width:0;border-right:0;padding:18px}
+html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal) .rp-camera-feed{box-sizing:border-box;width:100%;height:auto!important;aspect-ratio:16/9;min-height:0}
+html body.jd-task-editor-compact .rp-camera-side{box-sizing:border-box;min-width:0;max-height:calc(90vh - 128px);overflow:auto;padding:18px;border-left:1px solid #E5E6EB;background:#fff;align-self:stretch}
+html body.jd-task-editor-compact .rp-camera-side .rp-camera-commandbar{grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
+html body.jd-task-editor-compact .rp-camera-side .rp-command-group{padding:12px}
+html body.jd-task-editor-compact .rp-camera-side .rp-side-title{margin-top:20px;padding-top:16px;border-top:1px solid #E5E6EB}
+html body.jd-task-editor-compact .rp-camera-side .rp-roi-toolbar{display:block;margin-top:12px;padding:12px}
+html body.jd-task-editor-compact .rp-camera-side .rp-roi-toolbar>div:last-child{display:flex;gap:6px;margin-top:10px}
+@media(max-width:760px){
+ html body.jd-task-editor-compact :is(#rp-photo-modal,#rp-ai-modal) .rp-photo-layout{grid-template-columns:minmax(0,1fr)}
+ html body.jd-task-editor-compact .rp-camera-side{max-height:none;border-left:0;border-top:1px solid #E5E6EB}
+ html body.jd-task-editor-compact .rp-camera-side .rp-camera-commandbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Match PTZ button placement to the direction of movement. */
+html body.jd-task-editor-compact .rp-camera-side .rp-ptz-pad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);grid-template-areas:". up ." "left home right" ". down .";gap:6px;justify-content:center;margin:12px auto 0}
+html body.jd-task-editor-compact .rp-camera-side .rp-ptz-pad button{width:44px;height:44px;padding:0;display:grid;place-items:center}
+html body.jd-task-editor-compact .rp-ptz-pad :is([data-ptz="up"],[data-ai-ptz="up"]){grid-area:up}
+html body.jd-task-editor-compact .rp-ptz-pad :is([data-ptz="left"],[data-ai-ptz="left"]){grid-area:left}
+html body.jd-task-editor-compact .rp-ptz-pad :is([data-ptz="home"],[data-ai-ptz="home"]){grid-area:home;background:#FFF5F5;border-color:#FFCCC7;color:#E1251B}
+html body.jd-task-editor-compact .rp-ptz-pad :is([data-ptz="right"],[data-ai-ptz="right"]){grid-area:right}
+html body.jd-task-editor-compact .rp-ptz-pad :is([data-ptz="down"],[data-ai-ptz="down"]){grid-area:down}
+@media(max-width:520px){html body.jd-task-editor-compact .rp-camera-side .rp-camera-commandbar{grid-template-columns:minmax(0,1fr)}}
+
+/* Algorithms span below both video and camera controls. */
+html body.jd-task-editor-compact #rp-ai-modal .rp-algorithms-below{grid-column:1/-1;padding:16px 18px 18px;border-top:1px solid #e5e6eb;background:#fff;min-width:0}
+html body.jd-task-editor-compact #rp-ai-modal .rp-algorithms-below .rp-side-title{display:flex;align-items:baseline;gap:12px}
+html body.jd-task-editor-compact #rp-ai-modal .rp-algorithms-below .rp-side-title b{font-size:13px}
+html body.jd-task-editor-compact #rp-ai-modal .rp-algorithms-below .rp-side-title span{font-size:12px;margin:0}
+html body.jd-task-editor-compact #rp-ai-modal .rp-inspection-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+html body.jd-task-editor-compact #rp-ai-modal .rp-check-card{padding:10px;background:#fff;border-radius:6px}
+html body.jd-task-editor-compact #rp-ai-modal .rp-check-card.selected{background:#fff7f6}
+html body.jd-task-editor-compact #rp-ai-modal .rp-check-card b{font-size:12px}
+html body.jd-task-editor-compact #rp-ai-modal .rp-check-card p{font-size:12px;line-height:18px}
+html body.jd-task-editor-compact #rp-ai-modal .rp-camera-side{max-height:none;overflow:visible}
+@media(max-width:760px){html body.jd-task-editor-compact #rp-ai-modal .rp-inspection-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){html body.jd-task-editor-compact #rp-ai-modal .rp-inspection-list{grid-template-columns:1fr}html body.jd-task-editor-compact #rp-ai-modal .rp-algorithms-below .rp-side-title{display:block}}
