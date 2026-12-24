@@ -184,10 +184,10 @@ html body.jd-core-pages .device-card-photo .device-card-art {width:100%!importan
 html body.jd-core-pages .device-card-photo .device-card-art img {width:100%!important;height:100%!important;object-fit:cover!important}
 html body.jd-core-pages .device-card-photo .device-card-art svg {width:86px!important;height:86px!important;opacity:.65!important}
 html body.jd-core-pages .device-card-topline {position:absolute!important;inset:12px 12px auto!important;padding:0!important;pointer-events:none!important}
-html body.jd-core-pages .device-card-topline>span:last-child {padding:2px 7px!important;background:#fffffff0!important;border:1px solid #e6e8ed!important;border-radius:4px!important;color:#606b7b!important;font-size:12px!important;line-height:18px!important}
-html body.jd-core-pages .device-card-topline .tag {border:1px solid #e6e8ed!important;background:#fffffff0!important}
-html body.jd-core-pages .device-card-topline .tag.green {color:#397254!important}
-html body.jd-core-pages .device-card-topline .tag.red {color:#cf1322!important}
+html body.jd-core-pages .device-card-topline>span:last-child {padding:3px 9px!important;background:#ffffff!important;border:1px solid #e2e6ec!important;border-radius:6px!important;color:#606b7b!important;font-size:12px!important;line-height:18px!important}
+html body.jd-core-pages .device-card-topline .tag {padding:3px 9px!important;border-radius:6px!important;font-size:12px!important;line-height:18px!important;font-weight:500!important}
+html body.jd-core-pages .device-card-topline .tag.green {background:#edf7f0!important;border:1px solid #cbe7d4!important;color:#246e49!important}
+html body.jd-core-pages .device-card-topline .tag.red {background:#fef2f2!important;border:1px solid #fecaca!important;color:#cf1322!important}
 html body.jd-core-pages .device-card-head {padding:14px 16px 12px!important}
 html body.jd-core-pages .device-card-specs {padding:10px 0!important;margin-bottom:10px!important}
 html body.jd-core-pages .device-card-metrics {margin:10px 16px!important;padding:8px 10px!important}
