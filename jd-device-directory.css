@@ -78,6 +78,6 @@ html body.jd-core-pages .device-card-cap-count {font-size:12px!important;line-he
 }
 
 @layer jd-list-system {
-html body.jd-core-pages[data-tab="robot"] .device-card-topline {justify-content:flex-end!important}
+html body.jd-core-pages[data-tab="robot"] .device-card-topline {justify-content:space-between!important}
 html body.jd-core-pages[data-tab="robot"] .device-card-caps {margin-top:12px!important}
 }
