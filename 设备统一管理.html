@@ -1571,7 +1571,7 @@ function openDrawer(id){
   dCodeEl.style.display=current.type==='固定摄像头'?'':'none';
   document.getElementById('dIcon').textContent=current.short;
   document.getElementById('dIcon').className='dev-icon type-'+iconClass;
-  document.getElementById('dExtra').textContent=current.type==='固定摄像头'?'· 分组：'+cameraGroupName(current):`· ${current.type} · ${current.vendor} / ${current.model}`;
+  document.getElementById('dExtra').textContent=current.type==='固定摄像头'?'· 分组：'+cameraGroupName(current):`${current.type} · ${current.vendor} / ${current.model}`;
   document.getElementById('deviceHeaderStatus').innerHTML=deviceHeaderStatus(current);
   document.getElementById('drawerBody').innerHTML=detailPage(current);
   window.JDDeviceMaps?.bind(()=>current);

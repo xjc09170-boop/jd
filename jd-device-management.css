@@ -278,6 +278,9 @@ html body.jd-core-pages #drawerWrap .device-current-task.ledger-task{display:fle
 html body.jd-core-pages :is(#deviceLedgerPage,#drawerWrap) .ledger-alert .tag.green{background:#edf6f0!important;color:#397254!important}
 html body.jd-core-pages :is(#deviceLedgerPage,#drawerWrap) .ledger-alert.is-normal .tag.green .dot{animation:none!important;opacity:1!important}
 html body.jd-core-pages #drawerWrap #deviceHeaderStatus .ledger-power{color:#344054!important}
+html body.jd-core-pages #drawerWrap #deviceHeaderStatus .tag.blue{background:rgba(37,99,235,.1)!important;color:#2563EB!important}
+html body.jd-core-pages #drawerWrap #deviceHeaderStatus .tag.amber{background:rgba(245,158,11,.14)!important;color:#D97706!important}
+html body.jd-core-pages #drawerWrap #deviceHeaderStatus .tag.gray{background:#F2F3F5!important;color:#4E5969!important}
 html body.jd-core-pages #drawerWrap #deviceHeaderStatus .ledger-alert{min-height:22px!important}
 html body.jd-core-pages .ledger-alert:focus-visible{outline:2px solid #64748b;outline-offset:2px;border-radius:4px}
 }
