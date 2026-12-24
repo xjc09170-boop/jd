@@ -265,8 +265,8 @@
     .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 11px; background: #F2F3F5; color: #4E5969; font-size: 14px; white-space: nowrap; font-weight: 500; }
     .tag.green { background: rgba(82, 196, 26, 0.1); color: #389E0D; }
     .tag.red { background: rgba(255, 77, 79, 0.1); color: #CF1322; }
-    .tag.amber { background: rgba(250, 173, 20, 0.15); color: #D48806; }
-    .tag.blue { background: rgba(225, 37, 27, 0.1); color: #E1251B; }
+    .tag.amber { background: rgba(245, 158, 11, 0.14); color: #D97706; }
+    .tag.blue { background: rgba(37, 99, 235, 0.1); color: #2563EB; }
     .tag.gray { background: #F2F3F5; color: #4E5969; }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; animation: pulse 2s ease-in-out infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
@@ -690,7 +690,7 @@
   <script defer src="jd-user-management-data.js?v=20261016-polish3"></script><script defer src="jd-user-access.js?v=20261020-camera-tree1"></script><script defer src="jd-user-identity.js?v=20261016-polish3"></script>
 <script defer src="jd-unified-nav.js?v=20261105-no-counts-fixed-nav"></script>
 <link rel="stylesheet" href="jd-core-pages-ui.css">
-<link rel="stylesheet" href="jd-device-management.css?v=20261215-health">
+<link rel="stylesheet" href="jd-device-management.css?v=20261224-status">
 <link rel="stylesheet" href="jd-readable-type.css?v=20261012"><link rel="stylesheet" href="jd-business-lists.css?v=20261012-3"><link rel="stylesheet" href="jd-controls-layout.css?v=20261012-4"><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-range3"><script defer src="jd-compact-filters.js?v=20261015-range3"></script><script src="jd-platform-devices.js?v=20261223-fixcam"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261019-alerts1"><script defer src="jd-operation-tooltip.js?v=20261019-alerts1"></script><link rel="stylesheet" href="jd-device-model-images.css?v=20261019-1"><link rel="stylesheet" href="jd-device-alerts.css?v=20261215-health"><script defer src="jd-device-model-images.js?v=20261019-2"></script><script defer src="jd-device-alerts.js?v=20261215-health"></script><link rel="stylesheet" href="jd-device-directory.css?v=20261020-cards2"><script defer src="jd-task-map-catalog.js?v=20261028-online-dog"></script><script defer src="jd-device-maps.js?v=20261112-single-map"></script><link rel="stylesheet" href="jd-device-maps.css?v=20261028-inline-relocation"><script defer src="jd-device-task-preview.js?v=20261215-health"></script><link rel="stylesheet" href="jd-device-task-preview.css?v=20261215-health"><style>
 .camera-preview-trigger{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #e0e7ef;border-radius:8px;background:#f3f6fa;color:#49637d;cursor:pointer}
 .camera-preview-trigger:hover,.camera-preview-trigger:focus-visible{background:#e8eff7;color:#264b73}
@@ -1146,7 +1146,7 @@ const deviceViews={robot:'list',camera:'card'};
 let selectedCameraGroup='',collapsedCameraGroups=new Set();
 const cameraNvrs=window.JDPlatformDevices.nvrs();
 let selectedCameraNvr='',cameraParentFilters=null;
-function badge(text){let c=text==='在线'||text==='正常'||text==='启用'?'green':text==='离线'||text==='禁用'?'red':text==='任务中'||text==='充电中'||text==='监控中'?'blue':'gray';return `<span class="tag ${c}"><i class="dot"></i>${text}</span>`}
+function badge(text){let c=text==='在线'||text==='正常'||text==='启用'?'green':text==='离线'||text==='禁用'?'red':text==='任务中'||text==='监控中'?'blue':text==='充电中'?'amber':'gray';return `<span class="tag ${c}"><i class="dot"></i>${text}</span>`}
 function switchView(mode){
   if(mode==='map')mode='card';
   deviceViews[document.body.dataset.tab||'robot']=mode;
@@ -1434,10 +1434,12 @@ function setupCapabilities(){
 }
 document.addEventListener('DOMContentLoaded',setupCapabilities);
 function power(d){
+ if(d.conn!=='在线')return '<span class="ledger-missing" title="设备离线">-</span>';
  const n=d.battery==null?null:Math.max(0,Math.min(100,Number(d.battery)));
- if(n===null||!Number.isFinite(n))return '<span class="ledger-missing" title="设备未上报电量">—</span>';
+ if(n===null||!Number.isFinite(n))return '<span class="ledger-missing" title="设备未上报电量">-</span>';
  const charging=d.biz==='充电中';
- return `<span class="ledger-power" data-level="${n<=20?'low':n<=50?'mid':'high'}" title="${charging?'充电中 · ':''}${n}%">
+ const level=n<=20?'low':'high';
+ return `<span class="ledger-power" data-level="${level}" title="${charging?'充电中 · ':''}${n}%">
    <svg viewBox="0 0 26 14" width="24" height="14" fill="none" aria-hidden="true">
     <rect x=".7" y="1" width="21.5" height="12" rx="2.5" stroke="currentColor" stroke-width="1.3"/>
     <rect x="23.5" y="4.5" width="2" height="5" rx="1" fill="currentColor"/>
@@ -1579,7 +1581,7 @@ function openDrawer(id){
 function closeDrawer(){window.JDDeviceAlerts?.hide();window.JDDeviceTaskPreview?.reset();window.JDDeviceMaps?.close();archiveEditId=null;editItemState=null;document.getElementById('drawerWrap').classList.add('hidden')}function deviceHeaderStatus(d){
  const camera=d.type==='固定摄像头';
  const online=d.conn==='在线';
- return `<span class="device-status-online ${online?'online':'offline'}"><i></i>${escapeAttr(d.conn)}</span>${camera?'':`<span class="device-status-item"><span>作业</span><b>${escapeAttr(d.biz==='监控中'?'空闲':d.biz)}</b></span>
+ return `<span class="device-status-online ${online?'online':'offline'}"><i></i>${escapeAttr(d.conn)}</span>${camera?'':`<span class="device-status-item"><span>作业</span>${badge(d.biz==='监控中'?'空闲':d.biz)}</span>
    <span class="device-status-item"><span>剩余电量</span>${power(d)}</span>
    <span class="device-status-item"><span>健康状态</span>${health(d)}</span>`}`;
 }
