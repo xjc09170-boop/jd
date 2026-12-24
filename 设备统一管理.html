@@ -690,7 +690,7 @@
   <script defer src="jd-user-management-data.js?v=20261016-polish3"></script><script defer src="jd-user-access.js?v=20261020-camera-tree1"></script><script defer src="jd-user-identity.js?v=20261016-polish3"></script>
 <script defer src="jd-unified-nav.js?v=20261105-no-counts-fixed-nav"></script>
 <link rel="stylesheet" href="jd-core-pages-ui.css">
-<link rel="stylesheet" href="jd-device-management.css?v=20261224-status">
+<link rel="stylesheet" href="jd-device-management.css?v=20261224-powerbar">
 <link rel="stylesheet" href="jd-readable-type.css?v=20261012"><link rel="stylesheet" href="jd-business-lists.css?v=20261012-3"><link rel="stylesheet" href="jd-controls-layout.css?v=20261012-4"><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-range3"><script defer src="jd-compact-filters.js?v=20261015-range3"></script><script src="jd-platform-devices.js?v=20261223-fixcam"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261019-alerts1"><script defer src="jd-operation-tooltip.js?v=20261019-alerts1"></script><link rel="stylesheet" href="jd-device-model-images.css?v=20261019-1"><link rel="stylesheet" href="jd-device-alerts.css?v=20261215-health"><script defer src="jd-device-model-images.js?v=20261019-2"></script><script defer src="jd-device-alerts.js?v=20261215-health"></script><link rel="stylesheet" href="jd-device-directory.css?v=20261020-cards2"><script defer src="jd-task-map-catalog.js?v=20261028-online-dog"></script><script defer src="jd-device-maps.js?v=20261112-single-map"></script><link rel="stylesheet" href="jd-device-maps.css?v=20261028-inline-relocation"><script defer src="jd-device-task-preview.js?v=20261215-health"></script><link rel="stylesheet" href="jd-device-task-preview.css?v=20261215-health"><style>
 .camera-preview-trigger{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #e0e7ef;border-radius:8px;background:#f3f6fa;color:#49637d;cursor:pointer}
 .camera-preview-trigger:hover,.camera-preview-trigger:focus-visible{background:#e8eff7;color:#264b73}
@@ -819,7 +819,7 @@ html body.jd-core-pages .device-card-photo .device-card-art img.camera-default-c
       <div class="flex flex-wrap items-end gap-3 list-filter-grid">
         <div class="w-44">
           <label class="form-label">设备名称或编码</label>
-          <input class="form-input" id="q" placeholder="输入名称 / 设备编码">
+          <input class="form-input" id="q" placeholder="输入设备名称">
         </div>
         <div class="w-32" data-tab-filter="robot"><label class="form-label" for="deviceTypeFilter">设备类型</label><select class="form-select" id="deviceTypeFilter" onchange="updateModelFilter()"><option value="">全部设备类型</option><option>无人车</option><option>巡逻车</option><option>清洁车</option><option>巡检狗</option></select></div>
         <div class="w-36" data-tab-filter="robot">
@@ -1440,11 +1440,8 @@ function power(d){
  const charging=d.biz==='充电中';
  const level=n<=20?'low':'high';
  return `<span class="ledger-power" data-level="${level}" title="${charging?'充电中 · ':''}${n}%">
-   <svg viewBox="0 0 26 14" width="24" height="14" fill="none" aria-hidden="true">
-    <rect x=".7" y="1" width="21.5" height="12" rx="2.5" stroke="currentColor" stroke-width="1.3"/>
-    <rect x="23.5" y="4.5" width="2" height="5" rx="1" fill="currentColor"/>
-    <rect x="2.6" y="3" width="${17.7*n/100}" height="8" rx="1" fill="currentColor"/>
-   </svg><span>${n}%</span>${charging?'<i class="fa fa-bolt" aria-label="充电中"></i>':''}</span>`;
+   <span class="ledger-power-track" aria-hidden="true"><i class="ledger-power-fill" style="width:${n}%"></i></span>
+   <span class="ledger-power-val">${n}%</span>${charging?'<i class="fa fa-bolt" aria-label="充电中"></i>':''}</span>`;
 }
 function health(d){
  const alerts=window.JDDeviceAlerts;
@@ -1501,7 +1498,7 @@ function rowHtml(d,showCameraGroup,cameraGroupColumn){
   const typeMap={ '无人车':'car','巡检狗':'dog','巡逻车':'car','清洁车':'clean','固定摄像头':'camera' };
   const iconClass=typeMap[d.type]||'robot';
   return `<tr class="table-row-hover">
-<td><div class="device"><span class="device-list-image"><img src="${escapeAttr(window.JDDeviceModelImages?.image(d)||'jd-default-device.svg')}" alt="" onerror="this.onerror=null;this.src='jd-default-device.svg'"></span><div><div class="font-bold text-dark text-[13.5px]">${d.name}</div><div class="text-[11px] text-dark-2 mt-0.5 font-mono">${d.code}</div></div></div></td>
+<td><div class="device"><span class="device-list-image"><img src="${escapeAttr(window.JDDeviceModelImages?.image(d)||'jd-default-device.svg')}" alt="" onerror="this.onerror=null;this.src='jd-default-device.svg'"></span><div><div class="font-bold text-dark text-[13.5px]">${d.name}</div></div></div></td>
 <td><span class="device-type-label">${escapeAttr(d.type||'—')}</span></td><td><div class="font-semibold text-dark">${escapeAttr(d.vendor||'—')}</div><div class="cell-sub">${escapeAttr(d.model||'—')}</div></td>
 <td>${badge(d.conn)}</td>
 <td>${badge(d.biz)}<div class="cell-sub">作业：${escapeAttr(robotTaskName(d))}</div></td>
@@ -1522,7 +1519,7 @@ function cardHtml(d,showCameraGroup){
   const snapshot=camera&&d.snapshotAt&&d.thumb;
   const imageSrc=camera?(snapshot||'camera-card-assets/camera-default.png'):(window.JDDeviceModelImages?.image(d)||'jd-default-device.svg');
   const art=placeholderImg(d.type)+(imageSrc?`<img class="${camera?(snapshot?'':'camera-default-cover'):'is-model-image'}" src="${escapeAttr(imageSrc)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.remove()">`:'');
-  const header=`<div class="device-card-photo"><div class="device-card-art${camera&&!snapshot?' camera-default-art':''}" aria-hidden="true">${art}</div><div class="device-card-topline">${camera?badge(d.conn):''}<span>${escapeAttr(d.type)}</span></div>${camera&&(!snapshot||d.conn==='离线')?'<span class="camera-card-frame-label">'+(snapshot?'最后画面':'暂无画面')+'</span>':''}</div><div class="device-card-head"><div class="device-card-identity"><h2>${escapeAttr(d.name)}</h2><p>${escapeAttr(d.code)}</p>${camera?cameraGroupLabel(d,showCameraGroup):''}</div></div>`;
+  const header=`<div class="device-card-photo"><div class="device-card-art${camera&&!snapshot?' camera-default-art':''}" aria-hidden="true">${art}</div><div class="device-card-topline">${camera?badge(d.conn):''}<span>${escapeAttr(d.type)}</span></div>${camera&&(!snapshot||d.conn==='离线')?'<span class="camera-card-frame-label">'+(snapshot?'最后画面':'暂无画面')+'</span>':''}</div><div class="device-card-head"><div class="device-card-identity"><h2>${escapeAttr(d.name)}</h2>${camera?`<p>${escapeAttr(d.code)}</p>${cameraGroupLabel(d,showCameraGroup)}`:''}</div></div>`;
   const specs=`<dl class="device-card-specs">${camera?'':`<div><dt>厂商</dt><dd>${escapeAttr(d.vendor||'—')}</dd></div>`}<div><dt>${camera?'所属区域':'型号'}</dt><dd>${escapeAttr(camera?(d.area||d.region||d.pos||'—'):(d.model||'—'))}</dd></div>${camera?'':`<div><dt>剩余电量</dt><dd>${power(d)}</dd></div><div><dt>健康状态</dt><dd>${health(d)}</dd></div>`}</dl>`;
   const task=robotTaskName(d);
   const running=camera?'':`<div class="device-card-task"><span>作业</span><b title="${escapeAttr(task)}">${escapeAttr(task)}</b>${badge(d.biz)}</div><div class="device-card-caps"><span>设备能力</span><div><div class="cap-tags">${capabilityTags(displayCaps(d),1)||'<span class="device-card-empty">暂无能力</span>'}</div><div class="device-card-cap-count">共 ${(d.caps||[]).length} 项能力</div></div></div>`;
@@ -1569,7 +1566,9 @@ function openDrawer(id){
   if(drawerEl){ drawerEl.classList.toggle('drawer-compact', current.type==='固定摄像头');drawerEl.classList.toggle('dog-detail-dialog',current.type==='巡检狗'); }
   document.getElementById('drawerWrap').classList.remove('hidden');
   document.getElementById('dName').textContent=current.name;
-  document.getElementById('dCode').textContent=current.code;
+  const dCodeEl=document.getElementById('dCode');
+  dCodeEl.textContent=current.type==='固定摄像头'?current.code:'';
+  dCodeEl.style.display=current.type==='固定摄像头'?'':'none';
   document.getElementById('dIcon').textContent=current.short;
   document.getElementById('dIcon').className='dev-icon type-'+iconClass;
   document.getElementById('dExtra').textContent=current.type==='固定摄像头'?'· 分组：'+cameraGroupName(current):`· ${current.type} · ${current.vendor} / ${current.model}`;
@@ -1843,7 +1842,7 @@ function renderCameraOrgTree(){
 function cameraGroupName(d){const path=cameraGroupSegments(d);return path[path.length-1]||'未分组'}
 function archiveSection(d){
  const camera=d.type==='固定摄像头';
- const fields=camera?[['设备名称',escapeAttr(d.name)],['设备编码',escapeAttr(d.code)],['分组',escapeAttr(cameraGroupName(d))],['安装位置',escapeAttr(d.pos||d.area||'—')]]:[['设备名称',escapeAttr(d.name)],['设备编码',escapeAttr(d.code)],['设备类型',escapeAttr(d.type)],['厂商 / 型号',escapeAttr(d.vendor+' / '+d.model)],
+ const fields=camera?[['设备名称',escapeAttr(d.name)],['设备编码',escapeAttr(d.code)],['分组',escapeAttr(cameraGroupName(d))],['安装位置',escapeAttr(d.pos||d.area||'—')]]:[['设备名称',escapeAttr(d.name)],['设备类型',escapeAttr(d.type)],['厂商 / 型号',escapeAttr(d.vendor+' / '+d.model)],
  ['接入方式',escapeAttr(d.accessMode||(d.vendor==='智元'?'RTC 接入':'RCS 平台对接'))]];
  return `<section id="deviceArchiveSection" class="section device-archive"><div class="section-head"><h3>设备档案</h3>${camera?'':`<button class="btn sm" onclick="openDeviceModal(${d.id})"><i class="fa fa-pencil" aria-hidden="true"></i>编辑档案</button>`}</div><div class="section-body">${kv(fields,'archive-fields')}</div></section>`;
 }
@@ -1852,7 +1851,7 @@ function openDeviceModal(id){
  if(editItemState)return toast('请先保存或取消装载清单修改');
  if(document.getElementById('drawerWrap').classList.contains('hidden')||current.id!==id)openDrawer(id);
  archiveEditId=id;
- document.getElementById('deviceArchiveSection').innerHTML=`<div class="section-head"><h3>编辑设备档案</h3><span class="inline-edit-hint">修改后保存生效</span></div><div class="section-body inline-device-editor"><label for="inlineDeviceName">设备名称<span class="inline-required"> *</span></label><input id="inlineDeviceName" class="field" maxlength="80" value="${escapeAttr(d.name)}" placeholder="请输入设备名称" onkeydown="if(event.key==='Enter')saveInlineArchive()"><p id="inlineArchiveError" class="inline-edit-error" role="alert"></p>${kv([['设备编码',escapeAttr(d.code)],['设备类型',escapeAttr(d.type)],['厂商 / 型号',escapeAttr((d.vendor||'—')+' / '+(d.model||'—'))],['接入方式',escapeAttr(d.accessMode||(d.vendor==='智元'?'RTC 接入':'RCS 平台对接'))]],'archive-fields')}<div class="inline-edit-actions"><button class="btn sm" onclick="cancelInlineEdit()">取消</button><button class="btn sm primary" onclick="saveInlineArchive()">保存修改</button></div></div>`;
+ document.getElementById('deviceArchiveSection').innerHTML=`<div class="section-head"><h3>编辑设备档案</h3><span class="inline-edit-hint">修改后保存生效</span></div><div class="section-body inline-device-editor"><label for="inlineDeviceName">设备名称<span class="inline-required"> *</span></label><input id="inlineDeviceName" class="field" maxlength="80" value="${escapeAttr(d.name)}" placeholder="请输入设备名称" onkeydown="if(event.key==='Enter')saveInlineArchive()"><p id="inlineArchiveError" class="inline-edit-error" role="alert"></p>${kv([['设备类型',escapeAttr(d.type)],['厂商 / 型号',escapeAttr((d.vendor||'—')+' / '+(d.model||'—'))],['接入方式',escapeAttr(d.accessMode||(d.vendor==='智元'?'RTC 接入':'RCS 平台对接'))]],'archive-fields')}<div class="inline-edit-actions"><button class="btn sm" onclick="cancelInlineEdit()">取消</button><button class="btn sm primary" onclick="saveInlineArchive()">保存修改</button></div></div>`;
  document.getElementById('inlineDeviceName').focus();
 }
 function persistDeviceChange(d,patch){

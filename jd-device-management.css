@@ -257,12 +257,13 @@ html body.jd-core-pages #drawerWrap .drawer.drawer-compact .drawer-head>div:last
 html body.jd-core-pages #deviceLedgerPage #listContainer table tr :is(th,td).ledger-stat,
 html body.jd-core-pages #deviceLedgerPage #listContainer table tr :is(th,td):nth-child(8):has(.cap-tags),
 html body.jd-core-pages #deviceLedgerPage #listContainer table #deviceTableHeadRow th:nth-child(8){text-align:left!important;padding-inline:16px!important}
-html body.jd-core-pages .ledger-power{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;font:500 13px/20px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;font-variant-numeric:tabular-nums!important;color:#475467!important;white-space:nowrap}
-.ledger-power svg{color:#34d399;flex:none}
-.ledger-power[data-level=high] svg{color:#34d399}
-.ledger-power[data-level=low] svg{color:#ef4444}
-.ledger-power[data-level=low] span{color:#ef4444}
-.ledger-power i{color:#f59e0b;font-size:12px}
+html body.jd-core-pages .ledger-power{display:inline-flex;align-items:center;gap:8px;vertical-align:middle;font:500 13px/20px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;font-variant-numeric:tabular-nums!important;color:#475467!important;white-space:nowrap}
+.ledger-power-track{display:inline-block;width:48px;height:6px;border-radius:999px;background:#e5e7eb;overflow:hidden;flex:none}
+.ledger-power-fill{display:block;height:100%;border-radius:999px;background:#34d399;transition:width .25s ease}
+.ledger-power[data-level=high] .ledger-power-fill{background:#34d399}
+.ledger-power[data-level=low] .ledger-power-fill{background:#ef4444}
+.ledger-power[data-level=low] .ledger-power-val{color:#ef4444}
+.ledger-power i.fa-bolt{color:#f59e0b;font-size:12px}
 .ledger-missing{color:#8793a4}
 .ledger-alert{display:inline-flex;align-items:center;min-height:26px;background:none;padding:0;border:0;cursor:pointer;vertical-align:middle}
 .ledger-alert.is-normal{cursor:default}
