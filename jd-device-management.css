@@ -187,6 +187,7 @@ html body.jd-core-pages .device-card-topline {position:absolute!important;inset:
 html body.jd-core-pages .device-card-topline>span:last-child {padding:2px 7px!important;background:#fffffff0!important;border:1px solid #e6e8ed!important;border-radius:4px!important;color:#606b7b!important;font-size:12px!important;line-height:18px!important}
 html body.jd-core-pages .device-card-topline .tag {border:1px solid #e6e8ed!important;background:#fffffff0!important}
 html body.jd-core-pages .device-card-topline .tag.green {color:#397254!important}
+html body.jd-core-pages .device-card-topline .tag.red {color:#cf1322!important}
 html body.jd-core-pages .device-card-head {padding:14px 16px 12px!important}
 html body.jd-core-pages .device-card-specs {padding:10px 0!important;margin-bottom:10px!important}
 html body.jd-core-pages .device-card-metrics {margin:10px 16px!important;padding:8px 10px!important}
