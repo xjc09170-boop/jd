@@ -1,29 +1,42 @@
-/* Current alarm state and recent messages for the device ledger prototype. */
+/* Today's body-alarm health status and preview popover for the device ledger prototype. */
 (function(){
+ function fmtDay(offsetDays){
+  const dt=new Date(Date.now()+offsetDays*86400000);
+  const y=dt.getFullYear(),m=String(dt.getMonth()+1).padStart(2,'0'),d=String(dt.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+ }
+ const TODAY=fmtDay(0),YESTERDAY=fmtDay(-1);
  const examples={
   'DEV-DOG-2026-014':[
-   {id:'D001',errorCode:'DEV-5001',rawErrorCode:'0xFF23',time:'2026-10-09 02:18:00',message:'通信链路中断，设备心跳连接已丢失',active:true},
-   {time:'2026-10-09 02:15:33',message:'设备心跳超时，请检查网络连接',active:true},
-   {time:'2026-10-08 17:40:20',message:'网络信号弱，视频回传不稳定',active:false}
+   {id:'D001',errorCode:'DEV-5001',rawErrorCode:'0xFF23',time:`${TODAY} 09:42:18`,message:'通信链路中断，设备心跳连接已丢失'},
+   {time:`${TODAY} 09:38:05`,message:'关节电机温度偏高，请检查设备运行状态'},
+   {time:`${YESTERDAY} 17:40:20`,message:'网络信号弱，视频回传不稳定'}
   ],
   'DEV-CAR-2026-006':[
-   {id:'D002',errorCode:'DEV-5002',rawErrorCode:'0xFE15',time:'2026-10-09 08:32:00',message:'电池电量偏低，请及时安排回充',active:true},
-   {time:'2026-10-09 08:28:10',message:'电池电量下降，已触发自动回充',active:false}
+   {id:'D002',errorCode:'DEV-5002',rawErrorCode:'0xFE15',time:`${TODAY} 08:32:00`,message:'触发系统急停告警，请确认现场安全'}
   ],
   'DEV-RB-2026-001':[
-   {id:'D003',errorCode:'DEV-5003',rawErrorCode:'0xFF99',level:'紧急',time:'2026-10-09 06:45:00',message:'定位信号异常，设备已安全停车',active:false}
+   {id:'D003',errorCode:'DEV-5003',rawErrorCode:'0xFF99',time:`${YESTERDAY} 16:45:00`,message:'定位信号异常，设备已安全停车'}
   ]
  };
+ function isToday(timeStr){
+  const s=String(timeStr||'').trim();
+  return s.startsWith(TODAY)||s.startsWith(TODAY.replace(/-/g,'/'));
+ }
  function records(device){
   const list=Array.isArray(device.alarms)?device.alarms:Array.isArray(device.recentAlarms)?device.recentAlarms:(examples[device.code]||[]);
-  return list.map((a,index)=>({...a,time:String(a.time||a.timestamp||''),message:a.message||a.desc||a.content||'设备告警',_order:index})).sort((a,b)=>{const at=(Date.parse(a.time)||Date.parse(a.time.replace(/-/g,'/'))),bt=(Date.parse(b.time)||Date.parse(b.time.replace(/-/g,'/')));return Number.isFinite(at)&&Number.isFinite(bt)?bt-at:a._order-b._order});
+  return list.map((a,index)=>({...a,time:String(a.time||a.timestamp||''),message:a.message||a.desc||a.content||'设备本体告警',_order:index})).sort((a,b)=>{const at=(Date.parse(a.time)||Date.parse(a.time.replace(/-/g,'/'))),bt=(Date.parse(b.time)||Date.parse(b.time.replace(/-/g,'/')));return Number.isFinite(at)&&Number.isFinite(bt)?bt-at:a._order-b._order});
  }
- const active=a=>a.active===true||a.status==='active';
+ function todayRecords(device){
+  return records(device).filter(a=>isToday(a.time));
+ }
+ const active=a=>isToday(a.time);
  function isAlarm(device){
+  if(!device||device.conn!=='在线')return false;
   if(device.alarmStatus==='normal')return false;
   if(device.alarmStatus==='alarm')return true;
   if(typeof device.hasAlarm==='boolean')return device.hasAlarm;
-  return (!!device.health&&device.health!=='正常')||records(device).some(active);
+  return todayRecords(device).length>0;
  }
  let anchor=null,panel=null,timer;
  function hide(){
@@ -33,7 +46,7 @@
   anchor.removeAttribute('aria-controls');
   panel.remove();panel=null;anchor=null;
  }
- window.JDDeviceAlerts={records,active,isAlarm,hide};
+ window.JDDeviceAlerts={records,todayRecords,active,isAlarm,hide};
  if(!document.getElementById('deviceLedgerPage'))return;
 
  function scheduleHide(){clearTimeout(timer);timer=setTimeout(hide,220)}
@@ -49,25 +62,23 @@
   anchor=button;
   panel=document.createElement('section');
   panel.id='healthPreview';
-  panel.setAttribute('aria-label',d.name+'最近本体告警');
+  panel.setAttribute('aria-label',d.name+'今日本体告警');
   button.setAttribute('aria-controls',panel.id);
   button.setAttribute('aria-expanded','true');
-  const alarms=records(d);
+  const alarms=todayRecords(d);
   const head=append(panel,'header','');
-  append(head,'strong','最近本体告警');
+  append(head,'strong','今日本体告警');
   append(head,'small',d.name);
-  if(!alarms.length)append(panel,'p',isAlarm(d)?'暂未上报告警明细':'暂无本体告警');
+  if(!alarms.length)append(panel,'p','今日暂未上报告警明细');
   for(const alarm of alarms.slice(0,2)){
    const row=append(panel,'article','');
    append(row,'span',alarm.message);
    const meta=append(row,'div','');
    append(meta,'time',alarm.time||'时间未上报');
   }
-  if(alarms.length>2){
-   const link=append(panel,'a','前往识别中心查看全部（'+alarms.length+'）');
-   link.href='识别结果管理.html?deviceName='+encodeURIComponent(d.name)+'#device';
-   link.onkeydown=e=>{if(e.key==='Tab'&&e.shiftKey){e.preventDefault();button.focus()}};
-  }
+  const link=append(panel,'a','前往识别中心查看历史告警');
+  link.href='识别结果管理.html?deviceName='+encodeURIComponent(d.name)+'#device';
+  link.onkeydown=e=>{if(e.key==='Tab'&&e.shiftKey){e.preventDefault();button.focus()}};
   panel.onpointerenter=()=>clearTimeout(timer);
   panel.onpointerleave=scheduleHide;
   panel.onfocusin=()=>clearTimeout(timer);
