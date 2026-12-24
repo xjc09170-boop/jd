@@ -47,10 +47,14 @@ if ! [[ -f "$SERVER_PID_FILE" ]] || ! kill -0 "$(cat "$SERVER_PID_FILE")" 2>/dev
   sleep 0.5
 fi
 
-# 4. 若公网穿透已在运行，直接展示已有地址
+# 4. 若公网穿透已在运行，优先从日志取最新重连后的地址
 if [[ -f "$TUNNEL_PID_FILE" ]] && kill -0 "$(cat "$TUNNEL_PID_FILE")" 2>/dev/null; then
-  EXISTING_URL="$(cat "$URL_FILE" 2>/dev/null || true)"
+  EXISTING_URL="$(grep -Eo 'https://[a-zA-Z0-9.-]+\.cpolar\.[a-z]+' "$TUNNEL_LOG" 2>/dev/null | tail -n 1 || true)"
+  if [[ -z "$EXISTING_URL" ]]; then
+    EXISTING_URL="$(cat "$URL_FILE" 2>/dev/null || true)"
+  fi
   if [[ -n "$EXISTING_URL" ]]; then
+    printf "%s" "$EXISTING_URL" > "$URL_FILE"
     echo "===================================================="
     echo "  京东原型外网访问通道已在运行中（cpolar 国内直连）"
     echo "  公网访问地址: ${EXISTING_URL}"
