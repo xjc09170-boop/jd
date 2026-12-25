@@ -1,42 +1,58 @@
-/* Today's body-alarm health status and preview popover for the device ledger prototype. */
+/* Device health status (realtime stream for Youlu/Jiushi, rolling 24h for Zhiyuan/Wanwei). */
 (function(){
- function fmtDay(offsetDays){
-  const dt=new Date(Date.now()+offsetDays*86400000);
+ function fmtOffset(hoursAgo){
+  const dt=new Date(Date.now()-hoursAgo*3600000);
   const y=dt.getFullYear(),m=String(dt.getMonth()+1).padStart(2,'0'),d=String(dt.getDate()).padStart(2,'0');
-  return `${y}-${m}-${d}`;
+  const hh=String(dt.getHours()).padStart(2,'0'),mm=String(dt.getMinutes()).padStart(2,'0'),ss=String(dt.getSeconds()).padStart(2,'0');
+  return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
  }
- const TODAY=fmtDay(0),YESTERDAY=fmtDay(-1);
+ const STREAM_VENDORS=new Set(['有鹿','九识']);
  const examples={
   'DEV-DOG-2026-014':[
-   {id:'D001',errorCode:'DEV-5001',rawErrorCode:'0xFF23',time:`${TODAY} 09:42:18`,message:'通信链路中断，设备心跳连接已丢失'},
-   {time:`${TODAY} 09:38:05`,message:'关节电机温度偏高，请检查设备运行状态'},
-   {time:`${YESTERDAY} 17:40:20`,message:'网络信号弱，视频回传不稳定'}
+   {id:'D001',errorCode:'DEV-5001',rawErrorCode:'0xFF23',time:fmtOffset(2.5),message:'右前腿关节电机过温故障（0xFF23）'},
+   {time:fmtOffset(5),message:'电池 BMS 采样异常，请检查电池模块'},
+   {time:fmtOffset(30),message:'IMU 姿态传感器校准异常'}
   ],
   'DEV-CAR-2026-006':[
-   {id:'D002',errorCode:'DEV-5002',rawErrorCode:'0xFE15',time:`${TODAY} 08:32:00`,message:'触发系统急停告警，请确认现场安全'}
+   {id:'D002',errorCode:'DEV-5002',rawErrorCode:'0xFE15',time:fmtOffset(4),message:'触发系统急停告警，请确认现场安全'}
   ],
   'DEV-RB-2026-001':[
-   {id:'D003',errorCode:'DEV-5003',rawErrorCode:'0xFF99',time:`${YESTERDAY} 16:45:00`,message:'定位信号异常，设备已安全停车'}
+   {id:'D003',errorCode:'DEV-5003',rawErrorCode:'0xFF99',time:fmtOffset(28),message:'碰撞停车保护（已恢复）',active:false}
   ]
  };
- function isToday(timeStr){
+ function isStreamDevice(device){
+  if(!device)return false;
+  return STREAM_VENDORS.has(device.vendor)||device.type==='清洁车'||device.type==='无人车';
+ }
+ function parseTime(timeStr){
   const s=String(timeStr||'').trim();
-  return s.startsWith(TODAY)||s.startsWith(TODAY.replace(/-/g,'/'));
+  const t=Date.parse(s)||Date.parse(s.replace(/-/g,'/'));
+  return Number.isFinite(t)?t:NaN;
+ }
+ function isWithin24h(timeStr){
+  const t=parseTime(timeStr);
+  if(!Number.isFinite(t))return false;
+  const diff=Date.now()-t;
+  return diff>=0&&diff<=24*3600000;
  }
  function records(device){
   const list=Array.isArray(device.alarms)?device.alarms:Array.isArray(device.recentAlarms)?device.recentAlarms:(examples[device.code]||[]);
-  return list.map((a,index)=>({...a,time:String(a.time||a.timestamp||''),message:a.message||a.desc||a.content||'设备本体告警',_order:index})).sort((a,b)=>{const at=(Date.parse(a.time)||Date.parse(a.time.replace(/-/g,'/'))),bt=(Date.parse(b.time)||Date.parse(b.time.replace(/-/g,'/')));return Number.isFinite(at)&&Number.isFinite(bt)?bt-at:a._order-b._order});
+  return list.map((a,index)=>({...a,time:String(a.time||a.timestamp||''),message:a.message||a.desc||a.content||'设备本体告警',_order:index})).sort((a,b)=>{const at=parseTime(a.time),bt=parseTime(b.time);return Number.isFinite(at)&&Number.isFinite(bt)?bt-at:a._order-b._order});
  }
- function todayRecords(device){
-  return records(device).filter(a=>isToday(a.time));
+ function activeRecords(device){
+  const list=records(device);
+  if(isStreamDevice(device)){
+   return list.filter(a=>a.active===true||a.status==='active');
+  }
+  return list.filter(a=>isWithin24h(a.time));
  }
- const active=a=>isToday(a.time);
+ const active=a=>a.active===true||a.status==='active'||isWithin24h(a.time);
  function isAlarm(device){
   if(!device||device.conn!=='在线')return false;
   if(device.alarmStatus==='normal')return false;
   if(device.alarmStatus==='alarm')return true;
   if(typeof device.hasAlarm==='boolean')return device.hasAlarm;
-  return todayRecords(device).length>0;
+  return activeRecords(device).length>0;
  }
  let anchor=null,panel=null,timer;
  function hide(){
@@ -46,7 +62,7 @@
   anchor.removeAttribute('aria-controls');
   panel.remove();panel=null;anchor=null;
  }
- window.JDDeviceAlerts={records,todayRecords,active,isAlarm,hide};
+ window.JDDeviceAlerts={records,activeRecords,isStreamDevice,active,isAlarm,hide};
  if(!document.getElementById('deviceLedgerPage'))return;
 
  function scheduleHide(){clearTimeout(timer);timer=setTimeout(hide,220)}
@@ -60,16 +76,18 @@
   const d=devices.find(d=>String(d.id)===button.dataset.healthId);
   if(!d||!isAlarm(d))return;
   anchor=button;
+  const stream=isStreamDevice(d);
+  const title=stream?'当前实时故障':'近 24 小时本体告警';
   panel=document.createElement('section');
   panel.id='healthPreview';
-  panel.setAttribute('aria-label',d.name+'今日本体告警');
+  panel.setAttribute('aria-label',d.name+title);
   button.setAttribute('aria-controls',panel.id);
   button.setAttribute('aria-expanded','true');
-  const alarms=todayRecords(d);
+  const alarms=activeRecords(d);
   const head=append(panel,'header','');
-  append(head,'strong','今日本体告警');
+  append(head,'strong',title);
   append(head,'small',d.name);
-  if(!alarms.length)append(panel,'p','今日暂未上报告警明细');
+  if(!alarms.length)append(panel,'p','暂未上报告警明细');
   for(const alarm of alarms.slice(0,2)){
    const row=append(panel,'article','');
    append(row,'span',alarm.message);
