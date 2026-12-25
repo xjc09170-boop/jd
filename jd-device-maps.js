@@ -18,14 +18,34 @@
  }
  function state(d){const data=JDTaskMapCatalog.data(),maps=owned(d,data),saved=data.currentMaps[d.code],active=saved?maps.find(m=>pairKey(m)===pairKey(saved))||null:maps[0]||null,stored=data.localizations?.[d.code];const localization=active&&stored&&pairKey(stored)===pairKey(active)?stored:{status:active?'failed':'unknown'};return {data,maps,active,localization}}
  function commit(code,change){const data=JDTaskMapCatalog.data();change(data);try{localStorage.setItem(storageKey,JSON.stringify(data))}catch(e){notify('保存失败，请稍后重试');return false}window.dispatchEvent(new CustomEvent('jd-device-map-changed',{detail:{deviceCode:code}}));return true}
- function section(d){if(d.type!=='巡检狗')return '';return '<section class="section full dog-device-maps" id="dogDeviceMaps"><div class="section-head"><h3>设备地图</h3><span class="dog-maps-section-note">预览与激活设备已有地图</span></div><div id="dogDeviceMapContent"></div></section>'}
+ const livePositions={
+  'DEV-RB-2026-001':{mapName:'马驹桥园区·园区总图',x:540,y:255,heading:42,area:'北门应急物资待命区'},
+  'DEV-RB-2026-002':{mapName:'马驹桥园区·园区总图',x:310,y:410,heading:180,area:'园区南侧充电桩 02'},
+  'DEV-CAR-2026-006':{mapName:'马驹桥园区·园区总图',x:685,y:345,heading:125,area:'西侧消防通道充电位'},
+  'DEV-CLEAN-2026-021':{mapName:'马驹桥园区·园区总图',x:430,y:320,heading:260,area:'1号仓库主通道'}
+ };
+ function liveInfo(d){
+  const data=window.JDTaskMapCatalog?.data?.();
+  const base=livePositions[d.code]||{mapName:'马驹桥园区·园区总图',x:500,y:310,heading:0,area:d.pos||'园区主干道'};
+  const defaultMap=data?.maps?.[0];
+  const preview=defaultMap?.versions?.[0]?.previewUrl||defaultMap?.previewUrl||'园区地图.jpeg';
+  return {mapName:base.mapName||defaultMap?.name||'马驹桥园区·园区总图',preview,x:base.x,y:base.y,heading:base.heading,area:d.pos||base.area};
+ }
+ function section(d){if(!d||d.type==='固定摄像头')return '';return '<section class="section full dog-device-maps" id="dogDeviceMaps"><div class="section-head"><h3>'+(d.type==='巡检狗'?'设备地图':'实时位置')+'</h3><span class="dog-maps-section-note">'+(d.type==='巡检狗'?'预览与激活设备已有地图':'查看设备当前所在地图与实时位置')+'</span></div><div id="dogDeviceMapContent"></div></section>'}
+ function renderLiveOnly(host,d){
+  const online=d.conn==='在线',info=liveInfo(d);
+  host.innerHTML=`<div class="dog-maps-layout is-live-only"><div class="dog-map-preview"><div class="dog-map-preview-head"><div><b>${esc(info.mapName)}</b><span>${esc(info.area)}</span></div><span class="dog-map-status ${online?'active':''}">${online?'实时定位中':'设备离线'}</span></div><div class="dog-map-stage" id="dogMapStage" aria-label="${esc(info.mapName)}实时位置"><div class="dog-map-canvas" id="dogMapCanvas"><img src="${esc(info.preview)}" alt="${esc(info.mapName)}" draggable="false"><div id="dogMapPose"><span class="dog-map-pose ${online?'is-live':'is-offline'}" style="left:${info.x/10}%;top:${info.y/6.2}%;--dog-heading:${info.heading}deg" aria-label="${esc(d.name)}当前位置"><i class="fa fa-location-arrow" aria-hidden="true"></i></span><span class="robot-live-pose-label" style="left:${info.x/10}%;top:${info.y/6.2}%">${esc(d.name)}</span></div></div></div><div class="dog-map-preview-foot"><span class="dog-localization-status"><i class="fa ${online?'fa-check-circle':'fa-info-circle'}" aria-hidden="true"></i>${online?'定位正常':'设备离线 · 显示最后上报位置'}</span><span>坐标 X ${info.x.toFixed(1)} · Y ${info.y.toFixed(1)}</span><small>更新于 ${esc(d.last||'刚刚')}</small></div></div></div>`;
+  const stage=document.getElementById('dogMapStage'),img=document.querySelector('#dogMapCanvas img');
+  if(stage&&img){img.onload=fitMapCanvas;mapResizeObserver=new ResizeObserver(fitMapCanvas);mapResizeObserver.observe(stage);fitMapCanvas()}
+ }
  function render(){
   stopAimTracking?.();stopAimTracking=null;
-  const host=document.getElementById('dogDeviceMapContent'),d=device();if(!host||!d||d.type!=='巡检狗')return;
+  const host=document.getElementById('dogDeviceMapContent'),d=device();if(!host||!d||d.type==='固定摄像头')return;
   const current=getDevice?.();if(current&&current.conn!==d.conn){current.conn=d.conn;window.renderRows?.()}const header=document.getElementById('deviceHeaderStatus');if(header&&window.deviceHeaderStatus)header.innerHTML=window.deviceHeaderStatus(d);
   document.querySelectorAll('[data-dog-task-count]').forEach(el=>el.textContent=(d.upcomingTasks||[]).length);
-  const view=state(d);if(selection?.code!==d.code||!view.maps.some(m=>pairKey(m)===selection.key))selection={code:d.code,key:pairKey(view.active||view.maps[0])};
   mapResizeObserver?.disconnect();mapResizeObserver=null;
+  if(d.type!=='巡检狗'){renderLiveOnly(host,d);return}
+  const view=state(d);if(selection?.code!==d.code||!view.maps.some(m=>pairKey(m)===selection.key))selection={code:d.code,key:pairKey(view.active||view.maps[0])};
   if(!view.maps.length){host.innerHTML='<div class="dog-map-empty"><i class="fa fa-map-o" aria-hidden="true"></i><b>设备暂无可用地图</b><span>成功下发到设备的地图将在这里显示</span></div>';return}
   const chosen=view.maps.find(m=>pairKey(m)===selection.key),active=pairKey(chosen)===pairKey(view.active),online=d.conn==='在线',failed=view.localization.status==='failed',canRelocate=active&&online&&failed;
   if(draft&&(!canRelocate||draft.code!==d.code||draft.key!==pairKey(chosen)))draft=null;
