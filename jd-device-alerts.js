@@ -17,7 +17,10 @@
    {id:'D002',errorCode:'DEV-5002',rawErrorCode:'0xFE15',time:fmtOffset(4),message:'触发系统急停告警，请确认现场安全'}
   ],
   'DEV-RB-2026-001':[
-   {id:'D003',errorCode:'DEV-5003',rawErrorCode:'0xFF99',time:fmtOffset(28),message:'碰撞停车保护（已恢复）',active:false}
+   {id:'D003',errorCode:'DEV-5003',rawErrorCode:'0xFF99',time:fmtOffset(0.3),message:'碰撞停车保护触发，车辆已安全驻停',active:true}
+  ],
+  'DEV-CLEAN-2026-021':[
+   {id:'D004',errorCode:'DEV-5004',rawErrorCode:'0xFD02',time:fmtOffset(0.8),message:'集尘盒已满，到达卸尘点等待倾倒',active:true}
   ]
  };
  function isStreamDevice(device){
