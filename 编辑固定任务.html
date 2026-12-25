@@ -1515,14 +1515,14 @@ const state={device:'dog',map:'main',mapVersionId:'main-v11',mapVersion:'v11',se
           const merged=[
             ...cleanerTasks.map(task=>selected.find(item=>item.id===task.id)||task),
             ...selected.filter(task=>!cleanerTasks.some(option=>option.id===task.id))
-          ].sort((a,b)=>(a.taskNo||99)-(b.taskNo||99));
+          ].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'zh-Hans-CN-u-co-pinyin',{numeric:true,sensitivity:'base'}));
           const q=cleanerSearch.trim().toLowerCase();
           const filtered=merged.filter(task=>{
             const kind=cleanTaskKind(task);
             if(cleanerTypeFilter==='area'&&!(task.areaIds||[]).length)return false;
             if(cleanerTypeFilter==='path'&&!(task.pathIds||[]).length)return false;
             if(!q)return true;
-            const hay=[task.name,'#'+task.taskNo,...(task.areaIds||[]).map(cleanAreaName),...(task.pathIds||[]).map(id=>cleanPathObj(id)?.name||id)].join(' ').toLowerCase();
+            const hay=[task.name,...(task.areaIds||[]).map(cleanAreaName),...(task.pathIds||[]).map(id=>cleanPathObj(id)?.name||id)].join(' ').toLowerCase();
             return hay.includes(q);
           });
           const cards=filtered.map(task=>{
@@ -1537,7 +1537,7 @@ const state={device:'dog',map:'main',mapVersionId:'main-v11',mapVersion:'v11',se
             return `<button type="button" class="rp-clean-task rp-clean-task-option ${order?'is-selected':''}" ${styleAttr} data-clean-task="${esc(task.id)}" aria-pressed="${!!order}">
               <span class="rp-clean-task-order" aria-hidden="true">${order||''}</span>
               <span class="rp-clean-task-info">
-                <span class="rp-clean-task-head"><b>${esc(task.name)}</b><span class="rp-clean-no">#${task.taskNo}</span></span>
+                <span class="rp-clean-task-head"><b>${esc(task.name)}</b></span>
                 <span class="rp-clean-meta-badges">
                   ${areaCount?`<span class="rp-clean-type-badge"><i class="fa fa-th-large" aria-hidden="true"></i>${areaCount} 个区域</span>`:''}
                   ${pathCount?`<span class="rp-clean-type-badge is-path"><i class="fa fa-share-alt" aria-hidden="true"></i>${pathCount} 条路径</span>`:''}
