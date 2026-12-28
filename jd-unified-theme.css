@@ -21,7 +21,7 @@ body.jd-unified-shell.jd-nav-collapsed #refinedPrototype{left:72px!important}
 .btn-primary:active,.op-btn-primary:active{background:var(--jd-red-pressed)!important}
 button,a,input,select,textarea{transition:border-color .18s ease,background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .12s ease}
 button:active{transform:translateY(1px)}
-input:focus,select:focus,textarea:focus,.form-input:focus,.form-select:focus,.filter-input:focus{border-color:var(--jd-red)!important;box-shadow:0 0 0 3px rgba(225,37,27,.10)!important;outline:none!important}
+input:focus,select:focus,textarea:focus,.form-input:focus,.form-select:focus,.filter-input:focus{border-color:#94A3B8!important;box-shadow:none!important;outline:none!important}
 .recog-tab.active,.template-type-tab.active,.tab-btn.active,.tabs button.active,[role="tab"].active{color:var(--jd-red)!important;border-bottom-color:var(--jd-red)!important}
 .recog-tab-badge,.tab-count{font-variant-numeric:tabular-nums}
 .view-toggle button.active,.view-btn.active,.segmented button.active{border-color:var(--jd-red)!important;background:var(--jd-red-soft)!important;color:var(--jd-red)!important}
