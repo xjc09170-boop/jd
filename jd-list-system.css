@@ -116,7 +116,7 @@ body.jd-consistent-lists .data-table th:last-child {width:136px!important}
 body.jd-consistent-lists .result-table {min-width:1400px!important}
 body.jd-consistent-lists .template-table {min-width:1040px!important}
 body.jd-consistent-lists[data-list-kind=plan] .template-table {min-width:1380px!important}
-body.jd-consistent-lists :is(button,a,input,select):focus-visible {outline:2px solid var(--list-brand)!important;outline-offset:2px!important}
+body.jd-consistent-lists :is(button,a,input,select):focus-visible {outline:none!important}
 @media(max-width:900px) {
  body.jd-consistent-lists :is(#deviceLedgerPage,#capabilityCenterPage,#templatePage,.tt-page,.app-shell,#taskResultPage) {padding:20px!important}
 }

@@ -700,9 +700,12 @@ html body #planCalendar{
 html body #planCalendar .fa{font-family:FontAwesome!important}
 html body #planCalendar button{border:0;background:transparent;cursor:pointer;color:inherit;margin:0;box-shadow:none;line-height:1.2}
 html body #planCalendar button:active{transform:none}
-html body #planCalendar button:focus{outline:none}
-html body #planCalendar button:focus-visible,
-html body #planCalendar a:focus-visible{outline:2px solid var(--cal-red);outline-offset:2px}
+html body #planCalendar :is(button,a,input,select,textarea):focus,
+html body #planCalendar :is(button,a,input,select,textarea):focus-visible,
+html body .planViews button:focus,
+html body .planViews button:focus-visible{outline:none!important;box-shadow:none!important}
+html body #planCalendar .calDeviceSearch input:focus,
+html body #planCalendar .calDeviceSearch input:focus-visible{border:0!important;outline:none!important;box-shadow:none!important}
 
 /* Main calendar area */
 html body #planCalendar .calMain{
