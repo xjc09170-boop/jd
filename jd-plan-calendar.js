@@ -323,6 +323,7 @@ function setupPlanCalendar({rule,esc,render}){
    const items=byHour.get(h)||[];
    const hourLabel=`${pad(h)}:00`;
    const isCurrentHour=isToday&&h===nowH;
+   const hideAxis=isToday&&((h===nowH&&nowM<=15)||(h===nowH+1&&nowM>=45));
    const nowLine=isCurrentHour?`<div class="calNowLine" style="top:${nowPct.toFixed(1)}%"><span>${nowStr}</span><i></i></div>`:'';
    const cards=items.map(entry=>{
     const {p,day,time}=entry;
@@ -351,7 +352,7 @@ function setupPlanCalendar({rule,esc,render}){
      </button>`;
    }).join('');
    rows+=`<div class="calHourRow ${items.length?'has-events':''} ${isCurrentHour?'is-now-hour':''}" data-hour="${h}">
-     <div class="calHourAxis"><span>${hourLabel}</span></div>
+     <div class="calHourAxis"><span class="${hideAxis?'is-hidden':''}">${hourLabel}</span></div>
      <div class="calHourLane">${nowLine}${cards?`<div class="calHourCards">${cards}</div>`:''}</div>
     </div>`;
   }
@@ -442,9 +443,6 @@ function setupPlanCalendar({rule,esc,render}){
   const devicePopover=`<div class="calDevicePopover" ${deviceMenuOpen?'':'hidden'} role="dialog" aria-label="选择执行设备">
     <div class="calDevicePopHead">
      <strong>选择执行设备</strong>
-     <div class="calDevicePopActions">
-      <button type="button" data-device-action="all">全部设备</button>
-     </div>
     </div>
     <div class="calDevicePopList">
      <label class="calDeviceOption ${!selectedDevices.size?'is-checked':''}">

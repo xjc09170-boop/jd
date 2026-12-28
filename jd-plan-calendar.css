@@ -2023,6 +2023,9 @@ html body #planCalendar .calHourAxis span{
  color:#94A3B8;
  font-variant-numeric:tabular-nums;
 }
+html body #planCalendar .calHourAxis span.is-hidden{
+ opacity:0;
+}
 html body #planCalendar .calHourRow.has-events .calHourAxis span{
  color:#475569;
  font-weight:600;
