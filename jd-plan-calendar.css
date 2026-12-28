@@ -1851,13 +1851,16 @@ html body #planCalendar .calDeviceOptType{
  padding:1px 6px;
  border-radius:4px;
 }
-html body #planCalendar.drawer-open .calToolbar{gap:8px;padding:10px 12px}
+html body #planCalendar.drawer-open .calToolbar{gap:6px;padding:10px 12px}
 html body #planCalendar.drawer-open .calToolbarLeft{gap:6px}
-html body #planCalendar.drawer-open .calDeviceValue{max-width:116px;font-size:12px}
-html body #planCalendar.drawer-open .calRangeSwitch button{padding:0 9px;font-size:12px}
-html body #planCalendar.drawer-open .calRangeTitle{font-size:13.5px}
-html body #planCalendar.drawer-open .monthTodayBtn{padding:0 9px;font-size:12px}
-html body #planCalendar.drawer-open .calStatChip{padding:0 8px;font-size:12px}
+html body #planCalendar.drawer-open .calDeviceTrigger{padding:0 8px;gap:5px}
+html body #planCalendar.drawer-open .calDeviceValue{max-width:104px;font-size:12px}
+html body #planCalendar.drawer-open .calRangeSwitch button{padding:0 8px;font-size:12px}
+html body #planCalendar.drawer-open .calRangeTitle{font-size:13px}
+html body #planCalendar.drawer-open .monthTodayBtn{padding:0 8px;font-size:12px}
+html body #planCalendar.drawer-open .calStatsBar{gap:5px}
+html body #planCalendar.drawer-open .calStatChip{padding:0 7px;font-size:11.5px}
+html body #planCalendar.drawer-open .calStatChip b{font-size:12.5px}
 html body #planCalendar .calRangeSwitch{
  display:inline-flex;
  align-items:center;
@@ -2285,10 +2288,13 @@ html body #planCalendar .calWeekBoardWrap{
  min-height:0;
  overflow:auto;
  background:#F7F8FA;
+ scrollbar-gutter:stable;
 }
 html body #planCalendar .calWeekBoard{
  display:grid;
- grid-template-columns:repeat(7,minmax(178px,1fr));
+ grid-template-columns:repeat(7,minmax(192px,1fr));
+ width:max-content;
+ min-width:100%;
  min-height:100%;
  gap:1px;
  background:var(--cal-grid);
