@@ -1663,12 +1663,11 @@ html body #planCalendar .calDevicePicker{
  align-items:center;
  gap:6px;
  height:32px;
- padding:0 4px 0 9px;
+ padding:0 6px 0 9px;
  border:1px solid #DDE2EA;
  border-radius:8px;
  background:#FAFBFD;
- flex-shrink:1;
- min-width:0;
+ flex-shrink:0;
 }
 html body #planCalendar .calDeviceLabel{
  display:inline-flex;
@@ -1691,13 +1690,13 @@ html body #planCalendar .calDevicePicker select{
  padding:0 4px 0 2px;
  cursor:pointer;
  outline:none;
- min-width:110px;
+ min-width:88px;
  max-width:210px;
  text-overflow:ellipsis;
 }
 html body #planCalendar.drawer-open .calToolbar{gap:8px;padding:10px 12px}
-html body #planCalendar.drawer-open .calToolbarLeft{gap:8px}
-html body #planCalendar.drawer-open .calDevicePicker select{max-width:140px;font-size:12px}
+html body #planCalendar.drawer-open .calToolbarLeft{gap:6px}
+html body #planCalendar.drawer-open .calDevicePicker select{min-width:84px;max-width:136px;font-size:12px}
 html body #planCalendar.drawer-open .calRangeSwitch button{padding:0 9px;font-size:12px}
 html body #planCalendar.drawer-open .calRangeTitle{font-size:13.5px}
 html body #planCalendar.drawer-open .monthTodayBtn{padding:0 9px;font-size:12px}
