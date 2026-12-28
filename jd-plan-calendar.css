@@ -2282,19 +2282,19 @@ html body #planCalendar .calAgendaEmpty span{
  line-height:1.6;
 }
 
-/* Future Week: 7-Day Columns */
+/* Future Week: 7-Day Columns (fit 100% width, no horizontal scroll) */
 html body #planCalendar .calWeekBoardWrap{
  flex:1;
  min-height:0;
- overflow:auto;
+ overflow-y:auto;
+ overflow-x:hidden;
  background:#F7F8FA;
  scrollbar-gutter:stable;
 }
 html body #planCalendar .calWeekBoard{
  display:grid;
- grid-template-columns:repeat(7,minmax(192px,1fr));
- width:max-content;
- min-width:100%;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ width:100%;
  min-height:100%;
  gap:1px;
  background:var(--cal-grid);
@@ -2317,8 +2317,8 @@ html body #planCalendar .calWeekColHead{
  display:flex;
  align-items:center;
  justify-content:space-between;
- gap:6px;
- padding:10px 12px;
+ gap:4px;
+ padding:9px 8px;
  background:#FAFBFD;
  border-bottom:1px solid var(--cal-grid);
 }
@@ -2328,29 +2328,29 @@ html body #planCalendar .calWeekCol.is-today .calWeekColHead{
 html body #planCalendar .calWeekDate{
  display:flex;
  align-items:center;
- gap:5px;
+ gap:4px;
  min-width:0;
  flex-wrap:nowrap;
 }
 html body #planCalendar .calWeekDate strong{
- font-size:13px;
+ font-size:12.5px;
  font-weight:700;
  color:var(--cal-ink);
  white-space:nowrap;
  flex-shrink:0;
 }
 html body #planCalendar .calWeekDate span{
- font-size:12px;
+ font-size:11.5px;
  color:#64748B;
  white-space:nowrap;
  flex-shrink:0;
 }
 html body #planCalendar .calTodayBadge{
  font-style:normal;
- font-size:11px;
+ font-size:10.5px;
  font-weight:600;
- line-height:16px;
- padding:1px 6px;
+ line-height:15px;
+ padding:1px 5px;
  border-radius:4px;
  background:var(--cal-red);
  color:#fff;
@@ -2358,9 +2358,10 @@ html body #planCalendar .calTodayBadge{
  flex-shrink:0;
 }
 html body #planCalendar .calWeekCount{
- font-size:11.5px;
+ font-size:11px;
  color:#94A3B8;
  white-space:nowrap;
+ flex-shrink:0;
 }
 html body #planCalendar .calWeekCount.has-count{
  font-weight:600;
@@ -2391,4 +2392,22 @@ html body #planCalendar .calPlanCard.is-compact .calCardTitle{
 }
 html body #planCalendar .calPlanCard.is-compact .calCardMeta{
  font-size:11.5px;
+}
+
+/* Always slide drawer as overlay so calendar columns & toolbar never squeeze */
+html body #planCalendar .calScrim:not([hidden]){
+ display:block!important;
+ position:absolute!important;
+ inset:0!important;
+ background:rgba(15,23,42,.12)!important;
+ z-index:20!important;
+}
+html body #planCalendar .calDrawer{
+ position:absolute!important;
+ top:0!important;
+ right:0!important;
+ bottom:0!important;
+ z-index:30!important;
+ width:min(396px,92vw)!important;
+ box-shadow:-12px 0 36px rgba(15,23,42,.14)!important;
 }

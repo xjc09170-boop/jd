@@ -525,11 +525,11 @@ function setupPlanCalendar({rule,esc,render}){
     cols.push(`<section class="calWeekCol ${isToday?'is-today':''} ${isWeekend?'is-weekend':''}" data-day="${day}">
       <header class="calWeekColHead">
        <div class="calWeekDate">
-        <strong>${info.short}</strong>
+        <strong>${info.md}</strong>
         <span>${info.week}</span>
         ${isToday?'<em class="calTodayBadge">今天</em>':''}
        </div>
-       <span class="calWeekCount ${list.length?'has-count':''}">${list.length} 项</span>
+       <span class="calWeekCount ${list.length?'has-count':''}">${list.length}项</span>
       </header>
       <div class="calWeekColBody">
        ${list.length?list.map(e=>renderPlanCard(e,true)).join(''):'<div class="calWeekEmpty">暂无计划</div>'}
