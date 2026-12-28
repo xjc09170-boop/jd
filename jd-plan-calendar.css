@@ -2394,19 +2394,94 @@ html body #planCalendar .calPlanCard.is-compact .calCardMeta{
  font-size:11.5px;
 }
 
-/* Modeless floating overlay drawer: no scrim/blur so user can directly click other cards to switch */
+/* Side-by-side push drawer with smart compact compression for 7-day board */
 html body #planCalendar .calScrim,
 html body #planCalendar .calScrim:not([hidden]){
  display:none!important;
  pointer-events:none!important;
 }
 html body #planCalendar .calDrawer{
- position:absolute!important;
- top:0!important;
- right:0!important;
- bottom:0!important;
- z-index:30!important;
- width:min(396px,92vw)!important;
- box-shadow:-12px 0 36px rgba(15,23,42,.14)!important;
+ position:relative!important;
+ top:auto!important;
+ right:auto!important;
+ bottom:auto!important;
+ z-index:2!important;
+ flex:none!important;
+ width:348px!important;
+ box-shadow:none!important;
  border-left:1px solid #E5E6EB!important;
+}
+html body #planCalendar.drawer-open .calToolbar{
+ flex-wrap:wrap;
+ gap:8px 10px;
+ padding:10px 14px;
+}
+html body #planCalendar.drawer-open .calToolbarLeft{
+ flex-wrap:wrap;
+ gap:8px;
+}
+html body #planCalendar.drawer-open .calWeekColHead{
+ padding:7px 5px;
+ gap:2px;
+}
+html body #planCalendar.drawer-open .calWeekDate{
+ gap:3px;
+}
+html body #planCalendar.drawer-open .calWeekDate strong{
+ font-size:11.5px;
+}
+html body #planCalendar.drawer-open .calWeekDate span{
+ font-size:10.5px;
+}
+html body #planCalendar.drawer-open .calTodayBadge{
+ font-size:10px;
+ padding:0 4px;
+ line-height:14px;
+}
+html body #planCalendar.drawer-open .calWeekCount{
+ font-size:10.5px;
+}
+html body #planCalendar.drawer-open .calWeekColBody{
+ padding:7px 5px;
+ gap:6px;
+}
+html body #planCalendar.drawer-open .calPlanCard.is-compact{
+ padding:7px 7px;
+ gap:4px;
+}
+html body #planCalendar.drawer-open .calPlanCard.is-compact .calCardTop{
+ gap:3px;
+}
+html body #planCalendar.drawer-open .calPlanCard.is-compact .calCardTime{
+ font-size:11.5px;
+ gap:3px;
+}
+html body #planCalendar.drawer-open .calPlanCard.is-compact .calCardTime i{
+ display:none;
+}
+html body #planCalendar.drawer-open .calPlanCard.is-compact .calKind{
+ font-size:10px;
+ padding:1px 4px;
+}
+html body #planCalendar.drawer-open .calPlanCard.is-compact .calCardTitle{
+ font-size:11.5px;
+ -webkit-line-clamp:1;
+}
+html body #planCalendar.drawer-open .calPlanCard.is-compact .calCardMeta{
+ font-size:10.5px;
+ gap:2px;
+}
+html body #planCalendar.drawer-open .calPlanCard.is-compact .calCardMeta em{
+ display:none;
+}
+@media(max-width:1100px){
+ html body #planCalendar .calDrawer{
+  position:absolute!important;
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  z-index:30!important;
+  width:min(360px,92vw)!important;
+  box-shadow:-12px 0 36px rgba(15,23,42,.14)!important;
+ }
 }
