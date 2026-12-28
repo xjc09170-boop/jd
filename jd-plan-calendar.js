@@ -577,7 +577,7 @@ function setupPlanCalendar({rule,esc,render}){
    bodyHtml=grid;
   }
 
-  panel.innerHTML=`<div class="calMain">${toolbar}${bodyHtml}</div>${devicePopover}<div class="calScrim" data-close-drawer hidden></div><aside class="calDrawer" role="region" aria-label="计划执行详情" hidden></aside>`;
+  panel.innerHTML=`${toolbar}<div class="calBodyRow"><div class="calMain">${bodyHtml}</div><div class="calScrim" data-close-drawer hidden></div><aside class="calDrawer" role="region" aria-label="计划执行详情" hidden></aside></div>${devicePopover}`;
 
   if(deviceMenuOpen)positionDevicePopover();
 
