@@ -475,7 +475,7 @@ function setupPlanCalendar({rule,esc,render}){
   const toolbar=`<div class="calToolbar">
     <div class="calToolbarLeft">
      <button type="button" class="calDeviceTrigger ${selectedDevices.size?'is-filtered':''}" data-toggle-device-menu aria-haspopup="dialog" aria-expanded="${deviceMenuOpen}">
-      <span class="calDeviceLabel"><i class="fa fa-microchip" aria-hidden="true"></i>执行设备</span>
+      <span class="calDeviceLabel">执行设备</span>
       <span class="calDeviceValue" title="${esc(summaryText)}">${esc(summaryText)}</span>
       <i class="fa fa-angle-down calDeviceCaret" aria-hidden="true"></i>
      </button>
