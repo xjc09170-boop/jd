@@ -7,7 +7,7 @@ function setupPlanCalendar({rule,esc,render}){
  let offsetDays=0;     // >= 0, offset from today for day/week
  let month=today().slice(0,7); // YYYY-MM for month view
  let selectedDevices=new Set(); // empty = 全部设备; non-empty = multi-selected device names
- let deviceMenuOpen=false;
+ let deviceMenuOpen=false,deviceQuery='';
  let drawerOpen=false,selectedDate='',selectedPlanId='',selectedTime='';
  let currentAllPlans=[],currentEntriesByDate={};
 
@@ -450,26 +450,37 @@ function setupPlanCalendar({rule,esc,render}){
   const nextLabel=rangeMode==='day'?'后一天':rangeMode==='week'?'下一周':'下个月';
   const summaryText=deviceSummaryText(devices);
 
-  const devicePopover=`<div class="calDevicePopover" ${deviceMenuOpen?'':'hidden'} role="dialog" aria-label="选择执行设备">
-    <div class="calDevicePopHead">
-     <strong>选择执行设备</strong>
-    </div>
-    <div class="calDevicePopList">
-     <label class="calDeviceOption ${!selectedDevices.size?'is-checked':''}">
-      <input type="checkbox" data-device-all ${!selectedDevices.size?'checked':''}>
-      <span class="calDeviceOptName">全部设备</span>
-      <span class="calDeviceOptType">${devices.length} 台</span>
-     </label>
-     <div class="calDevicePopDivider"></div>
-     ${devices.map(d=>{
+ function renderDevicePopList(devices){
+  const q=deviceQuery.trim().toLowerCase();
+  const filtered=q?devices.filter(d=>(d.name+' '+(d.meta||'')).toLowerCase().includes(q)):devices;
+  const allRow=!q?`<label class="calDeviceOption ${!selectedDevices.size?'is-checked':''}">
+     <input type="checkbox" data-device-all ${!selectedDevices.size?'checked':''}>
+     <span class="calDeviceOptName">全部设备</span>
+     <span class="calDeviceOptType">${devices.length} 台</span>
+    </label><div class="calDevicePopDivider"></div>`:'';
+  const rows=filtered.length
+   ? filtered.map(d=>{
       const checked=selectedDevices.has(d.name);
       return `<label class="calDeviceOption ${checked?'is-checked':''}">
        <input type="checkbox" data-device-opt="${esc(d.name)}" ${checked?'checked':''}>
        <span class="calDeviceOptName">${esc(d.name)}</span>
        ${d.meta?`<span class="calDeviceOptType">${esc(d.meta)}</span>`:''}
       </label>`;
-     }).join('')}
+     }).join('')
+   : '<div class="calDevicePopEmpty">未找到匹配的设备</div>';
+  return allRow+rows;
+ }
+
+ const devicePopover=`<div class="calDevicePopover" ${deviceMenuOpen?'':'hidden'} role="dialog" aria-label="选择执行设备">
+    <div class="calDevicePopHead">
+     <strong>选择执行设备</strong>
     </div>
+    <div class="calDeviceSearch">
+     <i class="fa fa-search" aria-hidden="true"></i>
+     <input type="text" id="calDeviceSearchInput" value="${esc(deviceQuery)}" placeholder="搜索设备名称或类型" autocomplete="off">
+     <button type="button" class="calDeviceSearchClear" data-clear-device-search ${deviceQuery?'':'hidden'} aria-label="清空搜索"><i class="fa fa-times-circle" aria-hidden="true"></i></button>
+    </div>
+    <div class="calDevicePopList" id="calDevicePopList">${renderDevicePopList(devices)}</div>
    </div>`;
 
   const toolbar=`<div class="calToolbar">
@@ -570,6 +581,17 @@ function setupPlanCalendar({rule,esc,render}){
 
   if(deviceMenuOpen)positionDevicePopover();
 
+  const searchInput=$('calDeviceSearchInput');
+  if(searchInput){
+   searchInput.oninput=()=>{
+    deviceQuery=searchInput.value;
+    const listEl=$('calDevicePopList');
+    if(listEl)listEl.innerHTML=renderDevicePopList(devices);
+    const clr=panel.querySelector('[data-clear-device-search]');
+    if(clr)clr.hidden=!deviceQuery;
+   };
+  }
+
   if(drawerOpen&&(selectedPlanId||selectedDate))renderDrawer();
 
   panel.onchange=function(e){
@@ -612,6 +634,16 @@ function setupPlanCalendar({rule,esc,render}){
     closeDrawer();
     signature='';
     render();
+    return;
+   }
+   const clearSearch=e.target.closest('[data-clear-device-search]');
+   if(clearSearch){
+    deviceQuery='';
+    const inp=$('calDeviceSearchInput');
+    if(inp){inp.value='';inp.focus();}
+    const listEl=$('calDevicePopList');
+    if(listEl)listEl.innerHTML=renderDevicePopList(devices);
+    clearSearch.hidden=true;
     return;
    }
    if(e.target.closest('.calDevicePopover'))return;

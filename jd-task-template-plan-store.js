@@ -113,7 +113,16 @@
   }
   var onceExamples=[
     {id:'PLAN-20261228-006',name:'重要访客路线临时巡检',templateId:'TASK-20261201-001',mode:'scheduled',repeat:'once',date:relDay(0),times:['14:30'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true},
-    {id:'PLAN-20261228-007',name:'园区南门专项清扫',templateId:'TASK-20261202-004',mode:'scheduled',repeat:'once',date:relDay(1),times:['11:00'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true}
+    {id:'PLAN-20261228-007',name:'园区南门专项清扫',templateId:'TASK-20261202-004',mode:'scheduled',repeat:'once',date:relDay(1),times:['11:00'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true},
+    {id:'PLAN-20261228-008',name:'凌晨外围周界安防巡逻',templateId:'TASK-20261202-003',mode:'scheduled',repeat:'daily',date:null,times:['01:30','04:30'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true},
+    {id:'PLAN-20261228-009',name:'早高峰门岗通道巡检',templateId:'TASK-20261201-001',mode:'scheduled',repeat:'daily',date:null,times:['07:30','11:30'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true},
+    {id:'PLAN-20261228-010',name:'中央广场早晚日常清扫',templateId:'TASK-20261202-004',mode:'scheduled',repeat:'daily',date:null,times:['06:30','13:30','19:00'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true},
+    {id:'PLAN-20261228-011',name:'园区周界高频巡逻',origin:'mingyuan',templateId:'TASK-20261202-003',mode:'scheduled',repeat:'daily',date:null,times:['09:30','15:00','20:30'],weekDays:[],monthDays:[],loopCount:2,status:'saved',enabled:true},
+    {id:'PLAN-20261228-012',name:'消防通道夜间重点巡逻',templateId:'TASK-20261201-002',mode:'scheduled',repeat:'daily',date:null,times:['18:30','22:00'],weekDays:[],monthDays:[],loopCount:2,status:'saved',enabled:true},
+    {id:'PLAN-20261228-013',name:'配电室红外测温加巡',templateId:'TASK-20261201-001',mode:'scheduled',repeat:'once',date:relDay(0),times:['10:00'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true},
+    {id:'PLAN-20261228-014',name:'东侧月台卸货区应急清扫',templateId:'TASK-20261202-004',mode:'scheduled',repeat:'once',date:relDay(0),times:['15:30'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true},
+    {id:'PLAN-20261228-015',name:'库区夜间专项复检',origin:'mingyuan',templateId:'TASK-20261201-002',mode:'scheduled',repeat:'once',date:relDay(0),times:['21:15'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true},
+    {id:'PLAN-20261228-016',name:'北门周界临时复核',templateId:'TASK-20261202-003',mode:'scheduled',repeat:'once',date:relDay(2),times:['10:15'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true}
   ];
   var planSeed=[
     {id:'PLAN-20261208-005',legacyId:'PLAN-005',name:'北门夜巡待安排计划',templateId:'TASK-20261201-002',mode:'scheduled',repeat:'daily',date:null,times:[],weekDays:[],monthDays:[],loopCount:1,status:'draft',enabled:false},
@@ -128,12 +137,12 @@
   catch(e){}
   try{{var stored=JSON.parse(localStorage.getItem(templateKey));if(Array.isArray(stored))memory.templates=stored;var plans=JSON.parse(localStorage.getItem(planKey));if(Array.isArray(plans))memory.plans=plans}}catch(e){}
   try{
-    if(!localStorage.getItem('jd-plan-once-examples-v1')){
+    if(!localStorage.getItem('jd-plan-rich-examples-v2')){
       for(var ex of onceExamples){
         if(!memory.plans.some(function(p){return p.id===ex.id}))memory.plans.push(clone(ex));
       }
       localStorage.setItem(planKey,JSON.stringify(memory.plans));
-      localStorage.setItem('jd-plan-once-examples-v1','1');
+      localStorage.setItem('jd-plan-rich-examples-v2','1');
     }
   }catch(e){}
   function migrateExamples(){
