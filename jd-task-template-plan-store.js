@@ -107,17 +107,35 @@
     return t;
   }
   function clone(x){return JSON.parse(JSON.stringify(x))}
+  function relDay(offset){
+    var d=new Date(Date.now()+offset*86400000);
+    return d.toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
+  }
+  var onceExamples=[
+    {id:'PLAN-20261228-006',name:'重要访客路线临时巡检',templateId:'TASK-20261201-001',mode:'scheduled',repeat:'once',date:relDay(0),times:['14:30'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true},
+    {id:'PLAN-20261228-007',name:'园区南门专项清扫',templateId:'TASK-20261202-004',mode:'scheduled',repeat:'once',date:relDay(1),times:['11:00'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:true}
+  ];
   var planSeed=[
     {id:'PLAN-20261208-005',legacyId:'PLAN-005',name:'北门夜巡待安排计划',templateId:'TASK-20261201-002',mode:'scheduled',repeat:'daily',date:null,times:[],weekDays:[],monthDays:[],loopCount:1,status:'draft',enabled:false},
     {id:'PLAN-20261202-001',legacyId:'PLAN-001',templateId:'TASK-20261201-001',mode:'scheduled',repeat:'daily',date:null,times:['09:00','16:00'],weekDays:[],monthDays:[],loopCount:2,status:'saved'},
     {id:'PLAN-20261203-002',legacyId:'PLAN-002',origin:'mingyuan',templateId:'TASK-20261201-002',mode:'scheduled',repeat:'weekly',date:null,times:['10:30'],weekDays:[1,3,5],monthDays:[],loopCount:3,status:'saved'},
     {id:'PLAN-20261205-004',legacyId:'PLAN-004',templateId:'TASK-20261201-002',mode:'scheduled',repeat:'once',date:'2026-12-12',times:['09:00'],weekDays:[],monthDays:[],loopCount:1,status:'saved',enabled:false,completedOnce:true},
-    {id:'PLAN-20261204-003',legacyId:'PLAN-003',templateId:'TASK-20261201-002',mode:'scheduled',repeat:'monthly',date:null,times:['08:30'],weekDays:[],monthDays:[1,15],loopCount:2,status:'saved'}
+    {id:'PLAN-20261204-003',legacyId:'PLAN-003',templateId:'TASK-20261201-002',mode:'scheduled',repeat:'monthly',date:null,times:['08:30'],weekDays:[],monthDays:[1,15],loopCount:2,status:'saved'},
+    ...clone(onceExamples)
   ];
   var memory={templates:clone(seed),plans:clone(planSeed)},hasBridge=false;
   try{if(window.name.indexOf(bridgePrefix)===0){var bridged=JSON.parse(window.name.slice(bridgePrefix.length));if(Array.isArray(bridged.templates)&&Array.isArray(bridged.plans)){memory=bridged;hasBridge=true}}}
   catch(e){}
   try{{var stored=JSON.parse(localStorage.getItem(templateKey));if(Array.isArray(stored))memory.templates=stored;var plans=JSON.parse(localStorage.getItem(planKey));if(Array.isArray(plans))memory.plans=plans}}catch(e){}
+  try{
+    if(!localStorage.getItem('jd-plan-once-examples-v1')){
+      for(var ex of onceExamples){
+        if(!memory.plans.some(function(p){return p.id===ex.id}))memory.plans.push(clone(ex));
+      }
+      localStorage.setItem(planKey,JSON.stringify(memory.plans));
+      localStorage.setItem('jd-plan-once-examples-v1','1');
+    }
+  }catch(e){}
   function migrateExamples(){
     const migrationKey='jd-fixed-task-examples-v2';
     if(memory.fixedTaskExamplesV2||JDTaskRules.read(migrationKey,false))return;

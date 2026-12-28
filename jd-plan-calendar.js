@@ -287,6 +287,7 @@ function setupPlanCalendar({rule,esc,render}){
   const {p,day,time}=entry;
   const isSingle=p.repeat==='once';
   const tpl=esc(p.template?.name||'未关联模板');
+  const dev=esc(p.template?.device||'未指定设备');
   const isActive=drawerOpen&&selectedPlanId===p.id&&selectedDate===day&&selectedTime===time;
   return `<button type="button" class="calPlanCard ${isSingle?'single':'period'} ${compact?'is-compact':''} ${isActive?'is-active':''}" data-plan="${esc(p.id)}" data-day="${day}" data-time="${time}">
     <div class="calCardTop">
@@ -296,6 +297,7 @@ function setupPlanCalendar({rule,esc,render}){
     <div class="calCardTitle" title="${planName(p)}">${planName(p)}</div>
     <div class="calCardMeta">
      <span title="关联任务模板：${tpl}"><i class="fa fa-file-text-o" aria-hidden="true"></i><em>模板：</em>${tpl}</span>
+     ${!selectedDevice?`<span title="执行设备：${dev}"><i class="fa fa-microchip" aria-hidden="true"></i><em>设备：</em>${dev}</span>`:''}
     </div>
    </button>`;
  }
@@ -311,9 +313,8 @@ function setupPlanCalendar({rule,esc,render}){
   const todayStr=today();
   const todayMonth=todayStr.slice(0,7);
 
-  if(!selectedDevice||!devices.some(d=>d.name===selectedDevice)){
-   const preferred=devices.find(d=>allPlans.some(p=>p.enabled&&p.mode==='scheduled'&&p.status!=='draft'&&p.template?.device===d.name));
-   selectedDevice=(preferred||devices[0])?.name||'';
+  if(selectedDevice&&!devices.some(d=>d.name===selectedDevice)){
+   selectedDevice='';
   }
 
   let startDate='',endDate='',rangeTitle='',isAtToday=false;
@@ -330,12 +331,12 @@ function setupPlanCalendar({rule,esc,render}){
    endDate=addDays(startDate,spanDays-1);
    const startInfo=dateInfo(startDate),endInfo=dateInfo(endDate);
    rangeTitle=rangeMode==='day'
-    ? `${startInfo.full} ${startInfo.week}${startDate===todayStr?'（今天）':''}`
+    ? `${startInfo.short} ${startInfo.week}${startDate===todayStr?' · 今天':''}`
     : `${startInfo.short} - ${endInfo.short}`;
    isAtToday=offsetDays===0;
   }
 
-  const devicePlans=allPlans.filter(p=>p.template?.device===selectedDevice);
+  const devicePlans=selectedDevice?allPlans.filter(p=>p.template?.device===selectedDevice):allPlans;
   const key=JSON.stringify([todayStr,rangeMode,offsetDays,month,selectedDevice,devicePlans.map(({template,...p})=>p)]);
   if(signature===key)return;
   signature=key;
@@ -354,9 +355,8 @@ function setupPlanCalendar({rule,esc,render}){
   const periodicCount=entries.filter(e=>e.p.repeat!=='once').length;
   const singleCount=totalCount-periodicCount;
 
-  const deviceOptions=devices.length
-   ? devices.map(d=>`<option value="${esc(d.name)}" ${d.name===selectedDevice?'selected':''}>${esc(d.name)}${d.meta?'（'+esc(d.meta)+'）':''}</option>`).join('')
-   : '<option value="">暂无可用设备</option>';
+  const deviceOptions=`<option value="" ${!selectedDevice?'selected':''}>全部设备</option>`
+   +devices.map(d=>`<option value="${esc(d.name)}" ${d.name===selectedDevice?'selected':''}>${esc(d.name)}${d.meta?'（'+esc(d.meta)+'）':''}</option>`).join('');
 
   const prevDisabled=rangeMode!=='month'&&offsetDays<=0;
   const prevLabel=rangeMode==='day'?'前一天':rangeMode==='week'?'上一周':'上个月';
