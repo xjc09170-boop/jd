@@ -688,7 +688,7 @@ html body #planCalendar{
  flex:1;
  min-height:0;
  display:flex;
- flex-direction:row;
+ flex-direction:column;
  overflow:hidden;
  background:var(--cal-surface);
  border:1px solid var(--cal-line);
@@ -708,6 +708,15 @@ html body #planCalendar .calDeviceSearch input:focus,
 html body #planCalendar .calDeviceSearch input:focus-visible{border:0!important;outline:none!important;box-shadow:none!important}
 
 /* Main calendar area */
+html body #planCalendar .calBodyRow{
+ position:relative;
+ flex:1;
+ min-height:0;
+ min-width:0;
+ display:flex;
+ flex-direction:row;
+ overflow:hidden;
+}
 html body #planCalendar .calMain{
  flex:1;
  min-width:0;
@@ -1851,16 +1860,6 @@ html body #planCalendar .calDeviceOptType{
  padding:1px 6px;
  border-radius:4px;
 }
-html body #planCalendar.drawer-open .calToolbar{gap:6px;padding:10px 12px}
-html body #planCalendar.drawer-open .calToolbarLeft{gap:6px}
-html body #planCalendar.drawer-open .calDeviceTrigger{padding:0 8px;gap:5px}
-html body #planCalendar.drawer-open .calDeviceValue{max-width:104px;font-size:12px}
-html body #planCalendar.drawer-open .calRangeSwitch button{padding:0 8px;font-size:12px}
-html body #planCalendar.drawer-open .calRangeTitle{font-size:13px}
-html body #planCalendar.drawer-open .monthTodayBtn{padding:0 8px;font-size:12px}
-html body #planCalendar.drawer-open .calStatsBar{gap:5px}
-html body #planCalendar.drawer-open .calStatChip{padding:0 7px;font-size:11.5px}
-html body #planCalendar.drawer-open .calStatChip b{font-size:12.5px}
 html body #planCalendar .calRangeSwitch{
  display:inline-flex;
  align-items:center;
@@ -2410,15 +2409,6 @@ html body #planCalendar .calDrawer{
  width:348px!important;
  box-shadow:none!important;
  border-left:1px solid #E5E6EB!important;
-}
-html body #planCalendar.drawer-open .calToolbar{
- flex-wrap:wrap;
- gap:8px 10px;
- padding:10px 14px;
-}
-html body #planCalendar.drawer-open .calToolbarLeft{
- flex-wrap:wrap;
- gap:8px;
 }
 html body #planCalendar.drawer-open .calWeekColHead{
  padding:7px 5px;
