@@ -1,11 +1,13 @@
 function setupPlanCalendar({rule,esc,render}){
  const $=id=>document.getElementById(id);
  const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
+ const nowTimeStr=()=>new Date().toLocaleTimeString('sv-SE',{timeZone:'Asia/Shanghai',hour12:false}).slice(0,5);
  let active=false,signature='',sort=0;
  let rangeMode='week'; // 'day' (未来一天) | 'week' (未来一周) | 'month' (月视图)
  let offsetDays=0;     // >= 0, offset from today for day/week
  let month=today().slice(0,7); // YYYY-MM for month view
- let selectedDevice='';
+ let selectedDevices=new Set(); // empty = 全部设备; non-empty = multi-selected device names
+ let deviceMenuOpen=false;
  let drawerOpen=false,selectedDate='',selectedPlanId='',selectedTime='';
  let currentAllPlans=[],currentEntriesByDate={};
 
@@ -29,13 +31,6 @@ function setupPlanCalendar({rule,esc,render}){
   const fullWeek='星期'+'日一二三四五六'[d.getUTCDay()];
   return {y,m,day,week,fullWeek,short:`${m}月${day}日`,md:`${m}/${day}`,full:`${y}年${m}月${day}日`};
  };
-
- const TIME_SLOTS=[
-  {key:'dawn',label:'凌晨',range:'00:00 - 06:00',start:'00:00',end:'06:00'},
-  {key:'morning',label:'上午',range:'06:00 - 12:00',start:'06:00',end:'12:00'},
-  {key:'afternoon',label:'下午',range:'12:00 - 18:00',start:'12:00',end:'18:00'},
-  {key:'night',label:'夜间',range:'18:00 - 24:00',start:'18:00',end:'24:00'}
- ];
 
  function nextOccurrence(p){
   if(!p.enabled||p.mode!=='scheduled'||p.status==='draft'||p.completedOnce||!p.times?.length)return '';
@@ -121,20 +116,6 @@ function setupPlanCalendar({rule,esc,render}){
   return [...seen.values()];
  }
 
- function planAreaText(p){
-  const t=p.template;
-  if(!t)return '—';
-  if(Array.isArray(t.cleanAreas)&&t.cleanAreas.length){
-   const names=t.cleanAreas.map(a=>a.name).filter(Boolean);
-   if(names.length)return names.slice(0,2).join('、')+(names.length>2?` 等${names.length}区`:'');
-  }
-  if(Array.isArray(t.points)&&t.points.length){
-   const names=[...new Set(t.points.map(pt=>pt.name).filter(Boolean))];
-   if(names.length)return names.slice(0,2).join('、')+(names.length>2?` 等${names.length}处`:'');
-  }
-  return t.map||'—';
- }
-
  const kindLabel=p=>p.repeat==='once'?'单次计划':'周期计划';
  const shortKind=p=>p.repeat==='once'?'单次':'周期';
  const planName=p=>esc(p.name||p.template?.name||'未命名计划');
@@ -142,6 +123,15 @@ function setupPlanCalendar({rule,esc,render}){
  const originKey=p=>p.origin==='mingyuan'?'mingyuan':'anghong';
  const originLabel=p=>originKey(p)==='mingyuan'?'明源云':'当虹';
  const originTag=p=>`<span class="calOriginTag ${originKey(p)}">${originLabel(p)}</span>`;
+
+ function closeDeviceMenu(){
+  if(!deviceMenuOpen)return;
+  deviceMenuOpen=false;
+  const pop=panel.querySelector('.calDevicePopover');
+  const trig=panel.querySelector('.calDeviceTrigger');
+  if(pop)pop.hidden=true;
+  if(trig)trig.setAttribute('aria-expanded','false');
+ }
 
  function closeDrawer(){
   drawerOpen=false;selectedDate='';selectedPlanId='';selectedTime='';
@@ -164,7 +154,7 @@ function setupPlanCalendar({rule,esc,render}){
   if(listHead)listHead.style.setProperty('display',show?'none':'','important');
   $('calendarView').setAttribute('aria-pressed',String(show));
   $('listView').setAttribute('aria-pressed',String(!show));
-  if(!show)closeDrawer();
+  if(!show){closeDeviceMenu();closeDrawer();}
   signature='';
   render();
  }
@@ -174,7 +164,15 @@ function setupPlanCalendar({rule,esc,render}){
  $('planMode').onchange=()=>$('treeSearchBtn').click();
  $('mapTaskTree').addEventListener('click',e=>{if(e.target.closest('#nextSort')){sort=sort===1?-1:1;$('treeSearchBtn').click()}});
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&active&&drawerOpen){e.preventDefault();closeDrawer();}
+  if(e.key==='Escape'&&active){
+   if(deviceMenuOpen){e.preventDefault();closeDeviceMenu();return;}
+   if(drawerOpen){e.preventDefault();closeDrawer();}
+  }
+ });
+ document.addEventListener('click',e=>{
+  if(deviceMenuOpen&&!e.target.closest('.calDevicePopover')&&!e.target.closest('.calDeviceTrigger')){
+   closeDeviceMenu();
+  }
  });
 
  function renderDrawer(){
@@ -237,12 +235,12 @@ function setupPlanCalendar({rule,esc,render}){
    const timeline=entries.map(({p:plan,time})=>{
     const isSingle=plan.repeat==='once';
     const tpl=esc(plan.template?.name||'未关联模板');
-    const map=esc(plan.template?.map||'');
+    const dev=esc(plan.template?.device||'未指定设备');
     return `<div class="timelineRow ${isSingle?'single':''}">
       <div class="timelineTime"><time>${time}</time><span class="timelineNode" aria-hidden="true"></span></div>
       <button type="button" class="timelineCard" data-plan="${esc(plan.id)}" data-time="${time}" data-day="${date}">
        <div class="timelineCardTop"><strong>${planName(plan)}</strong><span class="timelineCardTags">${originTag(plan)}${kindTag(plan)}</span></div>
-       <div class="timelineCardMeta"><span><i class="fa fa-file-text-o" aria-hidden="true"></i>${tpl}</span>${map?`<span><i class="fa fa-map-o" aria-hidden="true"></i>${map}</span>`:''}</div>
+       <div class="timelineCardMeta"><span><i class="fa fa-file-text-o" aria-hidden="true"></i>${tpl}</span><span><i class="fa fa-microchip" aria-hidden="true"></i>${dev}</span></div>
        <i class="fa fa-angle-right timelineChevron" aria-hidden="true"></i>
       </button>
      </div>`;
@@ -250,7 +248,7 @@ function setupPlanCalendar({rule,esc,render}){
    const empty=`<div class="calEmpty">
      <span class="calEmptyIcon" aria-hidden="true"><i class="fa fa-calendar-o"></i></span>
      <strong>${date<todayStr?'该日期已过':'当天暂无执行安排'}</strong>
-     <span>日历仅展示该设备已启用的未来定时计划</span>
+     <span>日历仅展示所选设备已启用的未来定时计划</span>
     </div>`;
    html=`<header class="calDrawerHead">
      <div class="calHeadTitleWrap">
@@ -274,13 +272,17 @@ function setupPlanCalendar({rule,esc,render}){
   if(scrim)scrim.hidden=false;
   panel.classList.add('drawer-open');
 
-  panel.querySelectorAll('.calPlanCard,.monthGrid .planSlot').forEach(el=>{
+  panel.querySelectorAll('.calPlanCard,.calDayEvent,.monthGrid .planSlot').forEach(el=>{
    const match=selectedPlanId&&el.dataset.plan===selectedPlanId&&el.dataset.day===date&&el.dataset.time===selectedTime;
    el.classList.toggle('is-active',!!match);
   });
   panel.querySelectorAll('.monthGrid .dayCell').forEach(cell=>{
    cell.classList.toggle('selectedDay',cell.dataset.day===date);
   });
+ }
+
+ function showDeviceOnCard(){
+  return selectedDevices.size!==1;
  }
 
  function renderPlanCard(entry,compact=false){
@@ -297,9 +299,83 @@ function setupPlanCalendar({rule,esc,render}){
     <div class="calCardTitle" title="${planName(p)}">${planName(p)}</div>
     <div class="calCardMeta">
      <span title="关联任务模板：${tpl}"><i class="fa fa-file-text-o" aria-hidden="true"></i><em>模板：</em>${tpl}</span>
-     ${!selectedDevice?`<span title="执行设备：${dev}"><i class="fa fa-microchip" aria-hidden="true"></i><em>设备：</em>${dev}</span>`:''}
+     ${showDeviceOnCard()?`<span title="执行设备：${dev}"><i class="fa fa-microchip" aria-hidden="true"></i><em>设备：</em>${dev}</span>`:''}
     </div>
    </button>`;
+ }
+
+ function renderDaySchedule(dayDate,dayList,todayStr){
+  const isToday=dayDate===todayStr;
+  const nowStr=nowTimeStr();
+  const [nowH,nowM]=nowStr.split(':').map(Number);
+  const nowPct=(nowM/60)*100;
+
+  const byHour=new Map();
+  for(const e of dayList){
+   const h=parseInt(e.time.slice(0,2),10);
+   if(!Number.isFinite(h))continue;
+   if(!byHour.has(h))byHour.set(h,[]);
+   byHour.get(h).push(e);
+  }
+
+  let rows='';
+  for(let h=0;h<24;h++){
+   const items=byHour.get(h)||[];
+   const hourLabel=`${pad(h)}:00`;
+   const isCurrentHour=isToday&&h===nowH;
+   const nowLine=isCurrentHour?`<div class="calNowLine" style="top:${nowPct.toFixed(1)}%"><span>${nowStr}</span><i></i></div>`:'';
+   const cards=items.map(entry=>{
+    const {p,day,time}=entry;
+    const isSingle=p.repeat==='once';
+    const tpl=esc(p.template?.name||'未关联模板');
+    const dev=esc(p.template?.device||'未指定设备');
+    const dur=p.template?.expectedMinutes?`${p.template.expectedMinutes} 分钟`:'';
+    const isActive=drawerOpen&&selectedPlanId===p.id&&selectedDate===day&&selectedTime===time;
+    const isPast=isToday&&time<nowStr;
+    return `<button type="button" class="calDayEvent ${isSingle?'single':'period'} ${isActive?'is-active':''} ${isPast?'is-past':''}" data-plan="${esc(p.id)}" data-day="${day}" data-time="${time}">
+      <div class="calDayEventTime">
+       <time>${time}</time>
+       ${dur?`<small>${dur}</small>`:''}
+      </div>
+      <div class="calDayEventMain">
+       <div class="calDayEventTop">
+        <strong>${planName(p)}</strong>
+        <div class="calDayEventBadges">${kindTag(p,true)}${originTag(p)}</div>
+       </div>
+       <div class="calDayEventMeta">
+        <span><i class="fa fa-file-text-o" aria-hidden="true"></i>模板：${tpl}</span>
+        ${showDeviceOnCard()?`<span><i class="fa fa-microchip" aria-hidden="true"></i>${dev}</span>`:''}
+       </div>
+      </div>
+      <i class="fa fa-angle-right calDayEventArrow" aria-hidden="true"></i>
+     </button>`;
+   }).join('');
+   rows+=`<div class="calHourRow ${items.length?'has-events':''} ${isCurrentHour?'is-now-hour':''}" data-hour="${h}">
+     <div class="calHourAxis"><span>${hourLabel}</span></div>
+     <div class="calHourLane">${nowLine}${cards?`<div class="calHourCards">${cards}</div>`:''}</div>
+    </div>`;
+  }
+
+  return `<div class="calDayScheduleWrap" id="calDayScheduleWrap">
+    ${!dayList.length?`<div class="calDayEmptyBanner"><i class="fa fa-calendar-check-o" aria-hidden="true"></i><span>当天所选设备暂无执行计划，可切换设备或查看后续日期</span></div>`:''}
+    <div class="calDaySchedule">${rows}</div>
+   </div>`;
+ }
+
+ function deviceSummaryText(devices){
+  if(!selectedDevices.size||selectedDevices.size>=devices.length)return '全部设备';
+  if(selectedDevices.size===1)return [...selectedDevices][0];
+  return `已选 ${selectedDevices.size} 台设备`;
+ }
+
+ function positionDevicePopover(){
+  const trig=panel.querySelector('.calDeviceTrigger');
+  const pop=panel.querySelector('.calDevicePopover');
+  if(!trig||!pop||pop.hidden)return;
+  const pRect=panel.getBoundingClientRect();
+  const tRect=trig.getBoundingClientRect();
+  pop.style.left=Math.max(12,tRect.left-pRect.left)+'px';
+  pop.style.top=(tRect.bottom-pRect.top+6)+'px';
  }
 
  function prepare(rows){
@@ -310,12 +386,12 @@ function setupPlanCalendar({rule,esc,render}){
   const allPlans=getAllPlans(rows);
   currentAllPlans=allPlans;
   const devices=getDeviceList(allPlans);
+  const deviceNameSet=new Set(devices.map(d=>d.name));
+  for(const name of [...selectedDevices]){
+   if(!deviceNameSet.has(name))selectedDevices.delete(name);
+  }
   const todayStr=today();
   const todayMonth=todayStr.slice(0,7);
-
-  if(selectedDevice&&!devices.some(d=>d.name===selectedDevice)){
-   selectedDevice='';
-  }
 
   let startDate='',endDate='',rangeTitle='',isAtToday=false;
   if(rangeMode==='month'){
@@ -336,8 +412,11 @@ function setupPlanCalendar({rule,esc,render}){
    isAtToday=offsetDays===0;
   }
 
-  const devicePlans=selectedDevice?allPlans.filter(p=>p.template?.device===selectedDevice):allPlans;
-  const key=JSON.stringify([todayStr,rangeMode,offsetDays,month,selectedDevice,devicePlans.map(({template,...p})=>p)]);
+  const devicePlans=selectedDevices.size
+   ? allPlans.filter(p=>selectedDevices.has(p.template?.device))
+   : allPlans;
+  const selKey=[...selectedDevices].sort().join('|');
+  const key=JSON.stringify([todayStr,rangeMode,offsetDays,month,selKey,devicePlans.map(({template,...p})=>p)]);
   if(signature===key)return;
   signature=key;
 
@@ -355,19 +434,43 @@ function setupPlanCalendar({rule,esc,render}){
   const periodicCount=entries.filter(e=>e.p.repeat!=='once').length;
   const singleCount=totalCount-periodicCount;
 
-  const deviceOptions=`<option value="" ${!selectedDevice?'selected':''}>全部设备</option>`
-   +devices.map(d=>`<option value="${esc(d.name)}" ${d.name===selectedDevice?'selected':''}>${esc(d.name)}${d.meta?'（'+esc(d.meta)+'）':''}</option>`).join('');
-
   const prevDisabled=rangeMode!=='month'&&offsetDays<=0;
   const prevLabel=rangeMode==='day'?'前一天':rangeMode==='week'?'上一周':'上个月';
   const nextLabel=rangeMode==='day'?'后一天':rangeMode==='week'?'下一周':'下个月';
+  const summaryText=deviceSummaryText(devices);
+
+  const devicePopover=`<div class="calDevicePopover" ${deviceMenuOpen?'':'hidden'} role="dialog" aria-label="选择执行设备">
+    <div class="calDevicePopHead">
+     <strong>选择执行设备</strong>
+     <div class="calDevicePopActions">
+      <button type="button" data-device-action="all">全部设备</button>
+     </div>
+    </div>
+    <div class="calDevicePopList">
+     <label class="calDeviceOption ${!selectedDevices.size?'is-checked':''}">
+      <input type="checkbox" data-device-all ${!selectedDevices.size?'checked':''}>
+      <span class="calDeviceOptName">全部设备</span>
+      <span class="calDeviceOptType">${devices.length} 台</span>
+     </label>
+     <div class="calDevicePopDivider"></div>
+     ${devices.map(d=>{
+      const checked=selectedDevices.has(d.name);
+      return `<label class="calDeviceOption ${checked?'is-checked':''}">
+       <input type="checkbox" data-device-opt="${esc(d.name)}" ${checked?'checked':''}>
+       <span class="calDeviceOptName">${esc(d.name)}</span>
+       ${d.meta?`<span class="calDeviceOptType">${esc(d.meta)}</span>`:''}
+      </label>`;
+     }).join('')}
+    </div>
+   </div>`;
 
   const toolbar=`<div class="calToolbar">
     <div class="calToolbarLeft">
-     <label class="calDevicePicker">
+     <button type="button" class="calDeviceTrigger ${selectedDevices.size?'is-filtered':''}" data-toggle-device-menu aria-haspopup="dialog" aria-expanded="${deviceMenuOpen}">
       <span class="calDeviceLabel"><i class="fa fa-microchip" aria-hidden="true"></i>执行设备</span>
-      <select id="calDeviceSelect" aria-label="选择执行设备">${deviceOptions}</select>
-     </label>
+      <span class="calDeviceValue" title="${esc(summaryText)}">${esc(summaryText)}</span>
+      <i class="fa fa-angle-down calDeviceCaret" aria-hidden="true"></i>
+     </button>
      <div class="calRangeSwitch" role="group" aria-label="时间范围切换">
       <button type="button" data-range="day" aria-pressed="${rangeMode==='day'}">未来一天</button>
       <button type="button" data-range="week" aria-pressed="${rangeMode==='week'}">未来一周</button>
@@ -391,22 +494,7 @@ function setupPlanCalendar({rule,esc,render}){
 
   let bodyHtml='';
   if(rangeMode==='day'){
-   const dayList=byDate[startDate]||[];
-   bodyHtml=`<div class="calDayTimelineWrap"><div class="calDayTimeline">
-     ${TIME_SLOTS.map(slot=>{
-      const slotItems=dayList.filter(e=>e.time>=slot.start&&e.time<slot.end);
-      return `<section class="calTimeBand ${slotItems.length?'has-items':'is-empty'}">
-        <div class="calTimeBandAxis">
-         <strong>${slot.label}</strong>
-         <span>${slot.range}</span>
-         ${slotItems.length?`<em>${slotItems.length} 项</em>`:''}
-        </div>
-        <div class="calTimeBandBody">
-         ${slotItems.length?`<div class="calTimeBandGrid">${slotItems.map(e=>renderPlanCard(e,false)).join('')}</div>`:'<div class="calBandEmpty">该时间段暂无执行计划</div>'}
-        </div>
-       </section>`;
-     }).join('')}
-    </div></div>`;
+   bodyHtml=renderDaySchedule(startDate,byDate[startDate]||[],todayStr);
   }else if(rangeMode==='week'){
    const cols=[];
    for(let i=0;i<7;i++){
@@ -438,7 +526,8 @@ function setupPlanCalendar({rule,esc,render}){
     const isSingle=p.repeat==='once';
     const isMingyuan=originKey(p)==='mingyuan';
     const tpl=esc(p.template?.name||'未关联模板');
-    return `<button type="button" class="planSlot ${isSingle?'single':''} ${isMingyuan?'is-mingyuan':'is-anghong'}" data-plan="${esc(p.id)}" data-day="${day}" data-time="${time}" title="${time} · ${planName(p)} · ${kindLabel(p)} · 模板：${tpl}">
+    const dev=esc(p.template?.device||'未指定设备');
+    return `<button type="button" class="planSlot ${isSingle?'single':''} ${isMingyuan?'is-mingyuan':'is-anghong'}" data-plan="${esc(p.id)}" data-day="${day}" data-time="${time}" title="${time} · ${planName(p)} · ${kindLabel(p)} · 模板：${tpl} · 设备：${dev}">
      <span class="slotDot" aria-hidden="true"></span><time>${time}</time><span class="slotName"><strong>${planName(p)}</strong></span><em class="slotOrigin ${originKey(p)}">${isMingyuan?'明':'当'}</em>
     </button>`;
    }
@@ -469,24 +558,70 @@ function setupPlanCalendar({rule,esc,render}){
    bodyHtml=grid;
   }
 
-  panel.innerHTML=`<div class="calMain">${toolbar}${bodyHtml}</div><div class="calScrim" data-close-drawer hidden></div><aside class="calDrawer" role="region" aria-label="计划执行详情" hidden></aside>`;
+  panel.innerHTML=`<div class="calMain">${toolbar}${bodyHtml}</div>${devicePopover}<div class="calScrim" data-close-drawer hidden></div><aside class="calDrawer" role="region" aria-label="计划执行详情" hidden></aside>`;
 
-  const deviceSelect=$('calDeviceSelect');
-  if(deviceSelect){
-   deviceSelect.onchange=()=>{
-    selectedDevice=deviceSelect.value;
-    closeDrawer();
-    signature='';
-    render();
-   };
+  if(deviceMenuOpen)positionDevicePopover();
+
+  // Auto-scroll day schedule to first event (minus 1h) or 08:00
+  if(rangeMode==='day'){
+   const wrap=$('calDayScheduleWrap');
+   if(wrap){
+    const dayList=byDate[startDate]||[];
+    const firstHour=dayList.length?Math.max(0,parseInt(dayList[0].time.slice(0,2),10)-1):7;
+    const row=wrap.querySelector(`.calHourRow[data-hour="${firstHour}"]`);
+    if(row)requestAnimationFrame(()=>{wrap.scrollTop=Math.max(0,row.offsetTop-12)});
+   }
   }
 
   if(drawerOpen&&(selectedPlanId||selectedDate))renderDrawer();
 
+  panel.onchange=function(e){
+   const allChk=e.target.closest('input[data-device-all]');
+   if(allChk){
+    selectedDevices.clear();
+    closeDrawer();
+    signature='';
+    render();
+    return;
+   }
+   const optChk=e.target.closest('input[data-device-opt]');
+   if(optChk){
+    const dev=optChk.dataset.deviceOpt;
+    if(optChk.checked)selectedDevices.add(dev);
+    else selectedDevices.delete(dev);
+    if(selectedDevices.size>=devices.length)selectedDevices.clear();
+    closeDrawer();
+    signature='';
+    render();
+   }
+  };
+
   panel.onclick=function(e){
    if(e.target.closest('[data-close-drawer]')){closeDrawer();return}
+   const toggleDev=e.target.closest('[data-toggle-device-menu]');
+   if(toggleDev){
+    deviceMenuOpen=!deviceMenuOpen;
+    const pop=panel.querySelector('.calDevicePopover');
+    if(pop){
+     pop.hidden=!deviceMenuOpen;
+     toggleDev.setAttribute('aria-expanded',String(deviceMenuOpen));
+     if(deviceMenuOpen)positionDevicePopover();
+    }
+    return;
+   }
+   const devAct=e.target.closest('[data-device-action]');
+   if(devAct){
+    selectedDevices.clear();
+    closeDrawer();
+    signature='';
+    render();
+    return;
+   }
+   if(e.target.closest('.calDevicePopover'))return;
+
    const rangeBtn=e.target.closest('[data-range]');
    if(rangeBtn){
+    closeDeviceMenu();
     const next=rangeBtn.dataset.range;
     if(next!==rangeMode){
      rangeMode=next;
@@ -500,6 +635,7 @@ function setupPlanCalendar({rule,esc,render}){
    }
    const stepBtn=e.target.closest('[data-step]');
    if(stepBtn&&!stepBtn.disabled){
+    closeDeviceMenu();
     const step=Number(stepBtn.dataset.step);
     if(rangeMode==='month'){
      month=step===0?today().slice(0,7):shiftMonth(month,step);
@@ -536,8 +672,9 @@ function setupPlanCalendar({rule,esc,render}){
     renderDrawer();
     return;
    }
-   const card=e.target.closest('.calPlanCard[data-plan],.monthGrid .planSlot[data-plan],.timelineCard[data-plan]');
+   const card=e.target.closest('.calPlanCard[data-plan],.calDayEvent[data-plan],.monthGrid .planSlot[data-plan],.timelineCard[data-plan]');
    if(card){
+    closeDeviceMenu();
     selectedPlanId=card.dataset.plan;
     selectedDate=card.dataset.day||selectedDate;
     selectedTime=card.dataset.time||'';
@@ -547,6 +684,7 @@ function setupPlanCalendar({rule,esc,render}){
    }
    const dayCell=e.target.closest('.monthGrid .dayCell[data-day],.monthGrid .dayNum[data-day]');
    if(dayCell){
+    closeDeviceMenu();
     selectedDate=dayCell.dataset.day;
     selectedPlanId='';
     selectedTime='';
