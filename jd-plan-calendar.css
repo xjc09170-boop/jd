@@ -2433,6 +2433,9 @@ html body #planCalendar.drawer-open .calWeekDate strong{
 html body #planCalendar.drawer-open .calWeekDate span{
  font-size:10.5px;
 }
+html body #planCalendar.drawer-open .calWeekCol.is-today .calWeekDate span{
+ display:none;
+}
 html body #planCalendar.drawer-open .calTodayBadge{
  font-size:10px;
  padding:0 4px;
