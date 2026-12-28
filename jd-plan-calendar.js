@@ -719,6 +719,10 @@ function setupPlanCalendar({rule,esc,render}){
     selectedTime='';
     drawerOpen=true;
     renderDrawer();
+    return;
+   }
+   if(drawerOpen&&!e.target.closest('.calDrawer')){
+    closeDrawer();
    }
   };
  }
