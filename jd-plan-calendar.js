@@ -272,7 +272,7 @@ function setupPlanCalendar({rule,esc,render}){
   if(scrim)scrim.hidden=false;
   panel.classList.add('drawer-open');
 
-  panel.querySelectorAll('.calPlanCard,.calDayEvent,.monthGrid .planSlot').forEach(el=>{
+  panel.querySelectorAll('.calPlanCard,.calTimeBlock,.calDayEvent,.monthGrid .planSlot').forEach(el=>{
    const match=selectedPlanId&&el.dataset.plan===selectedPlanId&&el.dataset.day===date&&el.dataset.time===selectedTime;
    el.classList.toggle('is-active',!!match);
   });
@@ -305,72 +305,73 @@ function setupPlanCalendar({rule,esc,render}){
  }
 
  function renderDaySchedule(dayDate,dayList){
-  const periods=[
-   {key:'dawn',label:'凌晨',range:'00:00 - 06:00',icon:'fa-moon-o',start:'00:00',end:'06:00'},
-   {key:'morning',label:'上午',range:'06:00 - 12:00',icon:'fa-sun-o',start:'06:00',end:'12:00'},
-   {key:'afternoon',label:'下午',range:'12:00 - 18:00',icon:'fa-sun-o',start:'12:00',end:'18:00'},
-   {key:'night',label:'夜间',range:'18:00 - 24:00',icon:'fa-moon-o',start:'18:00',end:'24:00'}
-  ];
+  const HOUR_PX=120; // 1 hour = 120px => 1 min = 2px
+  const PX_PER_MIN=HOUR_PX/60;
 
-  if(!dayList.length){
-   return `<div class="calAgendaWrap"><div class="calAgendaEmpty">
-     <span class="calAgendaEmptyIcon" aria-hidden="true"><i class="fa fa-calendar-check-o"></i></span>
-     <strong>当天暂无执行计划</strong>
-     <span>所选设备在当前日期没有已启用的定时计划，可切换执行设备或查看后续日期</span>
-    </div></div>`;
+  // Compute start/end minutes and resolve overlapping columns
+  const positioned=dayList.map(entry=>{
+   const [hh,mm]=entry.time.split(':').map(Number);
+   const startMin=(hh||0)*60+(mm||0);
+   const dur=Math.max(10,Number(entry.p.template?.expectedMinutes)||20);
+   const endMin=Math.min(1440,startMin+dur);
+   return {...entry,startMin,endMin,dur,col:0,cols:1};
+  }).sort((a,b)=>a.startMin-b.startMin||b.endMin-a.endMin);
+
+  // Sweep-line overlap grouping
+  let cluster=[],clusterEnd=-1;
+  const finishCluster=items=>{
+   if(!items.length)return;
+   const colEnds=[];
+   for(const it of items){
+    let placed=colEnds.findIndex(end=>end<=it.startMin);
+    if(placed===-1){placed=colEnds.length;colEnds.push(it.endMin);}
+    else colEnds[placed]=it.endMin;
+    it.col=placed;
+   }
+   for(const it of items)it.cols=colEnds.length;
+  };
+  for(const it of positioned){
+   if(cluster.length&&it.startMin>=clusterEnd){finishCluster(cluster);cluster=[];clusterEnd=-1;}
+   cluster.push(it);
+   if(it.endMin>clusterEnd)clusterEnd=it.endMin;
+  }
+  finishCluster(cluster);
+
+  let gridRows='';
+  for(let h=0;h<24;h++){
+   gridRows+=`<div class="calScaleRow" style="height:${HOUR_PX}px" data-hour="${h}">
+     <div class="calScaleAxis"><span>${pad(h)}:00</span></div>
+     <div class="calScaleLine"><span class="calScaleHalf" aria-hidden="true"></span></div>
+    </div>`;
   }
 
-  const activeGroups=[];
-  const emptyLabels=[];
-  for(const slot of periods){
-   const items=dayList.filter(e=>e.time>=slot.start&&e.time<slot.end);
-   if(!items.length){emptyLabels.push(`${slot.label}（${slot.range}）`);continue;}
-   const rows=items.map(entry=>{
-    const {p,day,time}=entry;
-    const isSingle=p.repeat==='once';
-    const tpl=esc(p.template?.name||'未关联模板');
-    const dev=esc(p.template?.device||'未指定设备');
-    const dur=p.template?.expectedMinutes?`${p.template.expectedMinutes} 分钟`:'';
-    const isActive=drawerOpen&&selectedPlanId===p.id&&selectedDate===day&&selectedTime===time;
-    return `<div class="calAgendaRow ${isSingle?'single':'period'}">
-      <div class="calAgendaTime">
-       <time>${time}</time>
-       ${dur?`<small>${dur}</small>`:''}
-      </div>
-      <div class="calAgendaRail" aria-hidden="true"><span class="calAgendaDot"></span></div>
-      <button type="button" class="calDayEvent ${isSingle?'single':'period'} ${isActive?'is-active':''}" data-plan="${esc(p.id)}" data-day="${day}" data-time="${time}">
-       <div class="calDayEventMain">
-        <div class="calDayEventTop">
-         <strong>${planName(p)}</strong>
-         <div class="calDayEventBadges">${kindTag(p,true)}${originTag(p)}</div>
-        </div>
-        <div class="calDayEventMeta">
-         <span><i class="fa fa-file-text-o" aria-hidden="true"></i>模板：${tpl}</span>
-         ${showDeviceOnCard()?`<span><i class="fa fa-microchip" aria-hidden="true"></i>${dev}</span>`:''}
-        </div>
-       </div>
-       <i class="fa fa-angle-right calDayEventArrow" aria-hidden="true"></i>
-      </button>
-     </div>`;
-   }).join('');
-   activeGroups.push(`<section class="calAgendaGroup">
-     <header class="calAgendaGroupHead">
-      <div class="calAgendaGroupTitle">
-       <i class="fa ${slot.icon}" aria-hidden="true"></i>
-       <strong>${slot.label}</strong>
-       <span>${slot.range}</span>
-      </div>
-      <em class="calAgendaGroupCount">${items.length} 项计划</em>
-     </header>
-     <div class="calAgendaList">${rows}</div>
-    </section>`);
-  }
+  const fmtEnd=min=>{const h=Math.floor(min/60)%24,m=min%60;return `${pad(h)}:${pad(m)}`};
+  const blocks=positioned.map(it=>{
+   const {p,day,time,startMin,endMin,dur,col,cols}=it;
+   const isSingle=p.repeat==='once';
+   const tpl=esc(p.template?.name||'未关联模板');
+   const dev=esc(p.template?.device||'未指定设备');
+   const isActive=drawerOpen&&selectedPlanId===p.id&&selectedDate===day&&selectedTime===time;
+   const top=startMin*PX_PER_MIN;
+   const height=Math.max(28,(endMin-startMin)*PX_PER_MIN);
+   const widthPct=100/cols;
+   const leftPct=col*widthPct;
+   return `<button type="button" class="calTimeBlock ${isSingle?'single':'period'} ${isActive?'is-active':''}" data-plan="${esc(p.id)}" data-day="${day}" data-time="${time}" style="top:${top}px;height:${height}px;left:calc(${leftPct}% + 2px);width:calc(${widthPct}% - 4px)" title="${time}-${fmtEnd(endMin)} · ${planName(p)} · ${kindLabel(p)} · 模板：${tpl} · 设备：${dev}">
+     <time class="calBlockTime">${time}-${fmtEnd(endMin)}</time>
+     <strong class="calBlockTitle">${planName(p)}</strong>
+     ${kindTag(p,true)}
+     <span class="calBlockMeta"><i class="fa fa-file-text-o" aria-hidden="true"></i>${tpl}</span>
+     ${showDeviceOnCard()?`<span class="calBlockMeta"><i class="fa fa-microchip" aria-hidden="true"></i>${dev}</span>`:''}
+    </button>`;
+  }).join('');
 
-  const idleNote=emptyLabels.length
-   ? `<div class="calAgendaIdleNote"><i class="fa fa-clock-o" aria-hidden="true"></i><span>其余时段暂无安排：${emptyLabels.join(' · ')}</span></div>`
-   : '';
-
-  return `<div class="calAgendaWrap"><div class="calAgendaContainer">${activeGroups.join('')}${idleNote}</div></div>`;
+  return `<div class="calScaleWrap" id="calScaleWrap">
+    ${!dayList.length?'<div class="calScaleEmptyTip"><i class="fa fa-calendar-check-o" aria-hidden="true"></i><span>当天所选设备暂无执行计划</span></div>':''}
+    <div class="calScaleCanvas" style="height:${24*HOUR_PX}px">
+     <div class="calScaleGrid">${gridRows}</div>
+     <div class="calScaleEvents">${blocks}</div>
+    </div>
+   </div>`;
  }
 
  function deviceSummaryText(devices){
@@ -570,6 +571,15 @@ function setupPlanCalendar({rule,esc,render}){
 
   if(deviceMenuOpen)positionDevicePopover();
 
+  if(rangeMode==='day'){
+   const wrap=$('calScaleWrap');
+   if(wrap){
+    const dayList=byDate[startDate]||[];
+    const firstHour=dayList.length?Math.max(0,parseInt(dayList[0].time.slice(0,2),10)-1):8;
+    requestAnimationFrame(()=>{wrap.scrollTop=firstHour*120});
+   }
+  }
+
   if(drawerOpen&&(selectedPlanId||selectedDate))renderDrawer();
 
   panel.onchange=function(e){
@@ -669,7 +679,7 @@ function setupPlanCalendar({rule,esc,render}){
     renderDrawer();
     return;
    }
-   const card=e.target.closest('.calPlanCard[data-plan],.calDayEvent[data-plan],.monthGrid .planSlot[data-plan],.timelineCard[data-plan]');
+   const card=e.target.closest('.calPlanCard[data-plan],.calTimeBlock[data-plan],.calDayEvent[data-plan],.monthGrid .planSlot[data-plan],.timelineCard[data-plan]');
    if(card){
     closeDeviceMenu();
     selectedPlanId=card.dataset.plan;
