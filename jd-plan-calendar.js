@@ -304,63 +304,73 @@ function setupPlanCalendar({rule,esc,render}){
    </button>`;
  }
 
- function renderDaySchedule(dayDate,dayList,todayStr){
-  const isToday=dayDate===todayStr;
-  const nowStr=nowTimeStr();
-  const [nowH,nowM]=nowStr.split(':').map(Number);
-  const nowPct=(nowM/60)*100;
+ function renderDaySchedule(dayDate,dayList){
+  const periods=[
+   {key:'dawn',label:'凌晨',range:'00:00 - 06:00',icon:'fa-moon-o',start:'00:00',end:'06:00'},
+   {key:'morning',label:'上午',range:'06:00 - 12:00',icon:'fa-sun-o',start:'06:00',end:'12:00'},
+   {key:'afternoon',label:'下午',range:'12:00 - 18:00',icon:'fa-sun-o',start:'12:00',end:'18:00'},
+   {key:'night',label:'夜间',range:'18:00 - 24:00',icon:'fa-moon-o',start:'18:00',end:'24:00'}
+  ];
 
-  const byHour=new Map();
-  for(const e of dayList){
-   const h=parseInt(e.time.slice(0,2),10);
-   if(!Number.isFinite(h))continue;
-   if(!byHour.has(h))byHour.set(h,[]);
-   byHour.get(h).push(e);
+  if(!dayList.length){
+   return `<div class="calAgendaWrap"><div class="calAgendaEmpty">
+     <span class="calAgendaEmptyIcon" aria-hidden="true"><i class="fa fa-calendar-check-o"></i></span>
+     <strong>当天暂无执行计划</strong>
+     <span>所选设备在当前日期没有已启用的定时计划，可切换执行设备或查看后续日期</span>
+    </div></div>`;
   }
 
-  let rows='';
-  for(let h=0;h<24;h++){
-   const items=byHour.get(h)||[];
-   const hourLabel=`${pad(h)}:00`;
-   const isCurrentHour=isToday&&h===nowH;
-   const hideAxis=isToday&&((h===nowH&&nowM<=15)||(h===nowH+1&&nowM>=45));
-   const nowLine=isCurrentHour?`<div class="calNowLine" style="top:${nowPct.toFixed(1)}%"><span>${nowStr}</span><i></i></div>`:'';
-   const cards=items.map(entry=>{
+  const activeGroups=[];
+  const emptyLabels=[];
+  for(const slot of periods){
+   const items=dayList.filter(e=>e.time>=slot.start&&e.time<slot.end);
+   if(!items.length){emptyLabels.push(`${slot.label}（${slot.range}）`);continue;}
+   const rows=items.map(entry=>{
     const {p,day,time}=entry;
     const isSingle=p.repeat==='once';
     const tpl=esc(p.template?.name||'未关联模板');
     const dev=esc(p.template?.device||'未指定设备');
     const dur=p.template?.expectedMinutes?`${p.template.expectedMinutes} 分钟`:'';
     const isActive=drawerOpen&&selectedPlanId===p.id&&selectedDate===day&&selectedTime===time;
-    const isPast=isToday&&time<nowStr;
-    return `<button type="button" class="calDayEvent ${isSingle?'single':'period'} ${isActive?'is-active':''} ${isPast?'is-past':''}" data-plan="${esc(p.id)}" data-day="${day}" data-time="${time}">
-      <div class="calDayEventTime">
+    return `<div class="calAgendaRow ${isSingle?'single':'period'}">
+      <div class="calAgendaTime">
        <time>${time}</time>
        ${dur?`<small>${dur}</small>`:''}
       </div>
-      <div class="calDayEventMain">
-       <div class="calDayEventTop">
-        <strong>${planName(p)}</strong>
-        <div class="calDayEventBadges">${kindTag(p,true)}${originTag(p)}</div>
+      <div class="calAgendaRail" aria-hidden="true"><span class="calAgendaDot"></span></div>
+      <button type="button" class="calDayEvent ${isSingle?'single':'period'} ${isActive?'is-active':''}" data-plan="${esc(p.id)}" data-day="${day}" data-time="${time}">
+       <div class="calDayEventMain">
+        <div class="calDayEventTop">
+         <strong>${planName(p)}</strong>
+         <div class="calDayEventBadges">${kindTag(p,true)}${originTag(p)}</div>
+        </div>
+        <div class="calDayEventMeta">
+         <span><i class="fa fa-file-text-o" aria-hidden="true"></i>模板：${tpl}</span>
+         ${showDeviceOnCard()?`<span><i class="fa fa-microchip" aria-hidden="true"></i>${dev}</span>`:''}
+        </div>
        </div>
-       <div class="calDayEventMeta">
-        <span><i class="fa fa-file-text-o" aria-hidden="true"></i>模板：${tpl}</span>
-        ${showDeviceOnCard()?`<span><i class="fa fa-microchip" aria-hidden="true"></i>${dev}</span>`:''}
-       </div>
-      </div>
-      <i class="fa fa-angle-right calDayEventArrow" aria-hidden="true"></i>
-     </button>`;
+       <i class="fa fa-angle-right calDayEventArrow" aria-hidden="true"></i>
+      </button>
+     </div>`;
    }).join('');
-   rows+=`<div class="calHourRow ${items.length?'has-events':''} ${isCurrentHour?'is-now-hour':''}" data-hour="${h}">
-     <div class="calHourAxis"><span class="${hideAxis?'is-hidden':''}">${hourLabel}</span></div>
-     <div class="calHourLane">${nowLine}${cards?`<div class="calHourCards">${cards}</div>`:''}</div>
-    </div>`;
+   activeGroups.push(`<section class="calAgendaGroup">
+     <header class="calAgendaGroupHead">
+      <div class="calAgendaGroupTitle">
+       <i class="fa ${slot.icon}" aria-hidden="true"></i>
+       <strong>${slot.label}</strong>
+       <span>${slot.range}</span>
+      </div>
+      <em class="calAgendaGroupCount">${items.length} 项计划</em>
+     </header>
+     <div class="calAgendaList">${rows}</div>
+    </section>`);
   }
 
-  return `<div class="calDayScheduleWrap" id="calDayScheduleWrap">
-    ${!dayList.length?`<div class="calDayEmptyBanner"><i class="fa fa-calendar-check-o" aria-hidden="true"></i><span>当天所选设备暂无执行计划，可切换设备或查看后续日期</span></div>`:''}
-    <div class="calDaySchedule">${rows}</div>
-   </div>`;
+  const idleNote=emptyLabels.length
+   ? `<div class="calAgendaIdleNote"><i class="fa fa-clock-o" aria-hidden="true"></i><span>其余时段暂无安排：${emptyLabels.join(' · ')}</span></div>`
+   : '';
+
+  return `<div class="calAgendaWrap"><div class="calAgendaContainer">${activeGroups.join('')}${idleNote}</div></div>`;
  }
 
  function deviceSummaryText(devices){
@@ -492,7 +502,7 @@ function setupPlanCalendar({rule,esc,render}){
 
   let bodyHtml='';
   if(rangeMode==='day'){
-   bodyHtml=renderDaySchedule(startDate,byDate[startDate]||[],todayStr);
+   bodyHtml=renderDaySchedule(startDate,byDate[startDate]||[]);
   }else if(rangeMode==='week'){
    const cols=[];
    for(let i=0;i<7;i++){
@@ -559,17 +569,6 @@ function setupPlanCalendar({rule,esc,render}){
   panel.innerHTML=`<div class="calMain">${toolbar}${bodyHtml}</div>${devicePopover}<div class="calScrim" data-close-drawer hidden></div><aside class="calDrawer" role="region" aria-label="计划执行详情" hidden></aside>`;
 
   if(deviceMenuOpen)positionDevicePopover();
-
-  // Auto-scroll day schedule to first event (minus 1h) or 08:00
-  if(rangeMode==='day'){
-   const wrap=$('calDayScheduleWrap');
-   if(wrap){
-    const dayList=byDate[startDate]||[];
-    const firstHour=dayList.length?Math.max(0,parseInt(dayList[0].time.slice(0,2),10)-1):7;
-    const row=wrap.querySelector(`.calHourRow[data-hour="${firstHour}"]`);
-    if(row)requestAnimationFrame(()=>{wrap.scrollTop=Math.max(0,row.offsetTop-12)});
-   }
-  }
 
   if(drawerOpen&&(selectedPlanId||selectedDate))renderDrawer();
 
