@@ -1632,3 +1632,397 @@ html body #planCalendar .calDetailBadges .calOriginTag{
  html body #planCalendar .monthStats{display:none}
  html body #planCalendar .calMetaGrid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ==========================================================================
+   Device-based Future Day (Time-band) & Future Week (Date Columns) Views
+   ========================================================================== */
+html body #planCalendar .calToolbar{
+ flex:none;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px 16px;
+ flex-wrap:wrap;
+ padding:12px 18px;
+ background:#fff;
+ border-bottom:1px solid var(--cal-grid);
+}
+html body #planCalendar .calToolbarLeft{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap;
+ min-width:0;
+}
+html body #planCalendar .calDevicePicker{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ height:34px;
+ padding:0 4px 0 10px;
+ border:1px solid #DDE2EA;
+ border-radius:8px;
+ background:#FAFBFD;
+}
+html body #planCalendar .calDeviceLabel{
+ display:inline-flex;
+ align-items:center;
+ gap:5px;
+ font-size:12.5px;
+ font-weight:600;
+ color:#4E5969;
+ white-space:nowrap;
+}
+html body #planCalendar .calDeviceLabel i{color:var(--cal-red)}
+html body #planCalendar .calDevicePicker select{
+ height:26px;
+ border:0;
+ background:transparent;
+ color:var(--cal-ink);
+ font-size:13px;
+ font-weight:600;
+ padding:0 6px 0 2px;
+ cursor:pointer;
+ outline:none;
+ min-width:170px;
+ max-width:250px;
+}
+html body #planCalendar .calRangeSwitch{
+ display:inline-flex;
+ align-items:center;
+ gap:2px;
+ padding:3px;
+ border-radius:8px;
+ background:#EEF1F6;
+}
+html body #planCalendar .calRangeSwitch button{
+ height:28px;
+ padding:0 12px;
+ border-radius:6px;
+ font-size:12.5px;
+ font-weight:500;
+ color:#526175;
+ transition:background-color .15s ease,color .15s ease;
+ white-space:nowrap;
+}
+html body #planCalendar .calRangeSwitch button[aria-pressed="true"]{
+ background:#fff;
+ color:var(--cal-red);
+ font-weight:600;
+ box-shadow:0 1px 3px rgba(16,24,40,.08);
+}
+html body #planCalendar .calDateNav{
+ display:inline-flex;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+html body #planCalendar .calDateNav button:disabled{
+ opacity:.4;
+ cursor:not-allowed;
+}
+html body #planCalendar .calRangeTitle{
+ margin:0;
+ font-size:15px;
+ font-weight:700;
+ color:var(--cal-ink);
+ white-space:nowrap;
+}
+html body #planCalendar .monthTodayBtn.is-today{
+ opacity:.55;
+ cursor:default;
+}
+html body #planCalendar .calStatsBar{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+}
+html body #planCalendar .calStatChip{
+ display:inline-flex;
+ align-items:center;
+ gap:5px;
+ height:28px;
+ padding:0 11px;
+ border-radius:999px;
+ background:#F4F6FA;
+ color:#4E5969;
+ font-size:12.5px;
+ font-weight:500;
+ white-space:nowrap;
+}
+html body #planCalendar .calStatChip b{
+ font-size:13.5px;
+ font-weight:700;
+ color:var(--cal-ink);
+}
+html body #planCalendar .calStatChip.is-period{
+ background:var(--cal-period-bg);
+ color:#2B56A8;
+}
+html body #planCalendar .calStatChip.is-period b{color:var(--cal-period)}
+html body #planCalendar .calStatChip.is-single{
+ background:var(--cal-once-bg);
+ color:#0B7258;
+}
+html body #planCalendar .calStatChip.is-single b{color:var(--cal-once)}
+
+/* Shared Plan Card */
+html body #planCalendar .calPlanCard{
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+ width:100%;
+ padding:10px 11px;
+ border-radius:9px;
+ border:1px solid var(--cal-period-border);
+ border-left:3px solid var(--cal-period-dot);
+ background:#fff;
+ text-align:left;
+ transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease;
+}
+html body #planCalendar .calPlanCard.single{
+ border-color:var(--cal-once-border);
+ border-left-color:var(--cal-once-dot);
+}
+html body #planCalendar .calPlanCard:hover{
+ background:#FAFBFD;
+ box-shadow:0 4px 12px rgba(15,23,42,.06);
+}
+html body #planCalendar .calPlanCard.is-active{
+ background:var(--cal-period-bg);
+ box-shadow:0 0 0 1.5px var(--cal-period-dot);
+}
+html body #planCalendar .calPlanCard.single.is-active{
+ background:var(--cal-once-bg);
+ box-shadow:0 0 0 1.5px var(--cal-once-dot);
+}
+html body #planCalendar .calCardTop{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+}
+html body #planCalendar .calCardTime{
+ display:inline-flex;
+ align-items:center;
+ gap:5px;
+ font-size:13px;
+ font-weight:700;
+ color:var(--cal-ink);
+ font-variant-numeric:tabular-nums;
+}
+html body #planCalendar .calCardTime i{font-size:12px;color:#86909C}
+html body #planCalendar .calCardTitle{
+ font-size:13.5px;
+ font-weight:600;
+ color:var(--cal-ink);
+ line-height:1.35;
+ display:-webkit-box;
+ -webkit-line-clamp:2;
+ -webkit-box-orient:vertical;
+ overflow:hidden;
+}
+html body #planCalendar .calCardMeta{
+ display:flex;
+ flex-direction:column;
+ gap:3px;
+ font-size:12px;
+ color:#64748B;
+ line-height:1.4;
+}
+html body #planCalendar .calCardMeta span{
+ display:flex;
+ align-items:flex-start;
+ gap:5px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+html body #planCalendar .calCardMeta i{
+ flex:none;
+ margin-top:2px;
+ font-size:11px;
+ color:#94A3B8;
+ width:12px;
+ text-align:center;
+}
+html body #planCalendar .calCardMeta em{
+ font-style:normal;
+ color:#86909C;
+ flex:none;
+}
+
+/* Future Day: Time Bands */
+html body #planCalendar .calDayTimelineWrap{
+ flex:1;
+ min-height:0;
+ overflow:auto;
+ padding:16px 20px;
+ background:#F7F8FA;
+}
+html body #planCalendar .calDayTimeline{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ max-width:1280px;
+ margin:0 auto;
+}
+html body #planCalendar .calTimeBand{
+ display:grid;
+ grid-template-columns:148px minmax(0,1fr);
+ background:#fff;
+ border:1px solid var(--cal-line);
+ border-radius:10px;
+ overflow:hidden;
+}
+html body #planCalendar .calTimeBand.is-empty{background:#FCFDFE}
+html body #planCalendar .calTimeBandAxis{
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ gap:3px;
+ padding:14px 16px;
+ background:#FAFBFD;
+ border-right:1px solid var(--cal-grid);
+}
+html body #planCalendar .calTimeBandAxis strong{
+ font-size:14px;
+ font-weight:700;
+ color:var(--cal-ink);
+}
+html body #planCalendar .calTimeBandAxis span{
+ font-size:12px;
+ color:#64748B;
+ font-variant-numeric:tabular-nums;
+}
+html body #planCalendar .calTimeBandAxis em{
+ margin-top:4px;
+ align-self:flex-start;
+ font-style:normal;
+ font-size:11.5px;
+ font-weight:600;
+ padding:1px 7px;
+ border-radius:999px;
+ background:var(--cal-red-soft);
+ color:var(--cal-red);
+}
+html body #planCalendar .calTimeBandBody{
+ padding:12px 16px;
+ min-width:0;
+ display:flex;
+ align-items:center;
+}
+html body #planCalendar .calTimeBandGrid{
+ width:100%;
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+ gap:10px;
+}
+html body #planCalendar .calBandEmpty{
+ font-size:12.5px;
+ color:#94A3B8;
+ padding:4px 0;
+}
+
+/* Future Week: 7-Day Columns */
+html body #planCalendar .calWeekBoardWrap{
+ flex:1;
+ min-height:0;
+ overflow:auto;
+ background:#F7F8FA;
+}
+html body #planCalendar .calWeekBoard{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(178px,1fr));
+ min-height:100%;
+ gap:1px;
+ background:var(--cal-grid);
+}
+html body #planCalendar .calWeekCol{
+ display:flex;
+ flex-direction:column;
+ min-width:0;
+ background:#fff;
+}
+html body #planCalendar .calWeekCol.is-weekend{background:#FCFDFE}
+html body #planCalendar .calWeekCol.is-today{
+ background:var(--cal-red-wash);
+ box-shadow:inset 0 2px 0 var(--cal-red);
+}
+html body #planCalendar .calWeekColHead{
+ position:sticky;
+ top:0;
+ z-index:2;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+ padding:10px 12px;
+ background:#FAFBFD;
+ border-bottom:1px solid var(--cal-grid);
+}
+html body #planCalendar .calWeekCol.is-today .calWeekColHead{
+ background:#FFF4F2;
+}
+html body #planCalendar .calWeekDate{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ min-width:0;
+}
+html body #planCalendar .calWeekDate strong{
+ font-size:13.5px;
+ font-weight:700;
+ color:var(--cal-ink);
+ white-space:nowrap;
+}
+html body #planCalendar .calWeekDate span{
+ font-size:12px;
+ color:#64748B;
+ white-space:nowrap;
+}
+html body #planCalendar .calTodayBadge{
+ font-style:normal;
+ font-size:11px;
+ font-weight:600;
+ padding:1px 6px;
+ border-radius:4px;
+ background:var(--cal-red);
+ color:#fff;
+}
+html body #planCalendar .calWeekCount{
+ font-size:11.5px;
+ color:#94A3B8;
+ white-space:nowrap;
+}
+html body #planCalendar .calWeekCount.has-count{
+ font-weight:600;
+ color:#4E5969;
+}
+html body #planCalendar .calWeekColBody{
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+ padding:10px 9px;
+}
+html body #planCalendar .calWeekEmpty{
+ flex:1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-height:90px;
+ font-size:12px;
+ color:#B0B8C5;
+}
+html body #planCalendar .calPlanCard.is-compact{
+ padding:9px 10px;
+ gap:5px;
+}
+html body #planCalendar .calPlanCard.is-compact .calCardTitle{
+ font-size:12.5px;
+}
+html body #planCalendar .calPlanCard.is-compact .calCardMeta{
+ font-size:11.5px;
+}
