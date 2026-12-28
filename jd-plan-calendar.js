@@ -200,7 +200,6 @@ function setupPlanCalendar({rule,esc,render}){
    const end=isSingle?'执行后结束':p.endMode==='date'?'截至 '+p.endDate:p.endMode==='count'?`共 ${p.endCount} 次（已启动 ${p.startedCount||0} 次）`:'永不结束';
    const fields=[
     {label:'关联任务模板',val:p.template?.name||'—',full:true,icon:'fa-file-text-o'},
-    {label:'执行区域',val:planAreaText(p),full:true,icon:'fa-map-marker'},
     {label:'执行规则',val:rule(p),full:true,icon:'fa-repeat'},
     {label:'执行设备',val:p.template?.device||'未指定设备',icon:'fa-microchip'},
     {label:'关联地图',val:p.template?.map||'—',icon:'fa-map-o'},
@@ -238,12 +237,12 @@ function setupPlanCalendar({rule,esc,render}){
    const timeline=entries.map(({p:plan,time})=>{
     const isSingle=plan.repeat==='once';
     const tpl=esc(plan.template?.name||'未关联模板');
-    const area=esc(planAreaText(plan));
+    const map=esc(plan.template?.map||'');
     return `<div class="timelineRow ${isSingle?'single':''}">
       <div class="timelineTime"><time>${time}</time><span class="timelineNode" aria-hidden="true"></span></div>
       <button type="button" class="timelineCard" data-plan="${esc(plan.id)}" data-time="${time}" data-day="${date}">
        <div class="timelineCardTop"><strong>${planName(plan)}</strong><span class="timelineCardTags">${originTag(plan)}${kindTag(plan)}</span></div>
-       <div class="timelineCardMeta"><span><i class="fa fa-file-text-o" aria-hidden="true"></i>${tpl}</span><span><i class="fa fa-map-marker" aria-hidden="true"></i>${area}</span></div>
+       <div class="timelineCardMeta"><span><i class="fa fa-file-text-o" aria-hidden="true"></i>${tpl}</span>${map?`<span><i class="fa fa-map-o" aria-hidden="true"></i>${map}</span>`:''}</div>
        <i class="fa fa-angle-right timelineChevron" aria-hidden="true"></i>
       </button>
      </div>`;
@@ -288,7 +287,6 @@ function setupPlanCalendar({rule,esc,render}){
   const {p,day,time}=entry;
   const isSingle=p.repeat==='once';
   const tpl=esc(p.template?.name||'未关联模板');
-  const area=esc(planAreaText(p));
   const isActive=drawerOpen&&selectedPlanId===p.id&&selectedDate===day&&selectedTime===time;
   return `<button type="button" class="calPlanCard ${isSingle?'single':'period'} ${compact?'is-compact':''} ${isActive?'is-active':''}" data-plan="${esc(p.id)}" data-day="${day}" data-time="${time}">
     <div class="calCardTop">
@@ -298,7 +296,6 @@ function setupPlanCalendar({rule,esc,render}){
     <div class="calCardTitle" title="${planName(p)}">${planName(p)}</div>
     <div class="calCardMeta">
      <span title="关联任务模板：${tpl}"><i class="fa fa-file-text-o" aria-hidden="true"></i><em>模板：</em>${tpl}</span>
-     <span title="执行区域：${area}"><i class="fa fa-map-marker" aria-hidden="true"></i><em>区域：</em>${area}</span>
     </div>
    </button>`;
  }
@@ -441,8 +438,7 @@ function setupPlanCalendar({rule,esc,render}){
     const isSingle=p.repeat==='once';
     const isMingyuan=originKey(p)==='mingyuan';
     const tpl=esc(p.template?.name||'未关联模板');
-    const area=esc(planAreaText(p));
-    return `<button type="button" class="planSlot ${isSingle?'single':''} ${isMingyuan?'is-mingyuan':'is-anghong'}" data-plan="${esc(p.id)}" data-day="${day}" data-time="${time}" title="${time} · ${planName(p)} · ${kindLabel(p)} · 模板：${tpl} · 区域：${area}">
+    return `<button type="button" class="planSlot ${isSingle?'single':''} ${isMingyuan?'is-mingyuan':'is-anghong'}" data-plan="${esc(p.id)}" data-day="${day}" data-time="${time}" title="${time} · ${planName(p)} · ${kindLabel(p)} · 模板：${tpl}">
      <span class="slotDot" aria-hidden="true"></span><time>${time}</time><span class="slotName"><strong>${planName(p)}</strong></span><em class="slotOrigin ${originKey(p)}">${isMingyuan?'明':'当'}</em>
     </button>`;
    }
