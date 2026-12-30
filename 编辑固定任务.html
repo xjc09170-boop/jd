@@ -125,7 +125,7 @@
 #rp-basic-config .rp-field{min-width:0}
 #rp-basic-config .rp-device-field{flex:0 1 185px}
 #rp-basic-config .rp-map-field{flex:0 1 175px}
-</style><link rel="stylesheet" href="jd-readable-type.css?v=20261012"><link rel="stylesheet" href="jd-controls-layout.css?v=20261012-4"><script src="jd-task-camera-controls.js?v=20261123-point-config"></script><script src="jd-task-angle-source.js?v=20261123-roi-source"></script><link rel="stylesheet" href="jd-task-angle-source.css?v=20261105-recorded-zoom"><script src="jd-vendor-map-points.js?v=20261208-area-selection"></script><script src="jd-task-map-catalog.js?v=20261105-single-map-20261019-maps"></script><script src="jd-task-template-plan-store.js?v=20261204-no-point-evidence"></script><script src="jd-task-map-picker.js?v=20261105-field-states"></script><link rel="stylesheet" href="jd-task-map-picker.css?v=20261103-attached-version"><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-range3"><script defer src="jd-compact-filters.js?v=20261015-range3"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261016-tip1"><script defer src="jd-operation-tooltip.js?v=20261016-tip1"></script><link rel="stylesheet" href="jd-template-references.css?v=20261016-ref1"><style>.rp-action-choice:disabled{opacity:.45;cursor:not-allowed}.rp-action-choice:disabled small{color:#86909c}</style><style>#refinedPrototype #rp-basic-config label[hidden]{display:none!important}</style>
+</style><link rel="stylesheet" href="jd-readable-type.css?v=20261012"><link rel="stylesheet" href="jd-controls-layout.css?v=20261012-4"><script src="jd-task-camera-controls.js?v=20261123-point-config"></script><script src="jd-task-angle-source.js?v=20261123-roi-source"></script><link rel="stylesheet" href="jd-task-angle-source.css?v=20261105-recorded-zoom"><script src="jd-vendor-map-points.js?v=20261208-area-selection"></script><script src="jd-task-map-catalog.js?v=20261230-pathclean"></script><script src="jd-task-template-plan-store.js?v=20261204-no-point-evidence"></script><script src="jd-task-map-picker.js?v=20261105-field-states"></script><link rel="stylesheet" href="jd-task-map-picker.css?v=20261103-attached-version"><link rel="stylesheet" href="jd-compact-filters.css?v=20261015-range3"><script defer src="jd-compact-filters.js?v=20261015-range3"></script><link rel="stylesheet" href="jd-operation-tooltip.css?v=20261016-tip1"><script defer src="jd-operation-tooltip.js?v=20261016-tip1"></script><link rel="stylesheet" href="jd-template-references.css?v=20261016-ref1"><style>.rp-action-choice:disabled{opacity:.45;cursor:not-allowed}.rp-action-choice:disabled small{color:#86909c}</style><style>#refinedPrototype #rp-basic-config label[hidden]{display:none!important}</style>
 <style>
 @layer jd-list-system {
 html body:is([data-task-device="dog"],[data-task-device="unmanned"],[data-task-device="patrol"]) .rp-map-select-poi.has-route-order {display:grid!important;place-items:center!important;width:auto!important;min-width:30px!important;height:30px!important;padding:0 6px!important;opacity:1!important;background:#2563eb!important;border:2px solid #fff!important;color:#fff!important;box-shadow:0 2px 6px #142a4d33!important;animation:none!important}
@@ -1334,8 +1334,8 @@ const state={device:'dog',map:'main',mapVersionId:'main-v11',mapVersion:'v11',se
         {id:'YL-CLEAN-002',taskNo:2,name:'中央广场与东侧月台清扫',areaIds:['yard-b','yard-c'],pathIds:[]},
         {id:'YL-CLEAN-003',taskNo:3,name:'4号楼及北侧机动清扫',areaIds:['yard-d','yard-e','yard-g'],pathIds:[]},
         {id:'YL-CLEAN-004',taskNo:4,name:'重点区域快速巡扫',areaIds:['yard-b','yard-f','yard-c'],pathIds:['path-center']},
-        {id:'YL-CLEAN-005',taskNo:5,name:'北区点对点巡扫',areaIds:[],pathIds:['path-north']},
-        {id:'YL-CLEAN-006',taskNo:6,name:'中区干道点对点清扫',areaIds:[],pathIds:['path-center']},
+        {id:'YL-CLEAN-005',taskNo:5,name:'北区路径清扫',areaIds:[],pathIds:['path-north']},
+        {id:'YL-CLEAN-006',taskNo:6,name:'中区干道路径清扫',areaIds:[],pathIds:['path-center']},
         {id:'YL-CLEAN-007',taskNo:7,name:'园区全量清扫',areaIds:['yard-a','yard-d','yard-b','yard-e','yard-g','yard-c','yard-f'],pathIds:['path-north']}
       ];
       const CLEAN_TASK_PALETTE=[
@@ -1470,7 +1470,7 @@ const state={device:'dog',map:'main',mapVersionId:'main-v11',mapVersion:'v11',se
         </div>`:'';
         const hasPath=selected.some(t=>(t.pathIds||[]).length>0);
         const elements=`<span class="rp-clean-el-legend"><i class="rp-clean-swatch-area" aria-hidden="true"></i>清扫区域</span>`
-          +(hasPath?`<span class="rp-clean-el-legend"><i class="rp-clean-swatch-path" aria-hidden="true"></i>点对点路径</span>`:'');
+          +(hasPath?`<span class="rp-clean-el-legend"><i class="rp-clean-swatch-path" aria-hidden="true"></i>路径清扫</span>`:'');
         legend.innerHTML=`<div class="rp-clean-map-legend">${focusSwitch}${elements}</div>`;
         legend.querySelectorAll('[data-clean-scope]').forEach(btn=>{
           btn.onclick=()=>{
@@ -1506,7 +1506,7 @@ const state={device:'dog',map:'main',mapVersionId:'main-v11',mapVersion:'v11',se
             <div class="rp-clean-filter-pills" role="group" aria-label="任务类型筛选">
               <button type="button" data-clean-type="all" aria-pressed="${cleanerTypeFilter==='all'}">全部</button>
               <button type="button" data-clean-type="area" aria-pressed="${cleanerTypeFilter==='area'}">区域清扫</button>
-              <button type="button" data-clean-type="path" aria-pressed="${cleanerTypeFilter==='path'}">点对点路径</button>
+              <button type="button" data-clean-type="path" aria-pressed="${cleanerTypeFilter==='path'}">路径清扫</button>
             </div>
           </div>`:''}
         </div>`;

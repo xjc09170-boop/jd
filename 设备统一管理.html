@@ -1579,9 +1579,12 @@ function openDrawer(id){
 function closeDrawer(){window.JDDeviceAlerts?.hide();window.JDDeviceTaskPreview?.reset();window.JDDeviceMaps?.close();archiveEditId=null;editItemState=null;document.getElementById('drawerWrap').classList.add('hidden')}function deviceHeaderStatus(d){
  const camera=d.type==='固定摄像头';
  const online=d.conn==='在线';
+ const isYoulu=d.vendor==='有鹿'||d.type==='清洁车';
  return `<span class="device-status-online ${online?'online':'offline'}"><i></i>${escapeAttr(d.conn)}</span>${camera?'':`<span class="device-status-item"><span>作业</span>${badge(d.biz==='监控中'?'空闲':d.biz)}</span>
    <span class="device-status-item"><span>剩余电量</span>${power(d)}</span>
-   <span class="device-status-item"><span>健康状态</span>${health(d)}</span>`}`;
+   <span class="device-status-item"><span>健康状态</span>${health(d)}</span>${isYoulu?`
+   <span class="device-status-item"><span>耗材</span><b>${escapeAttr(d.consumables||'-')}</b></span>
+   <span class="device-status-item"><span>水量</span><b>${escapeAttr(d.waterLevel||'-')}</b></span>`:''}`}`;
 }
 function detailPage(d){
  if(d.type!=='固定摄像头')return detailBody(d);

@@ -26,8 +26,8 @@
   ['yard-g','叉车充电与周转区',73,23,18,18]
  ];
  const parkCleaningPaths=[
-  {id:'path-north',name:'北区点对点路径',points:[[14,26],[28,12],[46,12],[63,13]]},
-  {id:'path-center',name:'中区干道点对点路径',points:[[18,56],[37,59],[56,60],[78,66]]}
+  {id:'path-north',name:'北区路径清扫',points:[[14,26],[28,12],[46,12],[63,13]]},
+  {id:'path-center',name:'中区干道路径清扫',points:[[18,56],[37,59],[56,60],[78,66]]}
  ];
  function cleaningAreas(mapId='main'){
   if(mapId!=='main')return [];
